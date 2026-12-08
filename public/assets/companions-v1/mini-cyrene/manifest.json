@@ -1,0 +1,413 @@
+{
+  "schemaVersion": 1,
+  "id": "mini-cyrene",
+  "label": "小昔涟",
+  "model": "model.glb",
+  "modelSha256": "68af9fcb059bb26f06080de15765eb1a2a6812b6c62d74daab03f50819547fb1",
+  "motionLibrary": {
+    "file": "motions.json",
+    "sha256": "3af74f462c8f4c03e5563dc147fc28284e695723cd2e49cae6a30752d9cd9f42"
+  },
+  "expressions": [
+    {
+      "id": "neutral",
+      "label": "默认",
+      "weights": {},
+      "suppressBlink": false
+    },
+    {
+      "id": "smile",
+      "label": "微笑",
+      "weights": {
+        "口角上げ": 0.45,
+        "笑い": 0.12
+      },
+      "suppressBlink": false
+    },
+    {
+      "id": "happy",
+      "label": "开心",
+      "weights": {
+        "笑い": 0.55,
+        "口角上げ": 0.55
+      },
+      "suppressBlink": false
+    },
+    {
+      "id": "closed_smile",
+      "label": "闭眼笑",
+      "weights": {
+        "笑い": 1.0,
+        "口角上げ": 0.55
+      },
+      "suppressBlink": true
+    },
+    {
+      "id": "wink",
+      "label": "单眼笑",
+      "weights": {
+        "ウィンク２": 1.0,
+        "口角上げ": 0.25
+      },
+      "suppressBlink": true
+    },
+    {
+      "id": "surprise",
+      "label": "惊讶",
+      "weights": {
+        "びっくり": 0.55,
+        "お": 0.4
+      },
+      "suppressBlink": false
+    },
+    {
+      "id": "concerned",
+      "label": "担心",
+      "weights": {
+        "困る": 0.45,
+        "口角下げ": 0.2
+      },
+      "suppressBlink": false
+    },
+    {
+      "id": "closed",
+      "label": "轻闭眼",
+      "weights": {
+        "まばたき": 1.0
+      },
+      "suppressBlink": true
+    }
+  ],
+  "blink": {
+    "morph": "まばたき",
+    "duration": 0.2,
+    "eyeMorphs": [
+      "まばたき",
+      "笑い",
+      "ウィンク２",
+      "びっくり"
+    ]
+  },
+  "actions": [
+    {
+      "id": "idle",
+      "label": "原生待机",
+      "clip": "idle",
+      "loop": true
+    },
+    {
+      "id": "talk",
+      "label": "交谈手势",
+      "clip": "talk",
+      "loop": false
+    },
+    {
+      "id": "back_hands",
+      "label": "背手小憩",
+      "clip": "back_hands",
+      "loop": false
+    }
+  ],
+  "motionSource": {
+    "summary": "原生游戏动作 → 对应PMX骨架重定向；非手写摆动",
+    "sources": [
+      {
+        "name": "Avatar_CyreneNPC_00_Adv_Ani_BackHands02AS",
+        "locator": {
+          "Name": "Avatar_CyreneNPC_00_Adv_Ani_BackHands02AS",
+          "Container": "assets/asbres/characters/avatar/cyrenenpc/avatar_00/animation/avatar_cyrenenpc_00_adv_ani_backhands02as.fbx",
+          "Source": "D:\\Games\\miHoYo Launcher\\games\\Star Rail Game\\StarRail_Data\\StreamingAssets\\Asb\\Windows\\4e10a53fb69d59a6bbfb075e0b5166c0.block",
+          "PathID": "-3676133483003731943",
+          "Type": 74,
+          "Hash": "7524c9189a753bb5",
+          "Offset": 666621,
+          "mapEntryByteOffset": 784633,
+          "inputMap": "D:\\workspace\\rp-assets\\cyrene\\export\\game-extract\\maps\\StarRail-4.6.0-Live\\StarRail_4_6_0_Cyrene.map"
+        },
+        "cab": "CAB-5b3d2bd139c23cb5dd367a659dbfe4fc",
+        "rawSha256": "176f301d60f7fd1b391fa310cd7abc7ea338553b834e77e17acd4bf85d46aeb8",
+        "rawFile": "D:\\workspace\\rp-assets\\companions\\motion-evidence-v01\\decoded-npc-v01\\raw\\0002__Avatar_CyreneNPC_00_Adv_Ani_BackHands02AS__-3676133483003731943.dat",
+        "curvesFile": "D:\\workspace\\rp-assets\\companions\\motion-evidence-v01\\decoded-npc-v01\\clips\\0002__Avatar_CyreneNPC_00_Adv_Ani_BackHands02AS__-3676133483003731943.curves.json",
+        "curvesSha256": "4df20c2d05a0b6c3c9bb58a09a33012bde68cf3945d2a19ee3ab55e7267f4078",
+        "sampleRate": 60,
+        "sourceStopTime": 2.766667,
+        "parser": {
+          "originalTypeHash": "AC7ACA4D7AF2D1C1A4498E0FC82DA456",
+          "experimentalShortIndexGate": true,
+          "sourceOrSharedTypeModified": false,
+          "consumedBytes": 176640,
+          "rawBytes": 176644,
+          "residualBytes": 4,
+          "acceptedExperimentalFourZeroTail": true,
+          "exactConsumption": false,
+          "layoutCaution": "Known short-index experiment, not a fully verified HSR4.6 parser; advertised muscle-size discrepancy remains unresolved."
+        },
+        "unresolvedBindings": 14
+      },
+      {
+        "name": "Avatar_CyreneNPC_00_Adv_Ani_BackHands02BS",
+        "locator": {
+          "Name": "Avatar_CyreneNPC_00_Adv_Ani_BackHands02BS",
+          "Container": "assets/asbres/characters/avatar/cyrenenpc/avatar_00/animation/avatar_cyrenenpc_00_adv_ani_backhands02bs.fbx",
+          "Source": "D:\\Games\\miHoYo Launcher\\games\\Star Rail Game\\StarRail_Data\\StreamingAssets\\Asb\\Windows\\4e10a53fb69d59a6bbfb075e0b5166c0.block",
+          "PathID": "874572664234610686",
+          "Type": 74,
+          "Hash": "21d976034ac2dcd3",
+          "Offset": 794132,
+          "mapEntryByteOffset": 784946,
+          "inputMap": "D:\\workspace\\rp-assets\\cyrene\\export\\game-extract\\maps\\StarRail-4.6.0-Live\\StarRail_4_6_0_Cyrene.map"
+        },
+        "cab": "CAB-ea815b884bece917fa3ed92323d5c4df",
+        "rawSha256": "c2b3737e04a458df91fd9eadf4e8078edec21c4f7fbb46e97bba752fadd84990",
+        "rawFile": "D:\\workspace\\rp-assets\\companions\\motion-evidence-v01\\decoded-npc-v01\\raw\\0003__Avatar_CyreneNPC_00_Adv_Ani_BackHands02BS__874572664234610686.dat",
+        "curvesFile": "D:\\workspace\\rp-assets\\companions\\motion-evidence-v01\\decoded-npc-v01\\clips\\0003__Avatar_CyreneNPC_00_Adv_Ani_BackHands02BS__874572664234610686.curves.json",
+        "curvesSha256": "1d4e403cefbb043792b13b95d574105ad6c1234eb41afcbe50eb579d1eb18024",
+        "sampleRate": 60,
+        "sourceStopTime": 2.1166668,
+        "parser": {
+          "originalTypeHash": "AC7ACA4D7AF2D1C1A4498E0FC82DA456",
+          "experimentalShortIndexGate": true,
+          "sourceOrSharedTypeModified": false,
+          "consumedBytes": 155520,
+          "rawBytes": 155524,
+          "residualBytes": 4,
+          "acceptedExperimentalFourZeroTail": true,
+          "exactConsumption": false,
+          "layoutCaution": "Known short-index experiment, not a fully verified HSR4.6 parser; advertised muscle-size discrepancy remains unresolved."
+        },
+        "unresolvedBindings": 14
+      },
+      {
+        "name": "Avatar_CyreneNPC_00_Adv_Ani_BackHands02Loop",
+        "locator": {
+          "Name": "Avatar_CyreneNPC_00_Adv_Ani_BackHands02Loop",
+          "Container": "assets/asbres/characters/avatar/cyrenenpc/avatar_00/animation/avatar_cyrenenpc_00_adv_ani_backhands02loop.fbx",
+          "Source": "D:\\Games\\miHoYo Launcher\\games\\Star Rail Game\\StarRail_Data\\StreamingAssets\\Asb\\Windows\\4e10a53fb69d59a6bbfb075e0b5166c0.block",
+          "PathID": "-3904879863751784762",
+          "Type": 74,
+          "Hash": "887400a87fac202f",
+          "Offset": 902059,
+          "mapEntryByteOffset": 785259,
+          "inputMap": "D:\\workspace\\rp-assets\\cyrene\\export\\game-extract\\maps\\StarRail-4.6.0-Live\\StarRail_4_6_0_Cyrene.map"
+        },
+        "cab": "CAB-c8ec7fc11d39bf9dc843cf8b1140c47c",
+        "rawSha256": "c02f1bb010ff9ceb18dda49eb2e174822e13df7c47b44978f5dece72c6e61fdc",
+        "rawFile": "D:\\workspace\\rp-assets\\companions\\motion-evidence-v01\\decoded-npc-v01\\raw\\0004__Avatar_CyreneNPC_00_Adv_Ani_BackHands02Loop__-3904879863751784762.dat",
+        "curvesFile": "D:\\workspace\\rp-assets\\companions\\motion-evidence-v01\\decoded-npc-v01\\clips\\0004__Avatar_CyreneNPC_00_Adv_Ani_BackHands02Loop__-3904879863751784762.curves.json",
+        "curvesSha256": "f5990b60870ccf193ee060bc313f4fdc73f1f81fb5f283ec85e665bbc16219e6",
+        "sampleRate": 60,
+        "sourceStopTime": 2.3833334,
+        "parser": {
+          "originalTypeHash": "AC7ACA4D7AF2D1C1A4498E0FC82DA456",
+          "experimentalShortIndexGate": true,
+          "sourceOrSharedTypeModified": false,
+          "consumedBytes": 179616,
+          "rawBytes": 179620,
+          "residualBytes": 4,
+          "acceptedExperimentalFourZeroTail": true,
+          "exactConsumption": false,
+          "layoutCaution": "Known short-index experiment, not a fully verified HSR4.6 parser; advertised muscle-size discrepancy remains unresolved."
+        },
+        "unresolvedBindings": 14
+      },
+      {
+        "name": "Avatar_CyreneNPC_00_Adv_Ani_StandBy",
+        "locator": {
+          "Name": "Avatar_CyreneNPC_00_Adv_Ani_StandBy",
+          "Container": "assets/asbres/characters/avatar/cyrenenpc/avatar_00/animation/avatar_cyrenenpc_00_adv_ani_standby.fbx",
+          "Source": "D:\\Games\\miHoYo Launcher\\games\\Star Rail Game\\StarRail_Data\\StreamingAssets\\Asb\\Windows\\27cee2e2a261740500782da3f7c2de2f.block",
+          "PathID": "-5221221190803468065",
+          "Type": 74,
+          "Hash": "445d76f275d18d4b",
+          "Offset": 373109,
+          "mapEntryByteOffset": 297886,
+          "inputMap": "D:\\workspace\\rp-assets\\cyrene\\export\\game-extract\\maps\\StarRail-4.6.0-Live\\StarRail_4_6_0_Cyrene.map"
+        },
+        "cab": "CAB-c4d798d687de26431427181f32f0e6df",
+        "rawSha256": "6894a47c92ad4d1becf181c20f3ea6a7ae2f10443c756046884ed38b5e9a5c12",
+        "rawFile": "D:\\workspace\\rp-assets\\companions\\motion-evidence-v01\\decoded-npc-v01\\raw\\0001__Avatar_CyreneNPC_00_Adv_Ani_StandBy__-5221221190803468065.dat",
+        "curvesFile": "D:\\workspace\\rp-assets\\companions\\motion-evidence-v01\\decoded-npc-v01\\clips\\0001__Avatar_CyreneNPC_00_Adv_Ani_StandBy__-5221221190803468065.curves.json",
+        "curvesSha256": "00e831ee7c5e85bf5527ed6b1a1f07e905b95be5a1f8140471292ccb9847c4a9",
+        "sampleRate": 60,
+        "sourceStopTime": 2.7833335,
+        "parser": {
+          "originalTypeHash": "AC7ACA4D7AF2D1C1A4498E0FC82DA456",
+          "experimentalShortIndexGate": true,
+          "sourceOrSharedTypeModified": false,
+          "consumedBytes": 141752,
+          "rawBytes": 141756,
+          "residualBytes": 4,
+          "acceptedExperimentalFourZeroTail": true,
+          "exactConsumption": false,
+          "layoutCaution": "Known short-index experiment, not a fully verified HSR4.6 parser; advertised muscle-size discrepancy remains unresolved."
+        },
+        "unresolvedBindings": 14
+      },
+      {
+        "name": "Avatar_CyreneNPC_00_Adv_Ani_Talk01",
+        "locator": {
+          "Name": "Avatar_CyreneNPC_00_Adv_Ani_Talk01",
+          "Container": "assets/asbres/characters/avatar/cyrenenpc/avatar_00/animation/avatar_cyrenenpc_00_adv_ani_talk01.fbx",
+          "Source": "D:\\Games\\miHoYo Launcher\\games\\Star Rail Game\\StarRail_Data\\StreamingAssets\\Asb\\Windows\\4e10a53fb69d59a6bbfb075e0b5166c0.block",
+          "PathID": "-5974004172478994156",
+          "Type": 74,
+          "Hash": "4348f01bd76b9094",
+          "Offset": 2001303,
+          "mapEntryByteOffset": 789031,
+          "inputMap": "D:\\workspace\\rp-assets\\cyrene\\export\\game-extract\\maps\\StarRail-4.6.0-Live\\StarRail_4_6_0_Cyrene.map"
+        },
+        "cab": "CAB-fbc7ce2180c7ad6a6dbe1ac7a246b489",
+        "rawSha256": "621427dcca0faae990307ef11adf3abc3f56f99c5aa8870f53e7f62663f55564",
+        "rawFile": "D:\\workspace\\rp-assets\\companions\\motion-evidence-v01\\decoded-npc-v01\\raw\\0005__Avatar_CyreneNPC_00_Adv_Ani_Talk01__-5974004172478994156.dat",
+        "curvesFile": "D:\\workspace\\rp-assets\\companions\\motion-evidence-v01\\decoded-npc-v01\\clips\\0005__Avatar_CyreneNPC_00_Adv_Ani_Talk01__-5974004172478994156.curves.json",
+        "curvesSha256": "bac6363d80575c12b36685173fd4e90d0b86234c03293679e1a64b16a70eb68d",
+        "sampleRate": 60,
+        "sourceStopTime": 4.5,
+        "parser": {
+          "originalTypeHash": "AC7ACA4D7AF2D1C1A4498E0FC82DA456",
+          "experimentalShortIndexGate": true,
+          "sourceOrSharedTypeModified": false,
+          "consumedBytes": 170432,
+          "rawBytes": 170436,
+          "residualBytes": 4,
+          "acceptedExperimentalFourZeroTail": true,
+          "exactConsumption": false,
+          "layoutCaution": "Known short-index experiment, not a fully verified HSR4.6 parser; advertised muscle-size discrepancy remains unresolved."
+        },
+        "unresolvedBindings": 14
+      },
+      {
+        "name": "Avatar_Girl_Adv_Ani_StandBy",
+        "locator": {
+          "Name": "Avatar_Girl_Adv_Ani_StandBy",
+          "Container": "assets/asbres/characters/avatar/00_common/animation/girl/avatar_girl_adv_ani_standby.fbx",
+          "Source": "D:\\Games\\miHoYo Launcher\\games\\Star Rail Game\\StarRail_Data\\StreamingAssets\\Asb\\Windows\\c9d34b5113686dd56ea08698843bc7cd.block",
+          "PathID": "-4118358034193445784",
+          "Type": 74,
+          "Hash": "d497bf215a99afc",
+          "Offset": 1393043,
+          "mapEntryByteOffset": 1564929960,
+          "inputMap": "D:\\workspace\\rp-assets\\cyrene\\export\\game-extract\\maps\\StarRail-4.6.0-Live\\StarRail_4_6_0_Live.map"
+        },
+        "cab": "CAB-8ae586c1a6fdd2a6e6d23ac2ea72e426",
+        "rawSha256": "f2d67fc2164c9d9afe091b94746261763324974575d36722aa08fae9912d8cbc",
+        "rawFile": "D:\\workspace\\rp-assets\\companions\\motion-evidence-v01\\decoded-girl-shared-v01\\raw\\0001__Avatar_Girl_Adv_Ani_StandBy__-4118358034193445784.dat",
+        "curvesFile": "D:\\workspace\\rp-assets\\companions\\motion-evidence-v01\\decoded-girl-shared-v01\\clips\\0001__Avatar_Girl_Adv_Ani_StandBy__-4118358034193445784.curves.json",
+        "curvesSha256": "f1528e10cae7b57acf194d64126aad90859e71ac1dd82185443da5d7fa6a15a0",
+        "sampleRate": 60,
+        "sourceStopTime": 2.7833335,
+        "parser": {
+          "originalTypeHash": "AC7ACA4D7AF2D1C1A4498E0FC82DA456",
+          "experimentalShortIndexGate": true,
+          "sourceOrSharedTypeModified": false,
+          "consumedBytes": 44908,
+          "rawBytes": 44912,
+          "residualBytes": 4,
+          "acceptedExperimentalFourZeroTail": true,
+          "exactConsumption": false,
+          "layoutCaution": "Known short-index experiment, not a fully verified HSR4.6 parser; advertised muscle-size discrepancy remains unresolved."
+        },
+        "unresolvedBindings": 15
+      },
+      {
+        "name": "Avatar_Girl_Adv_Ani_Talk01",
+        "locator": {
+          "Name": "Avatar_Girl_Adv_Ani_Talk01",
+          "Container": "assets/asbres/characters/avatar/00_common/animation/girl/avatar_girl_adv_ani_talk01.fbx",
+          "Source": "D:\\Games\\miHoYo Launcher\\games\\Star Rail Game\\StarRail_Data\\StreamingAssets\\Asb\\Windows\\c9d34b5113686dd56ea08698843bc7cd.block",
+          "PathID": "8030164552804676665",
+          "Type": 74,
+          "Hash": "9f26aa9daab499f1",
+          "Offset": 1428478,
+          "mapEntryByteOffset": 1564930238,
+          "inputMap": "D:\\workspace\\rp-assets\\cyrene\\export\\game-extract\\maps\\StarRail-4.6.0-Live\\StarRail_4_6_0_Live.map"
+        },
+        "cab": "CAB-f4643ba155587f8e8235f85d9bc3ed56",
+        "rawSha256": "375d421516cc7bd083807d946b8224a9d868bf4e983e1e7faa9df8aba5e01901",
+        "rawFile": "D:\\workspace\\rp-assets\\companions\\motion-evidence-v01\\decoded-girl-shared-v01\\raw\\0002__Avatar_Girl_Adv_Ani_Talk01__8030164552804676665.dat",
+        "curvesFile": "D:\\workspace\\rp-assets\\companions\\motion-evidence-v01\\decoded-girl-shared-v01\\clips\\0002__Avatar_Girl_Adv_Ani_Talk01__8030164552804676665.curves.json",
+        "curvesSha256": "9653deab0c0752bf036c7d44d18fe565b3b406ba73789bd2a7a4d888d9cd99b6",
+        "sampleRate": 60,
+        "sourceStopTime": 4.5,
+        "parser": {
+          "originalTypeHash": "AC7ACA4D7AF2D1C1A4498E0FC82DA456",
+          "experimentalShortIndexGate": true,
+          "sourceOrSharedTypeModified": false,
+          "consumedBytes": 71672,
+          "rawBytes": 71676,
+          "residualBytes": 4,
+          "acceptedExperimentalFourZeroTail": true,
+          "exactConsumption": false,
+          "layoutCaution": "Known short-index experiment, not a fully verified HSR4.6 parser; advertised muscle-size discrepancy remains unresolved."
+        },
+        "unresolvedBindings": 14
+      }
+    ],
+    "retargetPolicy": {
+      "body": "worldDelta = sourceWorldPose * inverse(sourceWorldRest); change left/right-handed basis; target local quaternion = inverse(currentTargetParentWorld) * worldDelta",
+      "rootTranslation": "Only source Root_M world displacement, multiplied by measured median limb ratio, applied to target center. No synthetic bob/sine keys.",
+      "grants": "Nonlocal PMX rotation append grants evaluated in donor local motion basis. D leg chain errors checked for every sample.",
+      "timing": "60 Hz source timeline, no speed/amplitude re-timing. Multi-stage actions concatenate original BS, one Loop, AS without generated blend keys.",
+      "face": "Not retargeted. Original PMX morphs remain separate."
+    },
+    "limitations": [
+      "Local/private demo only: source PMX terms forbid redistribution and commercial use; extracted game animation has no standalone redistribution licence. Not a public asset pack.",
+      "Retargeted to modified PMX bones, not an original-engine/same-rig replay; body rotations and source Root_M displacement are transferred to target bind proportions.",
+      "Native 60 Hz decoded samples only; known AnimeStudio short-index parser remains experimental (four zero tail bytes/muscle-size boundary); source raw hashes retained.",
+      "Source facial bones/material tracks are deliberately omitted; native target PMX vertex morph expressions are controlled separately.",
+      "Hair/skirt cloth dynamics, physics, IK solving, original runtime layers/state machine and unresolved path hashes are not recovered. Unmapped target bones follow their mapped parents.",
+      "PMX nonlocal rotation grants are baked to absolute local quaternion tracks, including D legs. Explicit twist controls absent from semantic mapping retain rest; no claim of full MMD constraint evaluation.",
+      "Mem ears/tail use source-curve spatial arc-length interpolation to the denser PMX chains; not original PMX-authored animation."
+    ]
+  },
+  "provenance": {
+    "archiveSha256": "c31904d89f81939cb363512d411a6989b714691e2e8231a43c64f1f9368a7900",
+    "pmxSha256": "b30cfd1762dcb51697525cb03dde431f66240e9c65d50349317cbd4d2d52e2ef",
+    "pmxArchivePath": "星穹铁道—昔涟.pmx",
+    "archiveFilename": "星穹铁道—昔涟_by_崩坏：星穹铁道_b430bee865d7b7f2544b3cf7df892975.zip",
+    "termsSha256": "4ae157d033f677b97ac131d4a1dc078b92578a01c81a51de85b1e536f6b1feee",
+    "hashIsPublisherAuthentication": false
+  },
+  "restrictions": {
+    "localConversionOnly": true,
+    "redistributionAllowed": false,
+    "commercialUseAllowed": false,
+    "publicHostingRequiresSeparatePermission": true,
+    "editor": "流云景",
+    "copyright": "miHoYo",
+    "prohibitedUses": [
+      "18禁作品",
+      "极端宗教宣传",
+      "血腥恐怖猎奇作品",
+      "人身攻击等"
+    ],
+    "permittedModifications": [
+      "改造",
+      "优化骨骼和刚体",
+      "重制UV"
+    ]
+  },
+  "expressionSource": "Original PMX vertex morph deltas; labeled mixtures and 0.16s blending are Web-authored, not official game expression bindings.",
+  "limitations": [
+    "Local/private use only. Package forbids redistribution and commercial use; public hosting needs separate permission.",
+    "Original bind pose, not a fabricated animation or an authored relaxed pose; GLB contains zero animations.",
+    "All native PMX vertex morph offsets are preserved. PMX material/bone/group morph behavior is not emulated.",
+    "PMX IK, append/inherit transforms, rigid-body dynamics and joints are metadata only; core glTF does not evaluate them.",
+    "Skinning uses normalized glTF linear blend skinning. SDEF/QDEF specialized deformation is not evaluated.",
+    "Original PNG/JPEG bytes are embedded unchanged; BMP/TGA are losslessly transcoded to PNG and originals retained privately.",
+    "All referenced toon/sphere images are embedded, but only base-color textures are rendered with KHR_materials_unlit; this is not identical MMD shading.",
+    "Alpha-cutout base textures use MASK 0.5; native partial material alpha uses BLEND. MMD outlines, shadow flags and additive sphere effects are not reproduced.",
+    "PMX additional UVs are not used by the standard base-color material. Vertex-morph normals use the original base normals.",
+    "Scale is an explicit conventional 0.08 meter per PMX unit assumption, not an author-provided real-world measurement.",
+    "Bone rest rotations are identity in the PMX-aligned world basis. Retarget local rotations with this boneMap, not Blender bone-roll assumptions.",
+    "Cycles source/GLB preview images are not appearance references: coplanar layering/backface behavior differs. Use the actual Chrome/Three browser-compact-v02 screenshots.",
+    "121 source vertices have no triangle references and no native morph offsets; compact render geometry omits these invisible orphan vertices.",
+    "Source body animations are retargeted to the modified MMD rig, not bitwise original game poses.",
+    "Placement, relative scale, companion camera, automatic blink timing and action fades are Web-authored.",
+    "No game physics, collision avoidance, original shader restoration or public redistribution rights."
+  ],
+  "posturesV2MotionLibrary": {
+    "file": "postures-v2.json",
+    "sha256": "f50713c46c52e1a5792f848d6a81b451a05b5cad3ba5a91bf7af1a04068fe0f4"
+  }
+}

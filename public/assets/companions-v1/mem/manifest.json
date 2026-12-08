@@ -1,0 +1,355 @@
+{
+  "schemaVersion": 1,
+  "id": "mem",
+  "label": "迷迷",
+  "model": "model.glb",
+  "modelSha256": "65506b23f2463456084f0fc1ef802f90cd3b9fe09f499345ab7377984916f012",
+  "motionLibrary": {
+    "file": "motions.json",
+    "sha256": "20e01956b9d6f86b11087cd4eb5efa170da33866933d794bf5d9fa669b02908a"
+  },
+  "expressions": [
+    {
+      "id": "neutral",
+      "label": "默认",
+      "weights": {},
+      "suppressBlink": false
+    },
+    {
+      "id": "smile",
+      "label": "微笑",
+      "weights": {
+        "口角上げ": 0.45,
+        "笑い": 0.12
+      },
+      "suppressBlink": false
+    },
+    {
+      "id": "happy",
+      "label": "开心",
+      "weights": {
+        "笑い": 0.55,
+        "口角上げ": 0.55
+      },
+      "suppressBlink": false
+    },
+    {
+      "id": "closed_smile",
+      "label": "闭眼笑",
+      "weights": {
+        "笑い": 1.0,
+        "口角上げ": 0.55
+      },
+      "suppressBlink": true
+    },
+    {
+      "id": "wink",
+      "label": "单眼笑",
+      "weights": {
+        "ウィンク２": 1.0,
+        "口角上げ": 0.25
+      },
+      "suppressBlink": true
+    },
+    {
+      "id": "surprise",
+      "label": "惊讶",
+      "weights": {
+        "びっくり": 0.55,
+        "お": 0.4
+      },
+      "suppressBlink": false
+    },
+    {
+      "id": "concerned",
+      "label": "担心",
+      "weights": {
+        "困る": 0.45,
+        "口角下げ": 0.2
+      },
+      "suppressBlink": false
+    },
+    {
+      "id": "closed",
+      "label": "轻闭眼",
+      "weights": {
+        "まばたき": 1.0
+      },
+      "suppressBlink": true
+    }
+  ],
+  "blink": {
+    "morph": "まばたき",
+    "duration": 0.2,
+    "eyeMorphs": [
+      "まばたき",
+      "笑い",
+      "ウィンク２",
+      "びっくり"
+    ]
+  },
+  "actions": [
+    {
+      "id": "idle",
+      "label": "原生待机",
+      "clip": "idle",
+      "loop": true
+    },
+    {
+      "id": "happy",
+      "label": "开心",
+      "clip": "happy",
+      "loop": false
+    },
+    {
+      "id": "observe",
+      "label": "好奇观察",
+      "clip": "observe",
+      "loop": false
+    }
+  ],
+  "motionSource": {
+    "summary": "原生游戏动作 → 对应PMX骨架重定向；非手写摆动",
+    "sources": [
+      {
+        "name": "Servant_PlayerBoyServant_30_Adv_Ani_Happy01",
+        "locator": {
+          "Name": "Servant_PlayerBoyServant_30_Adv_Ani_Happy01",
+          "Container": "assets/asbres/characters/servant/playerboyservant/servant_30/animation/servant_playerboyservant_30_adv_ani_happy01.fbx",
+          "Source": "D:\\Games\\miHoYo Launcher\\games\\Star Rail Game\\StarRail_Data\\StreamingAssets\\Asb\\Windows\\0dc2d3f17a133ac65b9a6e8151dc4b9a.block",
+          "PathID": "-583372539562794576",
+          "Type": 74,
+          "Hash": "ce603bbe6e78d02b",
+          "Offset": 5319588,
+          "mapEntryByteOffset": 103621653,
+          "inputMap": "D:\\workspace\\rp-assets\\cyrene\\export\\game-extract\\maps\\StarRail-4.6.0-Live\\StarRail_4_6_0_Live.map"
+        },
+        "cab": "CAB-9cab76631e5a5a5fcf72b4c0d5b56846",
+        "rawSha256": "01b7a87b30aedb0c64727e437312ff3df38478c79c07cdb03913cb0b52091739",
+        "rawFile": "D:\\workspace\\rp-assets\\companions\\motion-evidence-v01\\decoded-mem-v01\\raw\\0004__Servant_PlayerBoyServant_30_Adv_Ani_Happy01__-583372539562794576.dat",
+        "curvesFile": "D:\\workspace\\rp-assets\\companions\\motion-evidence-v01\\decoded-mem-v01\\clips\\0004__Servant_PlayerBoyServant_30_Adv_Ani_Happy01__-583372539562794576.curves.json",
+        "curvesSha256": "cead34f062affece649d18140be8c72a735bb1dd9c4769d64ef80b083db3e81f",
+        "sampleRate": 60,
+        "sourceStopTime": 3.9333336,
+        "parser": {
+          "originalTypeHash": "AC7ACA4D7AF2D1C1A4498E0FC82DA456",
+          "experimentalShortIndexGate": true,
+          "sourceOrSharedTypeModified": false,
+          "consumedBytes": 216860,
+          "rawBytes": 216864,
+          "residualBytes": 4,
+          "acceptedExperimentalFourZeroTail": true,
+          "exactConsumption": false,
+          "layoutCaution": "Known short-index experiment, not a fully verified HSR4.6 parser; advertised muscle-size discrepancy remains unresolved."
+        },
+        "unresolvedBindings": 14
+      },
+      {
+        "name": "Servant_PlayerBoyServant_30_Adv_Ani_Observe01AS",
+        "locator": {
+          "Name": "Servant_PlayerBoyServant_30_Adv_Ani_Observe01AS",
+          "Container": "assets/asbres/characters/servant/playerboyservant/servant_30/animation/servant_playerboyservant_30_adv_ani_observe01as.fbx",
+          "Source": "D:\\Games\\miHoYo Launcher\\games\\Star Rail Game\\StarRail_Data\\StreamingAssets\\Asb\\Windows\\52aab12003ccfd71c54b05fd30fbae58.block",
+          "PathID": "589480465860770771",
+          "Type": 74,
+          "Hash": "5ac8f931d5b67541",
+          "Offset": 2176123,
+          "mapEntryByteOffset": 634207980,
+          "inputMap": "D:\\workspace\\rp-assets\\cyrene\\export\\game-extract\\maps\\StarRail-4.6.0-Live\\StarRail_4_6_0_Live.map"
+        },
+        "cab": "CAB-456acef4c6432f82dc899c069c6571a0",
+        "rawSha256": "2e49299cdbbfa62e97d7abbd53858fba402d1a346c2457bf81ffd2a807d32584",
+        "rawFile": "D:\\workspace\\rp-assets\\companions\\motion-evidence-v01\\decoded-mem-v01\\raw\\0005__Servant_PlayerBoyServant_30_Adv_Ani_Observe01AS__589480465860770771.dat",
+        "curvesFile": "D:\\workspace\\rp-assets\\companions\\motion-evidence-v01\\decoded-mem-v01\\clips\\0005__Servant_PlayerBoyServant_30_Adv_Ani_Observe01AS__589480465860770771.curves.json",
+        "curvesSha256": "8fbf0b2e99bbdb60151e3702975eeb7782f327d95146e215e873bba36c35ff64",
+        "sampleRate": 60,
+        "sourceStopTime": 2.5333335,
+        "parser": {
+          "originalTypeHash": "AC7ACA4D7AF2D1C1A4498E0FC82DA456",
+          "experimentalShortIndexGate": true,
+          "sourceOrSharedTypeModified": false,
+          "consumedBytes": 142892,
+          "rawBytes": 142896,
+          "residualBytes": 4,
+          "acceptedExperimentalFourZeroTail": true,
+          "exactConsumption": false,
+          "layoutCaution": "Known short-index experiment, not a fully verified HSR4.6 parser; advertised muscle-size discrepancy remains unresolved."
+        },
+        "unresolvedBindings": 14
+      },
+      {
+        "name": "Servant_PlayerBoyServant_30_Adv_Ani_Observe01BS",
+        "locator": {
+          "Name": "Servant_PlayerBoyServant_30_Adv_Ani_Observe01BS",
+          "Container": "assets/asbres/characters/servant/playerboyservant/servant_30/animation/servant_playerboyservant_30_adv_ani_observe01bs.fbx",
+          "Source": "D:\\Games\\miHoYo Launcher\\games\\Star Rail Game\\StarRail_Data\\StreamingAssets\\Asb\\Windows\\52aab12003ccfd71c54b05fd30fbae58.block",
+          "PathID": "8928374971962997643",
+          "Type": 74,
+          "Hash": "20132e962f8db520",
+          "Offset": 2262482,
+          "mapEntryByteOffset": 634208314,
+          "inputMap": "D:\\workspace\\rp-assets\\cyrene\\export\\game-extract\\maps\\StarRail-4.6.0-Live\\StarRail_4_6_0_Live.map"
+        },
+        "cab": "CAB-b9f02e46c2057eac8bc39652014b7dfe",
+        "rawSha256": "d7b74c6844d771f3269736826ca069f720a36a52387dbe08b048c79bb428942d",
+        "rawFile": "D:\\workspace\\rp-assets\\companions\\motion-evidence-v01\\decoded-mem-v01\\raw\\0006__Servant_PlayerBoyServant_30_Adv_Ani_Observe01BS__8928374971962997643.dat",
+        "curvesFile": "D:\\workspace\\rp-assets\\companions\\motion-evidence-v01\\decoded-mem-v01\\clips\\0006__Servant_PlayerBoyServant_30_Adv_Ani_Observe01BS__8928374971962997643.curves.json",
+        "curvesSha256": "a488cd05d896612fcf7cae41857d635fdc7922063c6c317b6e3b16531fb4b5e1",
+        "sampleRate": 60,
+        "sourceStopTime": 1.9000001,
+        "parser": {
+          "originalTypeHash": "AC7ACA4D7AF2D1C1A4498E0FC82DA456",
+          "experimentalShortIndexGate": true,
+          "sourceOrSharedTypeModified": false,
+          "consumedBytes": 122880,
+          "rawBytes": 122884,
+          "residualBytes": 4,
+          "acceptedExperimentalFourZeroTail": true,
+          "exactConsumption": false,
+          "layoutCaution": "Known short-index experiment, not a fully verified HSR4.6 parser; advertised muscle-size discrepancy remains unresolved."
+        },
+        "unresolvedBindings": 14
+      },
+      {
+        "name": "Servant_PlayerBoyServant_30_Adv_Ani_Observe01Loop",
+        "locator": {
+          "Name": "Servant_PlayerBoyServant_30_Adv_Ani_Observe01Loop",
+          "Container": "assets/asbres/characters/servant/playerboyservant/servant_30/animation/servant_playerboyservant_30_adv_ani_observe01loop.fbx",
+          "Source": "D:\\Games\\miHoYo Launcher\\games\\Star Rail Game\\StarRail_Data\\StreamingAssets\\Asb\\Windows\\52aab12003ccfd71c54b05fd30fbae58.block",
+          "PathID": "-5800202874536616510",
+          "Type": 74,
+          "Hash": "4d0bdf7d85bfa71f",
+          "Offset": 2329950,
+          "mapEntryByteOffset": 634208648,
+          "inputMap": "D:\\workspace\\rp-assets\\cyrene\\export\\game-extract\\maps\\StarRail-4.6.0-Live\\StarRail_4_6_0_Live.map"
+        },
+        "cab": "CAB-2e68bd91b01332face8002ed0ba585a1",
+        "rawSha256": "940bd5ad519958bfc0861566df28ba9fa438774b1d0f608b560e597c71faa161",
+        "rawFile": "D:\\workspace\\rp-assets\\companions\\motion-evidence-v01\\decoded-mem-v01\\raw\\0007__Servant_PlayerBoyServant_30_Adv_Ani_Observe01Loop__-5800202874536616510.dat",
+        "curvesFile": "D:\\workspace\\rp-assets\\companions\\motion-evidence-v01\\decoded-mem-v01\\clips\\0007__Servant_PlayerBoyServant_30_Adv_Ani_Observe01Loop__-5800202874536616510.curves.json",
+        "curvesSha256": "16cc3c177b135ca2c491cc496ba661be9477f915810dd359c4c71de874e854b8",
+        "sampleRate": 60,
+        "sourceStopTime": 2,
+        "parser": {
+          "originalTypeHash": "AC7ACA4D7AF2D1C1A4498E0FC82DA456",
+          "experimentalShortIndexGate": true,
+          "sourceOrSharedTypeModified": false,
+          "consumedBytes": 136556,
+          "rawBytes": 136560,
+          "residualBytes": 4,
+          "acceptedExperimentalFourZeroTail": true,
+          "exactConsumption": false,
+          "layoutCaution": "Known short-index experiment, not a fully verified HSR4.6 parser; advertised muscle-size discrepancy remains unresolved."
+        },
+        "unresolvedBindings": 14
+      },
+      {
+        "name": "Servant_PlayerBoyServant_30_Adv_Ani_StandBy",
+        "locator": {
+          "Name": "Servant_PlayerBoyServant_30_Adv_Ani_StandBy",
+          "Container": "assets/asbres/characters/servant/playerboyservant/servant_30/animation/servant_playerboyservant_30_adv_ani_standby.fbx",
+          "Source": "D:\\Games\\miHoYo Launcher\\games\\Star Rail Game\\StarRail_Data\\StreamingAssets\\Asb\\Windows\\52aab12003ccfd71c54b05fd30fbae58.block",
+          "PathID": "7663449406960067411",
+          "Type": 74,
+          "Hash": "45f6dd83c2ee9c9d",
+          "Offset": 2956716,
+          "mapEntryByteOffset": 634210935,
+          "inputMap": "D:\\workspace\\rp-assets\\cyrene\\export\\game-extract\\maps\\StarRail-4.6.0-Live\\StarRail_4_6_0_Live.map"
+        },
+        "cab": "CAB-e6b2556dab2854b2774da559e34116a0",
+        "rawSha256": "b2b58f245729375c72c2f2a49123c80cac0d26f496ee4785e57464fcbebb5a03",
+        "rawFile": "D:\\workspace\\rp-assets\\companions\\motion-evidence-v01\\decoded-mem-v01\\raw\\0008__Servant_PlayerBoyServant_30_Adv_Ani_StandBy__7663449406960067411.dat",
+        "curvesFile": "D:\\workspace\\rp-assets\\companions\\motion-evidence-v01\\decoded-mem-v01\\clips\\0008__Servant_PlayerBoyServant_30_Adv_Ani_StandBy__7663449406960067411.curves.json",
+        "curvesSha256": "d7e31bbd166e899b5f2e60bcc7243907d3c5a54474ab12e00ab6e02598ca6bdb",
+        "sampleRate": 60,
+        "sourceStopTime": 2,
+        "parser": {
+          "originalTypeHash": "AC7ACA4D7AF2D1C1A4498E0FC82DA456",
+          "experimentalShortIndexGate": true,
+          "sourceOrSharedTypeModified": false,
+          "consumedBytes": 117668,
+          "rawBytes": 117672,
+          "residualBytes": 4,
+          "acceptedExperimentalFourZeroTail": true,
+          "exactConsumption": false,
+          "layoutCaution": "Known short-index experiment, not a fully verified HSR4.6 parser; advertised muscle-size discrepancy remains unresolved."
+        },
+        "unresolvedBindings": 14
+      }
+    ],
+    "retargetPolicy": {
+      "body": "worldDelta = sourceWorldPose * inverse(sourceWorldRest); change left/right-handed basis; target local quaternion = inverse(currentTargetParentWorld) * worldDelta",
+      "rootTranslation": "Only source Root_M world displacement, multiplied by measured median limb ratio, applied to target center. For Mem only, all clips subtract the same native idle-first-frame root offset to remove authored floating placement. Relative keys unchanged; no synthetic bob/sine keys.",
+      "rootOriginUnityDelta": [
+        0.004458539000000004,
+        1.10755215,
+        0.020437218
+      ],
+      "grants": "Nonlocal PMX rotation append grants evaluated in donor local motion basis. D leg chain errors checked for every sample.",
+      "timing": "60 Hz source timeline, no speed/amplitude re-timing. Multi-stage actions concatenate original BS, one Loop, AS without generated blend keys.",
+      "face": "Not retargeted. Original PMX morphs remain separate."
+    },
+    "limitations": [
+      "Local/private demo only: source PMX terms forbid redistribution and commercial use; extracted game animation has no standalone redistribution licence. Not a public asset pack.",
+      "Retargeted to modified PMX bones, not an original-engine/same-rig replay; body rotations and source Root_M displacement are transferred to target bind proportions.",
+      "Native 60 Hz decoded samples only; known AnimeStudio short-index parser remains experimental (four zero tail bytes/muscle-size boundary); source raw hashes retained.",
+      "Source facial bones/material tracks are deliberately omitted; native target PMX vertex morph expressions are controlled separately.",
+      "Hair/skirt cloth dynamics, physics, IK solving, original runtime layers/state machine and unresolved path hashes are not recovered. Unmapped target bones follow their mapped parents.",
+      "PMX nonlocal rotation grants are baked to absolute local quaternion tracks, including D legs. Explicit twist controls absent from semantic mapping retain rest; no claim of full MMD constraint evaluation.",
+      "Mem ears/tail use source-curve spatial arc-length interpolation to the denser PMX chains; not original PMX-authored animation."
+    ]
+  },
+  "provenance": {
+    "archiveSha256": "10b21890b47403cc49f958d14d87afb6f379fa95a2a52d437549f86665c135bb",
+    "pmxSha256": "44c4f9e04639d6489476c8b2d4ebebb5f9e445bdd7f87351605697569c4297bd",
+    "pmxArchivePath": "星穹铁道—迷迷.pmx",
+    "archiveFilename": "星穹铁道—穹·记忆_by_崩坏：星穹铁道_d6e4df2942daeaff0622cfa37cae9548.zip",
+    "termsSha256": "4ae157d033f677b97ac131d4a1dc078b92578a01c81a51de85b1e536f6b1feee",
+    "hashIsPublisherAuthentication": false
+  },
+  "restrictions": {
+    "localConversionOnly": true,
+    "redistributionAllowed": false,
+    "commercialUseAllowed": false,
+    "publicHostingRequiresSeparatePermission": true,
+    "editor": "流云景",
+    "copyright": "miHoYo",
+    "prohibitedUses": [
+      "18禁作品",
+      "极端宗教宣传",
+      "血腥恐怖猎奇作品",
+      "人身攻击等"
+    ],
+    "permittedModifications": [
+      "改造",
+      "优化骨骼和刚体",
+      "重制UV"
+    ]
+  },
+  "expressionSource": "Original PMX vertex morph deltas; labeled mixtures and 0.16s blending are Web-authored, not official game expression bindings.",
+  "limitations": [
+    "Local/private use only. Package forbids redistribution and commercial use; public hosting needs separate permission.",
+    "Original bind pose, not a fabricated animation or an authored relaxed pose; GLB contains zero animations.",
+    "All native PMX vertex morph offsets are preserved. PMX material/bone/group morph behavior is not emulated.",
+    "PMX IK, append/inherit transforms, rigid-body dynamics and joints are metadata only; core glTF does not evaluate them.",
+    "Skinning uses normalized glTF linear blend skinning. SDEF/QDEF specialized deformation is not evaluated.",
+    "Original PNG/JPEG bytes are embedded unchanged; BMP/TGA are losslessly transcoded to PNG and originals retained privately.",
+    "All referenced toon/sphere images are embedded, but only base-color textures are rendered with KHR_materials_unlit; this is not identical MMD shading.",
+    "Alpha-cutout base textures use MASK 0.5; native partial material alpha uses BLEND. MMD outlines, shadow flags and additive sphere effects are not reproduced.",
+    "PMX additional UVs are not used by the standard base-color material. Vertex-morph normals use the original base normals.",
+    "Scale is an explicit conventional 0.08 meter per PMX unit assumption, not an author-provided real-world measurement.",
+    "Bone rest rotations are identity in the PMX-aligned world basis. Retarget local rotations with this boneMap, not Blender bone-roll assumptions.",
+    "Cycles source/GLB preview images are not appearance references: coplanar layering/backface behavior differs. Use the actual Chrome/Three browser-compact-v02 screenshots.",
+    "Source body animations are retargeted to the modified MMD rig, not bitwise original game poses.",
+    "Placement, relative scale, companion camera, automatic blink timing and action fades are Web-authored.",
+    "No game physics, collision avoidance, original shader restoration or public redistribution rights."
+  ],
+  "akimboMotionLibrary": {
+    "file": "akimbo.json",
+    "sha256": "24ae75d5c429bae442631da0a7a63d650fb4e89053469370262c0c9cb8e5ea36"
+  },
+  "posturesV2MotionLibrary": {
+    "file": "postures-v2.json",
+    "sha256": "8d0766d1377452fe1797c2bcdb2e0135e00652bf30e423146ab5347c88c6680c"
+  }
+}

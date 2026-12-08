@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "modelPath": "web-demo/public/assets/cyrene-v3-prayer-face/avatar.glb",
+  "modelSha256": "87735e1c2456b6b76e9bd790cb8583d8b476843b6d37a4b3346eb82435f1423c",
+  "sourcePath": "cyrene/export/game-extract/render-tests/material-v01/extract03/meshes/Hair__-2766121499668695016.json",
+  "sourceHash": "ab846608cc82fce8afbedad640c9026792f68be4bc18512fe0c763fc453694c7",
+  "vertexCount": 5934,
+  "meshName": "Hair",
+  "meshIndex": 2,
+  "primitiveIndex": 0,
+  "materialName": "WEB__Cyrene_00_Mat_Hair",
+  "materialIndex": 6,
+  "attribute": "avatarOutlineDirection",
+  "directions": {
+    "uri": "directions.f32.bin",
+    "componentType": 5126,
+    "components": 3,
+    "count": 5934,
+    "byteLength": 71208,
+    "sha256": "086675c68edeb27a3489d2c162deaf900fce7e53b799f915bb3a0c2f1afb29ba",
+    "encoding": "float32-le"
+  },
+  "fingerprints": {
+    "POSITION": {
+      "algorithm": "sha256-float32-le",
+      "count": 5934,
+      "components": 3,
+      "byteLength": 71208,
+      "sha256": "2063105e59d43686149662c7f27c2f7bedab2ca8bb98344e0f07ce824c7ba3a3"
+    },
+    "NORMAL": {
+      "algorithm": "sha256-float32-le",
+      "count": 5934,
+      "components": 3,
+      "byteLength": 71208,
+      "sha256": "1ceb2ad253c81311d513ce34c0a3027595b6a539efb39ed62b697730e51bc777"
+    },
+    "TEXCOORD_0": {
+      "algorithm": "sha256-float32-le",
+      "count": 5934,
+      "components": 2,
+      "byteLength": 47472,
+      "sha256": "bcc468e6408918d0f141a771013333f2b894196c521d5427039eeafa8c754333"
+    },
+    "TEXCOORD_1": {
+      "algorithm": "sha256-float32-le",
+      "count": 5934,
+      "components": 2,
+      "byteLength": 47472,
+      "sha256": "27752d4676f84fe02db556d55974130aece4060bd61b6341d63ad0720b36969f"
+    },
+    "COLOR_1": {
+      "algorithm": "sha256-float32-le",
+      "count": 5934,
+      "components": 4,
+      "byteLength": 94944,
+      "sha256": "ca988a79c01884c8f7acf5bf833acbf362b6ede3187993055cd830e1a2281a9c"
+    },
+    "indices": {
+      "algorithm": "sha256-uint32-le",
+      "count": 23538,
+      "components": 1,
+      "byteLength": 94152,
+      "sha256": "7a4b38aef61deea2a996d2b18a2f3677023ef5075c36d0e8cec2a090f53eaa39"
+    }
+  },
+  "coverage": {
+    "uniquelyMappedVertices": 5934,
+    "totalVertices": 5934,
+    "distinctSourceVertices": 5919,
+    "sourceVertexCount": 5919,
+    "fallbackVertices": 0,
+    "unresolvedVertices": 0,
+    "uniquelyMappedTriangles": 7846,
+    "totalTriangles": 7846,
+    "distinctSourceTriangles": 7846,
+    "sourceTriangleCount": 7846,
+    "sourceTriangleBijection": true,
+    "reversedWindingVerified": true
+  },
+  "coordinateConversion": {
+    "sourceToGlbDirection": [
+      "-tangent.x",
+      "tangent.y",
+      "tangent.z"
+    ],
+    "sourceToGlbPosition": [
+      "-position.x",
+      "position.y",
+      "position.z"
+    ],
+    "sourceToGlbUV": [
+      "u",
+      "1-v"
+    ],
+    "sourceToGlbWinding": [
+      0,
+      2,
+      1
+    ],
+    "space": "Hair mesh local, same rest-space basis as GLB POSITION and NORMAL",
+    "storedNormalized": false,
+    "tangentWUsed": false,
+    "hemisphereFlipApplied": false,
+    "runtimeNote": "Use original GLB vertex order; transform as a skinned direction (w=0), not a position. Normalize for extrusion after direction transformation as a Web policy. Never infer direction sign from NORMAL or TANGENT.w."
+  },
+  "matchErrorMaxima": {
+    "positionMaxAbsError": 1.7881011959985926e-07,
+    "uv0MaxAbsError": 2.4999999959085528e-08,
+    "uv1MaxAbsError": 2.4999999959085528e-08,
+    "color1MaxAbsError": 3.333333331578814e-08,
+    "normalAngularErrorDegrees": 0.6384611467073101,
+    "directionFloat32MaxAbsError": 2.9742431628676513e-08
+  },
+  "matchingTolerances": {
+    "positionMaxAbs": 2e-05,
+    "uvMaxAbs": 2e-05,
+    "colorMaxAbs": 2e-05,
+    "normalMaxDegrees": 0.65,
+    "normalToleranceEvidence": "prepare_town_materials.py:370-377: source Hair custom-normal encoding already measured max0.637383deg; accepted0.65deg. Gate only, never rank or nearest-candidate selection."
+  },
+  "meshJsonSha256": "a0c2046356f6c4dd5c23ac69070b99ca045027e08d60e484b64eb1ba5c42a28c",
+  "primitiveJsonSha256": "7f1f76eb8484369c6fcca097f596ba1d53bff5aa3035b5b79a47bde286545140",
+  "materialJsonSha256": "957f04a69afed2c21ed7e88b49f11de1f30f096ca9f693ed1e7c25bd9ec54c86",
+  "sourceMappingAudit": {
+    "path": "cyrene/export/game-extract/web-hair-outline-v06/source-mapping/source-mapping.json",
+    "sha256": "51791409b4510871cde26461e20570f5126c37a4d323e289603b08222a5e8523"
+  },
+  "geometryEvidence": {
+    "path": "cyrene/export/game-extract/web-hair-outline-v06/source-mapping/triangle-directions.json",
+    "sha256": "685c9420aeb434efd1da5c708f53ad4d5467a5e14b19ae755fd9c2a9221cd67e",
+    "note": "Diagnostic only; no faces are deleted and no direction is modified."
+  },
+  "failurePolicy": "Disable this source-derived attribute on any GLB/primitive/fingerprint/data/hash mismatch. This package has no per-vertex normal fallback.",
+  "shaderBoundary": "Source-derived directions, not a recovered outline shader or proof of game-pixel equivalence."
+}

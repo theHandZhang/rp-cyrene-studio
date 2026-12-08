@@ -1,0 +1,40 @@
+{
+  "name": "rp-character-studio",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 4175 --strictPort",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4175 --strictPort",
+    "render:daemon": "node scripts/render-daemon.mjs",
+    "render:character": "node scripts/render-character.mjs",
+    "assets:inventory": "node scripts/assets.mjs inventory",
+    "assets:verify": "node scripts/assets.mjs verify",
+    "test": "node scripts/check.mjs test",
+    "lint": "eslint .",
+    "typecheck": "tsc -p jsconfig.check.json",
+    "format:check": "prettier --check src/animation/attention-controller.js src/ui/attention-panel.js src/viewer/frame-clock.js src/resources/resource-timeout.js src/resources/runtime-assets.js scripts/runtime-assets.mjs scripts/local-config.mjs",
+    "check": "node scripts/check.mjs check",
+    "check:web": "node scripts/check.mjs web",
+    "test:render": "node scripts/verify/verify-character-cli.mjs",
+    "test:render-reuse": "node scripts/verify/verify-render-reuse.mjs",
+    "test:production": "node scripts/verify/verify-production.mjs",
+    "test:skill-preview": "node scripts/verify/verify-skill-preview.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "1.64.1",
+    "three": "0.186.1",
+    "vite": "8.3.4"
+  },
+  "devDependencies": {
+    "@types/three": "0.186.0",
+    "eslint": "10.14.0",
+    "globals": "17.15.0",
+    "prettier": "3.9.10",
+    "typescript": "5.9.3"
+  }
+}

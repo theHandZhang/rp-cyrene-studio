@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0e0d16" />
+  <meta name="description" content="昔涟、小昔涟与迷迷的独立实时3D展示：切换角色，各自保留表情、动作与镜头。" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <title>Characters · RP Expression Lab</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">✧</span>
+        <div>
+          <p class="eyebrow">RENDER CHARACTER / SKILL</p>
+          <h1>角色静态出图预览</h1>
+        </div>
+      </div>
+      <div class="header-meta">
+        <span id="character-shortcuts" class="badge badge-shortcut">快捷键 <kbd>1–7</kbd> <kbd>0</kbd> <kbd>P</kbd> <kbd>Space</kbd></span>
+        <span class="badge badge-local">LOCAL DEMO</span>
+        <span id="asset-status" class="badge" data-testid="asset-status">正在加载</span>
+      </div>
+    </header>
+
+    <nav class="character-navigation" aria-label="选择当前角色">
+      <div class="character-tabs" role="tablist" aria-label="独立角色">
+        <button type="button" role="tab" id="tab-cyrene" data-character="cyrene" aria-selected="true" aria-controls="character-workspace" tabindex="0"><span class="character-tab-mark" aria-hidden="true">✧</span><span><strong>昔涟</strong><small>表情 · 姿态 · 泛红</small></span><span class="character-tab-status">未加载</span></button>
+        <button type="button" role="tab" id="tab-mini-cyrene" data-character="mini-cyrene" aria-selected="false" aria-controls="character-workspace" tabindex="-1"><span class="character-tab-mark" aria-hidden="true">❀</span><span><strong>小昔涟</strong><small>原生表情 · 独立动作</small></span><span class="character-tab-status">未加载</span></button>
+        <button type="button" role="tab" id="tab-mem" data-character="mem" aria-selected="false" aria-controls="character-workspace" tabindex="-1"><span class="character-tab-mark" aria-hidden="true">☆</span><span><strong>迷迷</strong><small>原生表情 · 浮空动作</small></span><span class="character-tab-status">未加载</span></button>
+      </div>
+      <div id="cyrene-form-controls" class="cyrene-form-controls" role="group" aria-labelledby="cyrene-form-label" hidden>
+        <span id="cyrene-form-label">昔涟形态</span>
+        <button type="button" class="filter-chip" id="cyrene-form-normal" data-cyrene-form="normal" aria-pressed="true" disabled>普通</button>
+        <button type="button" class="filter-chip" id="cyrene-form-technique" data-cyrene-form="technique" aria-pressed="false" disabled>秘技形态</button>
+        <span id="cyrene-form-status" role="status"></span>
+      </div>
+      <p class="character-navigation-note">一次专注一位角色 · 切换保留各自设置与镜头 · 未选角色暂停</p>
+      <p id="character-feedback" class="character-feedback" role="status" aria-live="polite">选择角色开始查看。设置仅在本页保留，刷新后恢复默认。</p>
+    </nav>
+    <main class="workspace" id="character-workspace" role="tabpanel" aria-labelledby="tab-cyrene">
+      <section class="stage-card" aria-label="当前角色实时3D展示">
+        <div class="stage-top">
+          <div>
+            <span class="live-dot" id="live-dot"></span>
+            <strong id="stage-character-name">昔涟</strong>
+            <span class="stage-subtitle">Skill · 3:4 预览</span>
+          </div>
+          <div class="view-switch" role="group" aria-label="当前角色镜头预设">
+            <button type="button" data-view="closeup" aria-pressed="true" data-requires-ready disabled>特写</button>
+            <button type="button" data-view="portrait" aria-pressed="false" data-requires-ready disabled>半身</button>
+            <button type="button" data-view="full" aria-pressed="false" data-requires-ready disabled>全身</button>
+            <button type="button" id="reset-view" title="恢复镜头" data-requires-ready disabled>回正</button>
+            <button type="button" id="projection-toggle" aria-label="透视镜头" aria-pressed="false" title="启用自然透视；关闭则恢复正交镜头" data-requires-ready disabled>透视</button>
+          </div>
+        </div>
+        <div class="canvas-wrap">
+          <div class="stage-halo" aria-hidden="true"></div>
+          <canvas id="avatar-canvas" tabindex="0" aria-label="当前角色实时3D画面，可旋转、缩放和上下左右平移镜头" aria-describedby="camera-hint camera-keyboard-hint"></canvas>
+          <div id="loading-panel" class="loading-panel" role="status" aria-live="polite">
+            <div class="loading-star" aria-hidden="true">✧</div>
+            <h2 id="loading-title">正在准备昔涟</h2>
+            <p id="loading-message">加载模型、骨架与原始贴图…</p>
+            <progress id="load-progress" max="1" aria-label="资源加载进度"></progress>
+            <small>所有资源从本机加载，不连接对话模型。</small>
+          </div>
+          <div id="error-panel" class="error-panel" hidden role="alert">
+            <span class="error-symbol">!</span>
+            <h2 id="error-title">当前角色暂未加载成功</h2>
+            <p id="error-message"></p>
+            <button type="button" id="retry-load">重新加载</button>
+            <small>可以重试当前角色，或切换其他角色继续查看。</small>
+          </div>
+          <div class="stage-bottom">
+            <div class="current-expression">
+              <div class="stage-live-pills">
+                <span class="overline" id="stage-state-owner">昔涟 · 当前表现</span>
+                <span id="stage-posture-pill" class="stage-pill">姿态 · 自然待机</span>
+                <span id="stage-blush-pill" class="stage-pill" data-active="false">泛红 · 0% / 0%</span>
+              </div>
+              <strong id="current-expression">默认</strong>
+              <span id="preview-status">等待资源就绪</span>
+            </div>
+            <div class="fps-block">
+              <strong id="fps">—</strong>
+              <span>FPS</span>
+            </div>
+          </div>
+        </div>
+        <div class="camera-toolbar">
+          <p id="camera-hint" class="camera-hint">
+            <strong>Skill 支持取景、投影、缩放、视角和受控平移（--pan-x / --pan-y 各 ±0.35）。</strong>
+            <span class="mouse-hint">左键拖动旋转 · 滚轮缩放 · 右键拖动平移</span>
+            <span class="touch-hint">单指拖动旋转 · 双指捏合缩放 / 拖动平移</span>
+          </p>
+          <div class="camera-navigation">
+            <div class="camera-actions camera-pan-actions" role="group" aria-label="镜头上下左右平移">
+              <span class="camera-action-label" aria-hidden="true">平移</span>
+              <button type="button" id="pan-left" aria-label="镜头向左平移" title="镜头向左平移（Shift + ←）" data-requires-ready disabled>←</button>
+              <button type="button" id="pan-up" aria-label="镜头向上平移" title="镜头向上平移（Shift + ↑）" data-requires-ready disabled>↑</button>
+              <button type="button" id="pan-down" aria-label="镜头向下平移" title="镜头向下平移（Shift + ↓）" data-requires-ready disabled>↓</button>
+              <button type="button" id="pan-right" aria-label="镜头向右平移" title="镜头向右平移（Shift + →）" data-requires-ready disabled>→</button>
+            </div>
+            <div class="camera-actions" role="group" aria-label="镜头旋转与缩放">
+              <button type="button" id="rotate-left" aria-label="向左旋转 15 度" title="向左旋转 15°" data-requires-ready disabled>↶</button>
+              <button type="button" id="rotate-right" aria-label="向右旋转 15 度" title="向右旋转 15°" data-requires-ready disabled>↷</button>
+              <button type="button" id="zoom-out" aria-label="缩小角色" title="缩小（最低 50%）" data-requires-ready disabled>−</button>
+              <output id="zoom-level" aria-label="当前镜头缩放" aria-live="off">100%</output>
+              <button type="button" id="zoom-in" aria-label="放大角色" title="放大（最高 400%）" data-requires-ready disabled>+</button>
+            </div>
+          </div>
+          <p id="camera-keyboard-hint" class="camera-keyboard-hint">聚焦画面后：Shift + 方向键平移镜头，方向键旋转，+ / − 缩放，Home 回正。平移按当前画面的方向移动镜头，角色在画面中反向移动；回正会恢复取景。</p>
+        </div>
+        <div class="stage-foot">
+          <span id="stage-style">配色与光照 · 等待就绪</span>
+          <span id="render-mode">WebGL 初始化中</span>
+        </div>
+      </section>
+
+      <aside class="control-column">
+        <nav class="control-quickbar" aria-label="面板快速导航与状态总览">
+          <div class="quickbar-status">
+            <span class="quickbar-chip"><small id="quick-summary-owner">昔涟 · 表情</small><b id="quick-summary-expression">默认</b></span>
+            <span class="quickbar-chip"><small>姿态</small><b id="quick-summary-posture">自然待机</b></span>
+            <span class="quickbar-chip" id="quick-blush-chip"><small>泛红</small><b id="quick-summary-blush">脸 0% · 耳 0%</b></span>
+          </div>
+          <div class="quickbar-links" role="group" aria-label="跳转到控制模块">
+            <button type="button" class="quickbar-link" data-scroll-target="#panel-character-style">配色与光照</button>
+            <button type="button" class="quickbar-link" data-scroll-target="#panel-attention">视线与头部姿态</button>
+            <button type="button" class="quickbar-link" data-scroll-target="#panel-expressions">表情 <small id="quick-expression-count">22</small></button>
+            <button type="button" class="quickbar-link" data-scroll-target="#panel-blush">泛红</button>
+            <button type="button" class="quickbar-link" data-scroll-target="#panel-posture">身体姿态 <small id="quick-posture-count">—</small></button>
+            <button type="button" class="quickbar-link" data-scroll-target="#panel-cli">CLI 命令</button>
+          </div>
+        </nav>
+
+        <section id="panel-cli" class="panel cli-panel" aria-labelledby="cli-heading">
+          <div class="section-heading compact">
+            <h2 id="cli-heading">Skill CLI 命令预览</h2>
+            <button type="button" id="copy-command" class="primary-button" disabled>复制命令</button>
+          </div>
+          <div class="setting-row">
+            <label for="cli-output-scale">PNG 输出尺寸</label>
+            <select id="cli-output-scale" data-requires-ready disabled>
+              <option value="1">768 × 1024 · 默认</option>
+              <option value="2">1536 × 2048 · 高清</option>
+              <option value="4">3072 × 4096 · 4K 推荐</option>
+            </select>
+          </div>
+          <code id="cli-command" tabindex="0" aria-labelledby="cli-heading"></code>
+          <p class="micro-note" id="cli-feedback" role="status" aria-live="polite">等待角色资源就绪。</p>
+        </section>
+
+        <section id="panel-character-style" class="panel character-style-panel" aria-labelledby="style-title">
+          <div class="section-heading">
+            <div><p class="eyebrow">COLOR &amp; LIGHTING</p><h2 id="style-title">配色与光照</h2></div>
+            <button type="button" id="style-reset" class="text-button" title="恢复秋日向光，不改变表情、动作或镜头" disabled>恢复默认</button>
+          </div>
+          <p class="helper">Skill：七种预设均可用 <code>--style</code> 指定。</p>
+          <div id="style-presets" class="style-presets" role="group" aria-label="配色与光照预设" aria-describedby="style-status"></div>
+          <div class="style-current-row"><span>当前预设</span><strong id="style-current">等待就绪</strong></div>
+          <p class="micro-note" id="style-status" role="status" aria-live="polite">等待当前角色资源就绪。</p>
+          <p class="micro-note">切换风格会保留表情、动作和镜头。昔涟的经典风格优化亮部，其余风格含局部柔光。月桂辉光保持原效果。</p>
+        </section>
+
+        <section id="panel-attention" class="panel" aria-labelledby="attention-heading">
+          <div class="section-heading">
+            <div><p class="eyebrow">GAZE &amp; HEAD ATTITUDE</p><h2 id="attention-heading">视线与头部姿态</h2></div>
+          </div>
+          <div id="gaze-group" class="attention-group" role="group" aria-labelledby="gaze-subheading">
+            <div class="control-heading">
+              <h3 id="gaze-subheading">视线</h3>
+              <span id="gaze-override-badge" class="state-badge" hidden></span>
+            </div>
+            <p class="helper">下列视线可用 Skill 的 <code>--gaze</code> 指定。</p>
+            <div class="filter-bar gaze-directions" role="group" aria-label="视线方向">
+              <button type="button" class="filter-chip" data-gaze="off" aria-pressed="true" disabled>原生视线</button>
+              <button type="button" class="filter-chip" data-gaze="camera" aria-pressed="false" disabled>看向镜头</button>
+              <button type="button" class="filter-chip" data-gaze="left" aria-pressed="false" disabled>看向左侧</button>
+              <button type="button" class="filter-chip" data-gaze="right" aria-pressed="false" disabled>看向右侧</button>
+              <button type="button" class="filter-chip" data-gaze="up" aria-pressed="false" disabled>向上看</button>
+              <button type="button" class="filter-chip" data-gaze="down" aria-pressed="false" disabled>轻轻垂眸</button>
+            </div>
+            <p id="attention-status" class="micro-note" role="status" aria-live="polite">等待当前角色资源就绪。</p>
+          </div>
+          <div id="head-attitude-group" class="attention-group" role="group" aria-labelledby="head-attitude-subheading">
+            <div class="head-attitude-header">
+              <h3 id="head-attitude-subheading">静态头部姿态</h3>
+              <button type="button" class="text-button" data-head-attitude="off" aria-pressed="true" disabled>恢复正位</button>
+            </div>
+            <p class="helper">可与表情及视线自由叠加，支持 <code>--head</code> 组合（三轴每轴至多一项，再次点击已选项可取消；左右以画面视角为准）。</p>
+            <div class="head-attitude-axes">
+              <div class="head-attitude-row" role="group" aria-label="歪头轴">
+                <span class="head-axis-label">歪头</span>
+                <button type="button" class="filter-chip" data-head-attitude="tilt_left" aria-pressed="false" disabled>向左歪头</button>
+                <button type="button" class="filter-chip" data-head-attitude="tilt_right" aria-pressed="false" disabled>向右歪头</button>
+              </div>
+              <div class="head-attitude-row" role="group" aria-label="俯仰轴">
+                <span class="head-axis-label">俯仰</span>
+                <button type="button" class="filter-chip" data-head-attitude="chin_down" aria-pressed="false" disabled>微微低头</button>
+                <button type="button" class="filter-chip" data-head-attitude="chin_up" aria-pressed="false" disabled>微抬下巴</button>
+              </div>
+              <div class="head-attitude-row" role="group" aria-label="偏头轴">
+                <span class="head-axis-label">偏头</span>
+                <button type="button" class="filter-chip" data-head-attitude="turn_left" aria-pressed="false" disabled>向左偏头</button>
+                <button type="button" class="filter-chip" data-head-attitude="turn_right" aria-pressed="false" disabled>向右偏头</button>
+              </div>
+            </div>
+            <p id="head-attitude-status" class="micro-note" role="status" aria-live="polite">等待当前角色资源就绪。</p>
+          </div>
+        </section>
+
+        <section id="panel-expressions" class="panel expressions-panel" aria-labelledby="character-controls-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">EXPRESSION</p>
+              <h2 id="character-controls-title">表情</h2>
+            </div>
+            <button id="reset-expression" type="button" class="text-button" data-requires-ready disabled>回到默认 <kbd>0</kbd></button>
+          </div>
+          <div id="expression-composer" role="group" aria-labelledby="expression-composer-heading">
+            <div class="control-heading">
+              <h3 id="expression-composer-heading">当前组合</h3>
+              <div id="expression-intensity" role="group" aria-label="表情强度" aria-describedby="expression-intensity-lock" hidden>
+                <button class="filter-chip" type="button" data-expression-intensity="normal" aria-pressed="true" disabled>标准</button>
+                <button class="filter-chip" type="button" data-expression-intensity="subtle" aria-pressed="false" disabled>柔和</button>
+              </div>
+            </div>
+            <p class="expression-lock-reason" id="expression-intensity-lock" hidden></p>
+            <ul class="expression-slots">
+              <li class="expression-slot" data-expression-slot="base" data-selected="true">
+                <span class="slot-name">基础</span><strong class="slot-value">默认</strong>
+              </li>
+              <li class="expression-slot" data-expression-slot="brow" hidden>
+                <span class="slot-name">眉部</span><strong class="slot-value">未叠加</strong>
+                <button type="button" class="slot-remove" data-remove-layer="brow" aria-label="取消眉部叠加" hidden disabled>×</button>
+              </li>
+              <li class="expression-slot" data-expression-slot="eye" hidden>
+                <span class="slot-name">眼部</span><strong class="slot-value">未叠加</strong>
+                <button type="button" class="slot-remove" data-remove-layer="eye" aria-label="取消眼部叠加" hidden disabled>×</button>
+              </li>
+              <li class="expression-slot" data-expression-slot="tears" hidden>
+                <span class="slot-name">泪水</span><strong class="slot-value">关闭</strong>
+                <button type="button" class="slot-remove" data-remove-layer="tears" aria-label="重置泪水" hidden disabled>×</button>
+              </li>
+              <li class="expression-slot" data-expression-slot="darkEyes" hidden>
+                <span class="slot-name">暗眸</span><strong class="slot-value">关闭</strong>
+                <button type="button" class="slot-remove" data-remove-layer="darkEyes" aria-label="恢复默认暗眸" hidden disabled>×</button>
+              </li>
+              <li class="expression-slot" data-expression-slot="sweat" hidden>
+                <span class="slot-name">汗滴</span><strong class="slot-value"></strong>
+                <button type="button" class="slot-remove" data-remove-layer="sweat" aria-label="恢复汗滴跟随表情" hidden disabled>×</button>
+              </li>
+              <li class="expression-slot" data-expression-slot="mouth" hidden>
+                <span class="slot-name">嘴部</span><strong class="slot-value">未叠加</strong>
+                <button type="button" class="slot-remove" data-remove-layer="mouth" aria-label="取消嘴部叠加" hidden disabled>×</button>
+              </li>
+              <li class="expression-slot" data-expression-slot="ears" hidden>
+                <span class="slot-name">耳部</span><strong class="slot-value">未叠加</strong>
+                <button type="button" class="slot-remove" data-remove-layer="ears" aria-label="取消耳部叠加" hidden disabled>×</button>
+              </li>
+            </ul>
+            <p class="expression-selection-note" id="expression-selection-note" role="status">
+              <span id="expression-selection-status">等待当前角色资源。</span>
+              <code id="expression-selection-cli" hidden></code>
+            </p>
+          </div>
+
+          <div class="control-heading expression-section-heading">
+            <h3 id="expression-base-heading">基础表情</h3>
+            <p id="expression-helper">单选 · 互相替换</p>
+          </div>
+          <p class="expression-lock-reason" id="expression-base-conflict" role="status" hidden></p>
+          <div class="filter-bar" role="toolbar" aria-label="表情分类筛选">
+            <button type="button" class="filter-chip" data-exp-filter="all" aria-pressed="true">全部 <span class="chip-count" id="exp-count-all">25</span></button>
+            <button type="button" class="filter-chip" data-exp-filter="joy" aria-pressed="false">愉悦 · 亲昵</button>
+            <button type="button" class="filter-chip" data-exp-filter="focus" aria-pressed="false">思考 · 认真</button>
+            <button type="button" class="filter-chip" data-exp-filter="mood" aria-pressed="false">小情绪</button>
+            <button type="button" class="filter-chip" data-exp-filter="rest" aria-pressed="false">闭眼 · 休息</button>
+          </div>
+          <div id="expression-grid" class="expression-grid" role="group" aria-labelledby="expression-base-heading">
+            <button class="expression-button" type="button" data-expression="happy" data-category="joy" data-requires-ready disabled aria-pressed="false"><span class="expression-index">01</span><span class="expression-label">开心笑<small>Happy</small></span><kbd>1</kbd></button>
+            <button class="expression-button" type="button" data-expression="proud" data-category="joy" data-requires-ready disabled aria-pressed="false"><span class="expression-index">02</span><span class="expression-label">得意笑<small>Proud</small></span><kbd>2</kbd></button>
+            <button class="expression-button" type="button" data-expression="shy" data-category="joy" data-requires-ready disabled aria-pressed="false"><span class="expression-index">03</span><span class="expression-label">害羞<small>Shy · 泛红独立调节</small></span><kbd>3</kbd></button>
+            <button class="expression-button" type="button" data-expression="angry" data-category="mood" data-requires-ready disabled aria-pressed="false"><span class="expression-index">04</span><span class="expression-label">生气<small>Angry</small></span><kbd>4</kbd></button>
+            <button class="expression-button" type="button" data-expression="gentle" data-category="joy" data-requires-ready disabled aria-pressed="false"><span class="expression-index">05</span><span class="expression-label">温柔笑<small>Gentle</small></span><kbd>5</kbd></button>
+            <button class="expression-button" type="button" data-expression="surprise" data-category="mood" data-requires-ready disabled aria-pressed="false"><span class="expression-index">06</span><span class="expression-label">惊讶<small>Surprise</small></span><kbd>6</kbd></button>
+            <button class="expression-button" type="button" data-expression="trouble" data-category="mood" data-requires-ready disabled aria-pressed="false"><span class="expression-index">07</span><span class="expression-label">困扰<small>Trouble</small></span><kbd>7</kbd></button>
+            <button class="expression-button" type="button" data-expression="sad" data-category="mood" data-requires-ready disabled aria-pressed="false"><span class="expression-index">09</span><span class="expression-label">难过<small>Sad</small></span></button>
+            <button class="expression-button" type="button" data-expression="closed_smile" data-category="rest" data-requires-ready disabled aria-pressed="false"><span class="expression-index">10</span><span class="expression-label">闭眼微笑<small>Closed smile · 持续</small></span></button>
+            <button class="expression-button" type="button" data-expression="doubt" data-category="focus" data-requires-ready disabled aria-pressed="false"><span class="expression-index">11</span><span class="expression-label">疑惑<small>Doubt · 怎么回事？</small></span></button>
+            <button class="expression-button" type="button" data-expression="pout" data-category="mood" data-requires-ready disabled aria-pressed="false"><span class="expression-index">12</span><span class="expression-label">嘟嘴<small>Pout · 小小不满</small></span></button>
+            <button class="expression-button" type="button" data-expression="calm_closed" data-category="rest" data-requires-ready disabled aria-pressed="false"><span class="expression-index">13</span><span class="expression-label">平静闭眼<small>Calm closed · 不带笑眼</small></span></button>
+            <button class="expression-button" type="button" data-expression="aggrieved" data-category="mood" data-requires-ready disabled aria-pressed="false"><span class="expression-index">14</span><span class="expression-label">委屈<small>Aggrieved · 有点受伤</small></span></button>
+            <button class="expression-button" type="button" data-expression="awkward" data-category="mood" data-requires-ready disabled aria-pressed="false"><span class="expression-index">15</span><span class="expression-label">尴尬<small>Awkward · 这个嘛…</small></span></button>
+            <button class="expression-button" type="button" data-expression="serious" data-category="focus" data-requires-ready disabled aria-pressed="false"><span class="expression-index">16</span><span class="expression-label">认真<small>Serious · 专注回应</small></span></button>
+            <button class="expression-button" type="button" data-expression="playful" data-category="joy" data-requires-ready disabled aria-pressed="false"><span class="expression-index">17</span><span class="expression-label">俏皮笑<small>Playful · 逗逗你</small></span></button>
+            <button class="expression-button" type="button" data-expression="sleepy" data-category="mood" data-requires-ready disabled aria-pressed="false"><span class="expression-index">19</span><span class="expression-label">无语<small>Deadpan · 半眯眼</small></span></button>
+            <button class="expression-button" type="button" data-expression="expectant" data-category="joy" data-requires-ready disabled aria-pressed="false"><span class="expression-index">20</span><span class="expression-label">期待<small>Expectant · 等你的好消息</small></span></button>
+            <button class="expression-button" type="button" data-expression="resigned" data-category="mood" data-requires-ready disabled aria-pressed="false"><span class="expression-index">21</span><span class="expression-label">无奈<small>Resigned · 真拿你没办法</small></span></button>
+            <button class="expression-button" type="button" data-expression="disdain" data-category="mood" data-requires-ready disabled aria-pressed="false"><span class="expression-index">22</span><span class="expression-label">嫌弃<small>Disdain · 有一点不满</small></span></button>
+            <button class="expression-button" type="button" data-expression="sulky" data-category="mood" data-requires-ready disabled aria-pressed="false"><span class="expression-index">24</span><span class="expression-label">闹别扭<small>Sulky · 半眯眼与偏嘴抿唇</small></span></button>
+            <button class="expression-button" type="button" data-expression="hold_tears" data-category="mood" data-requires-ready disabled aria-pressed="false"><span class="expression-index">29</span><span class="expression-label">忍住眼泪<small>睁眼含泪 · 抿住嘴角</small></span></button>
+            <button class="expression-button" type="button" data-expression="stunned" data-category="mood" data-verified-expression data-requires-ready disabled aria-pressed="false"><span class="expression-index">30</span><span class="expression-label">怔住<small>内眉微抬 · 唇微启</small></span></button>
+            <button class="expression-button" type="button" data-expression="tender" data-category="joy" data-verified-expression data-requires-ready disabled aria-pressed="false"><span class="expression-index">31</span><span class="expression-label">温柔半眯眼<small>浅笑 · 保留视线交流</small></span></button>
+            <button class="expression-button" type="button" data-expression="bite_lip" data-category="mood" data-verified-expression data-requires-ready disabled aria-pressed="false"><span class="expression-index">32</span><span class="expression-label">轻咬下唇<small>眉心微聚 · 欲言又止</small></span></button>
+          </div>
+
+          <section id="expression-overlays" class="expression-section" aria-labelledby="expression-overlays-heading" hidden>
+            <h3 id="expression-overlays-heading">局部叠加</h3>
+            <p class="helper">单眼、嘴、眉和耳姿可分别选择。泪水可独立叠加。左右以角色自身为准。</p>
+              <div id="expression-brow-layer" class="expression-layer" role="group" aria-labelledby="expression-brow-heading" hidden>
+                <div class="control-heading"><h4 id="expression-brow-heading">眉部叠加</h4><span class="state-badge" id="expression-brow-status"></span></div>
+                <div class="expression-layer-options" id="expression-brow-options"></div>
+              </div>
+            <div id="expression-eye-layer" class="expression-layer" role="group" aria-labelledby="expression-eye-heading" hidden>
+              <h4 id="expression-eye-heading">眼部叠加</h4>
+              <div id="expression-wink-group" class="eye-subgroup" role="group" aria-labelledby="expression-wink-heading" aria-describedby="expression-eye-lock">
+                <div class="control-heading">
+                  <h5 id="expression-wink-heading">单眼闭合</h5>
+                  <span class="state-badge" id="expression-eye-status"></span>
+                </div>
+                <p class="expression-lock-reason" id="expression-eye-lock" role="status" hidden></p>
+                <div class="expression-layer-options" id="expression-eye-options">
+                  <button type="button" class="expression-overlay-button" data-expression="wink_left" disabled aria-pressed="false"><span class="expression-index"></span><span class="expression-overlay-label">左眼闭合<small class="expression-replacement" hidden></small></span></button>
+                  <button type="button" class="expression-overlay-button" data-expression="wink_right" disabled aria-pressed="false"><span class="expression-index"></span><span class="expression-overlay-label">右眼闭合<small class="expression-replacement" hidden></small></span></button>
+                  <button type="button" class="expression-overlay-button" data-sample="wink" disabled aria-pressed="false"><span class="expression-index"></span><span class="expression-overlay-label">定格 Wink <small class="expression-sample-time">0.235s</small><small class="expression-replacement" hidden></small></span></button>
+                </div>
+              </div>
+              <div id="eye-effects-controls" class="eye-subgroup" role="group" aria-labelledby="tear-label" hidden>
+                <div class="control-heading eye-effect-heading">
+                  <h5 id="tear-label">眼眶泪水</h5>
+                  <div class="state-badges">
+                    <span id="tear-source-badge" class="state-badge" hidden></span>
+                    <span id="tear-visibility-badge" class="state-badge" hidden></span>
+                  </div>
+                </div>
+                <div class="eye-choices compact-eye-choices" role="group" aria-labelledby="tear-label" aria-describedby="tear-source-badge tear-visibility-badge tear-help">
+                  <button class="filter-chip" type="button" data-tears="0" aria-pressed="true" disabled>关闭</button>
+                  <button class="filter-chip" type="button" data-tears="1" aria-pressed="false" disabled>开启</button>
+                </div>
+                <p id="tear-help" class="micro-note"></p>
+              </div>
+              <div id="tear-cheek-controls" class="eye-subgroup" role="group" aria-labelledby="tear-cheek-heading" hidden>
+                <h5 id="tear-cheek-heading">脸颊泪痕</h5>
+                <div id="tear-trail-controls" class="eye-choice-row" role="group" aria-labelledby="tear-trail-label">
+                  <span id="tear-trail-label">截图定格</span>
+                  <div class="eye-choices">
+                    <button class="filter-chip" type="button" data-tear-trail="off" aria-pressed="true" disabled>无泪痕</button>
+                    <button class="filter-chip" type="button" data-tear-trail="drop" aria-pressed="false" disabled>单滴定格</button>
+                    <button class="filter-chip" type="button" data-tear-trail="stream" aria-pressed="false" disabled>双颊泪流定格</button>
+                  </div>
+                </div>
+              </div>
+              <div id="iris-effect-controls" class="eye-subgroup iris-effect-controls" role="group" aria-labelledby="iris-effect-label" hidden>
+                <div class="control-heading eye-effect-heading">
+                  <label for="iris-effect" id="iris-effect-label">眼中图案</label>
+                  <div class="state-badges">
+                    <span id="iris-source-badge" class="state-badge" hidden></span>
+                    <span id="iris-visibility-badge" class="state-badge" hidden></span>
+                  </div>
+                </div>
+                <select id="iris-effect" aria-describedby="iris-source-badge iris-visibility-badge iris-effect-status" disabled>
+                  <option value="auto">跟随表情</option>
+                  <option value="off">关闭</option>
+                  <option value="stars">星星眼</option>
+                  <option value="hearts">爱心眼</option>
+                </select>
+                <label id="iris-strength" hidden>图案强度
+                  <input type="range" id="iris-strength-value" min="1" max="100" value="100" disabled />
+                  <output for="iris-strength-value" id="iris-strength-percent">100%</output>
+                </label>
+                <p id="iris-effect-status" class="micro-note" role="status"></p>
+              </div>
+              <div id="dark-eyes-controls" class="eye-subgroup" role="group" aria-labelledby="dark-eyes-label" hidden>
+                <div class="control-heading eye-effect-heading">
+                  <h5 id="dark-eyes-label">暗眸</h5>
+                  <div class="state-badges">
+                    <span id="dark-eyes-source-badge" class="state-badge" hidden></span>
+                    <span id="dark-eyes-visibility-badge" class="state-badge" hidden></span>
+                  </div>
+                </div>
+                <div class="eye-choices compact-eye-choices" role="group" aria-labelledby="dark-eyes-label" aria-describedby="dark-eyes-source-badge dark-eyes-visibility-badge">
+                  <button class="filter-chip" type="button" data-dark-eyes="1" aria-pressed="false" disabled>暗眸</button>
+                  <button class="filter-chip" type="button" data-dark-eyes="0" aria-pressed="true" disabled>自然</button>
+                  <button class="filter-chip" type="button" data-bright-eyes="1" aria-pressed="false" hidden disabled>亮眸微光</button>
+                </div>
+              </div>
+              <div id="sweat-controls" class="eye-subgroup" role="group" aria-labelledby="sweat-heading" hidden>
+                <div class="control-heading eye-effect-heading">
+                  <h5 id="sweat-heading">汗滴</h5>
+                  <span id="sweat-source-badge" class="state-badge" hidden></span>
+                </div>
+                <div class="eye-choices compact-eye-choices" role="group" aria-label="汗滴模式">
+                  <button class="filter-chip" type="button" data-sweat="auto" aria-pressed="true" disabled>跟随表情</button>
+                  <button class="filter-chip" type="button" data-sweat="0" aria-pressed="false" disabled>关闭</button>
+                  <button class="filter-chip" type="button" data-sweat="1" aria-pressed="false" disabled>开启</button>
+                </div>
+              </div>
+            </div>
+              <div id="expression-mouth-layer" class="expression-layer" role="group" aria-labelledby="expression-mouth-heading" hidden>
+                <div class="control-heading"><h4 id="expression-mouth-heading">嘴部叠加</h4><span class="state-badge" id="expression-mouth-status"></span></div>
+                <div class="expression-layer-options" id="expression-mouth-options"></div>
+              </div>
+              <div id="expression-ear-layer" class="expression-layer" role="group" aria-labelledby="expression-ear-heading" aria-describedby="expression-ear-lock" hidden>
+              <div class="control-heading">
+                <h4 id="expression-ear-heading">耳部叠加</h4>
+                <span class="state-badge" id="expression-ear-status"></span>
+              </div>
+              <p class="expression-lock-reason" id="expression-ear-lock" role="status" hidden></p>
+              <div class="expression-layer-options" id="expression-ear-options">
+                <button type="button" class="expression-overlay-button" data-expression="ear_up" disabled aria-pressed="false"><span class="expression-index"></span><span class="expression-overlay-label">耳朵上扬 <small class="expression-sample-time">0.15s</small><small class="expression-replacement" hidden></small></span></button>
+                <button type="button" class="expression-overlay-button" data-expression="ear_down" disabled aria-pressed="false"><span class="expression-index"></span><span class="expression-overlay-label">耳朵低垂<small class="expression-replacement" hidden></small></span></button>
+                <button type="button" class="expression-overlay-button" data-expression="ear_asymmetric" disabled aria-pressed="false"><span class="expression-index"></span><span class="expression-overlay-label">一扬一垂<small class="expression-replacement" hidden></small></span></button>
+                <button type="button" class="expression-overlay-button" data-sample="ear_twitch" disabled aria-pressed="false"><span class="expression-index"></span><span class="expression-overlay-label">定格抖耳 <small class="expression-sample-time">0.15s</small><small class="expression-replacement" hidden></small></span></button>
+              </div>
+            </div>
+          </section>
+
+        </section>
+
+        <section id="panel-blush" class="panel blush-panel" aria-labelledby="blush-heading">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">INDEPENDENT BLUSH</p>
+              <h2 id="blush-heading">脸颊 / 耳朵泛红</h2>
+            </div>
+            <span class="badge subtle">独立通道</span>
+          </div>
+          <p class="helper">三位均支持 Skill 的 --face-blush；--ear-blush 仅成年昔涟支持。为 0 时关闭，不随表情改变。</p>
+          <div class="blush-presets-bar" role="group" aria-label="泛红快捷组合">
+            <button type="button" class="mini-chip" data-blush-preset="warm50" data-requires-ready disabled>微醺双红 50%</button>
+            <button type="button" class="mini-chip" data-blush-preset="shy80" data-requires-ready disabled>害羞深红 80%</button>
+            <button type="button" class="mini-chip" data-blush-preset="ears75" data-requires-ready disabled>逞强耳红 75%</button>
+            <button type="button" class="mini-chip" data-blush-preset="off" data-requires-ready disabled>手动清零 0%</button>
+          </div>
+          <p id="blush-availability" class="micro-note" role="status">等待独立泛红材质就绪。</p>
+          <div class="blush-channels">
+            <div class="blush-channel">
+              <div class="blush-channel-head">
+                <h3>脸颊</h3>
+                <span class="channel-tag">Skill · --face-blush</span>
+              </div>
+              <div class="intensity-row">
+                <label for="face-blush-value">泛红强度</label>
+                <output id="face-blush-manual-value" for="face-blush-value">0%</output>
+              </div>
+              <input id="face-blush-value" type="range" min="0" max="100" value="0" step="1" data-requires-ready disabled aria-describedby="face-blush-status blush-note" />
+              <div class="blush-effective-row">
+                <span>实际输出</span>
+                <output id="face-blush-effective">—</output>
+              </div>
+              <div class="blush-meter" aria-hidden="true"><div id="face-blush-meter" class="blush-meter-fill"></div></div>
+              <p id="face-blush-status" class="micro-note">等待资源就绪</p>
+            </div>
+            <div class="blush-channel">
+              <div class="blush-channel-head">
+                <h3>耳朵</h3>
+                <span class="channel-tag">Skill · --ear-blush</span>
+              </div>
+              <div class="intensity-row">
+                <label for="ear-blush-value">泛红强度</label>
+                <output id="ear-blush-manual-value" for="ear-blush-value">0%</output>
+              </div>
+              <input id="ear-blush-value" type="range" min="0" max="100" value="0" step="1" data-requires-ready disabled aria-describedby="ear-blush-status blush-note" />
+              <div class="blush-effective-row">
+                <span>实际输出</span>
+                <output id="ear-blush-effective">—</output>
+              </div>
+              <div class="blush-meter" aria-hidden="true"><div id="ear-blush-meter" class="blush-meter-fill"></div></div>
+              <p id="ear-blush-status" class="micro-note">等待资源就绪</p>
+            </div>
+          </div>
+          <p id="blush-note" class="micro-note" role="status" aria-live="polite">泛红独立于脸和身体姿态。</p>
+        </section>
+
+        <section id="panel-posture" class="panel posture-panel" aria-labelledby="posture-heading">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">BODY POSTURE</p>
+              <h2 id="posture-heading">身体姿态</h2>
+            </div>
+            <span id="posture-shortcut" class="posture-shortcut">切换 <kbd>P</kbd></span>
+          </div>
+          <p class="helper" id="posture-helper">身体姿态与表情独立。</p>
+          <div id="posture-grid" class="posture-grid" role="group" aria-label="独立身体姿态">
+            <button type="button" class="posture-button" data-posture="idle" data-requires-ready disabled aria-pressed="true"><strong>自然待机</strong><small>Idle · 默认姿态</small></button>
+            <button type="button" class="posture-button" data-posture="pray" data-requires-ready disabled aria-pressed="false"><strong>祈愿</strong><small>Pray · 胸前交握</small></button>
+            <button type="button" class="posture-button" data-posture="think" data-requires-ready disabled aria-pressed="false"><strong>思考</strong><small>Think · 持续姿态</small></button>
+            <button type="button" class="posture-button" data-posture="akimbo" data-requires-ready disabled aria-pressed="false"><strong>插腰</strong><small>Akimbo · 持续姿态</small></button>
+            <button type="button" class="posture-button" data-posture="hold_arm" data-requires-ready disabled aria-pressed="false"><strong>抱臂</strong><small>Hold arm · 双臂交叉</small></button>
+            <button type="button" class="posture-button" data-posture="spread" data-requires-ready disabled aria-pressed="false"><strong>张手</strong><small>Spread · 双手摊开</small></button>
+            <button type="button" class="posture-button" data-posture="chest" data-requires-ready disabled aria-pressed="false"><strong>胸前表态</strong><small>Chest · 右手抬至胸前</small></button>
+            <button type="button" class="posture-button" data-posture="worry" data-requires-ready disabled aria-pressed="false"><strong>担心</strong><small>Worry · 双手收在胸前</small></button>
+            <button type="button" class="posture-button" data-posture="cover_mouth" data-requires-ready disabled aria-pressed="false"><strong>掩嘴</strong><small>Cover mouth · 双手掩口</small></button>
+            <button type="button" class="posture-button" data-posture="cup_ear" data-requires-ready disabled aria-pressed="false"><strong>拢耳倾听</strong><small>左手拢在耳旁 · 侧头听</small></button>
+            <button type="button" class="posture-button" data-posture="wave" data-verified-posture data-requires-ready hidden disabled aria-pressed="false"><strong>轻挥手</strong><small>左手轻挥后保持</small></button>
+            <button type="button" class="posture-button" data-posture="shy_hands" data-verified-posture data-requires-ready hidden disabled aria-pressed="false"><strong>身前轻握</strong><small>双手在腹前轻轻相叠</small></button>
+            <button type="button" class="posture-button" data-posture="reach_out" data-verified-posture data-requires-ready hidden disabled aria-pressed="false"><strong>伸手邀请</strong><small>左手向前轻伸，掌心朝上</small></button>
+            <button type="button" class="posture-button" data-posture="cheek_rest" data-verified-posture data-requires-ready hidden disabled aria-pressed="false"><strong>单手轻托腮</strong><small>侧头，手掌轻托脸颊</small></button>
+            <button type="button" class="posture-button" data-posture="shush" data-verified-posture data-requires-ready hidden disabled aria-pressed="false"><strong>食指轻嘘</strong><small>食指竖在唇前</small></button>
+            <button type="button" class="posture-button" data-posture="heart_chest" data-verified-posture data-requires-ready hidden disabled aria-pressed="false"><strong>双手轻按心口</strong><small>左手覆在右手背上</small></button>
+            <button type="button" class="posture-button" data-posture="hug_self" data-verified-posture data-requires-ready hidden disabled aria-pressed="false"><strong>轻扶对侧手臂</strong><small>左手轻扣右上臂</small></button>
+          </div>
+          <div id="posture-samples" class="posture-samples" hidden>
+            <h3 id="posture-sample-heading">动作定格</h3>
+            <div id="posture-sample-grid" class="posture-grid" role="group" aria-labelledby="posture-sample-heading"></div>
+          </div>
+          <div class="posture-status" role="status" aria-live="polite">
+            <span>请求目标 <strong id="current-posture">自然待机</strong></span>
+            <span>当前阶段 <strong id="body-stage">等待资源</strong></span>
+          </div>
+          <div class="posture-telemetry">
+            <span>阶段时间 <b id="body-stage-time">—</b></span>
+            <span id="body-transition-status">等待资源就绪</span>
+          </div>
+          <p class="micro-note" id="posture-note">P 切换祈愿 / 待机。切换身体姿态不改变表情。</p>
+        </section>
+
+        <section id="panel-character-reset" class="panel character-reset-panel">
+          <div><strong>只重置当前角色</strong><p class="micro-note">恢复表情、动作、画面设置和镜头；另外两位保持原样。</p></div>
+          <button type="button" id="reset-character" class="pill-button" data-requires-ready disabled>恢复当前角色默认</button>
+        </section>
+
+        <section id="panel-playback" class="panel playback-panel">
+          <div class="section-heading compact">
+            <h2>预览与画质</h2>
+            <button type="button" id="pause-button" class="pill-button" data-requires-ready disabled aria-pressed="false">暂停 <kbd>Space</kbd></button>
+          </div>
+          <div class="setting-row">
+            <label for="quality">渲染预算</label>
+            <select id="quality" data-requires-ready disabled>
+              <option value="high">标准 · 目标 60 FPS</option>
+              <option value="economy">节能 · 目标 30 FPS</option>
+            </select>
+          </div>
+          <div class="telemetry">
+            <div><span>身体时间</span><b id="body-time">—</b></div>
+            <div id="blush-telemetry"><span>腮红权重</span><b id="blush-weight">—</b></div>
+            <div><span>Draw calls</span><b id="draw-calls">—</b></div>
+            <div><span>Triangles</span><b id="triangles">—</b></div>
+          </div>
+        </section>
+
+      </aside>
+    </main>
+
+    <footer class="page-footer">
+      <p>模型编辑：流云景 · 版权：miHoYo。附件禁止二次配布与商用。</p>
+      <p>本机使用 · 不上传聊天或模型 · 公开部署前请确认游戏资产的使用与分发许可</p>
+    </footer>
+  </div>
+  <script type="module" src="/src/app/main.js"></script>
+</body>
+</html>

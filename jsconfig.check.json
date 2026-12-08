@@ -1,0 +1,28 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": false,
+    "noEmit": true,
+    "strict": true,
+    "target": "ES2024",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "types": [],
+    "lib": ["ES2024", "DOM"]
+  },
+  "include": [
+    "src/viewer/frame-clock.js",
+    "src/resources/resource-timeout.js",
+    "src/resources/runtime-assets.js",
+    "src/app/render-contract.js",
+    "src/app/render-catalog-metadata.js",
+    "src/app/demo-startup.js",
+    "src/animation/expression-selection.js",
+    "src/animation/eye-effect-layer.js",
+    "src/animation/performance-event.js",
+    "src/characters/character-session.js",
+    "src/characters/cyrene-form.js",
+    "src/characters/cyrene-waist.js",
+    "src/rendering/cyrene-waist-material.js"
+  ]
+}
