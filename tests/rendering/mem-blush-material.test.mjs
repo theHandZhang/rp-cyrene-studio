@@ -13,8 +13,14 @@ async function mem() {
   return { root, resources, source, cheeks: part(0), face: part(3), atlas: part(19) };
 }
 
-function assertOriginalCheeks({ mesh, sourceMaterial }) {
+function assertBeautyCheeks({ mesh, sourceMaterial }, visible) {
   assert.equal(mesh.visible, true);
+  assert.notEqual(mesh.material, sourceMaterial);
+  assert.equal(sourceMaterial.visible, true);
+  assert.equal(sourceMaterial.opacity, 1);
+  assert.equal(sourceMaterial.transparent, false);
+  assert.equal(mesh.material.isMeshBasicMaterial, true);
+  assert.equal(mesh.material.visible, visible);
   assert.equal(mesh.material.map, sourceMaterial.map);
   assert.equal(mesh.material.opacity, 1);
   assert.equal(mesh.material.transparent, false);
@@ -22,7 +28,7 @@ function assertOriginalCheeks({ mesh, sourceMaterial }) {
   assertUntinted(mesh);
 }
 
-test('Mem blends the native biaoq atlas on 颜 before lighting, fading the pink cheek mesh only in beauty', real, async () => {
+test('verified Mem keeps the native cheek patches hidden in beauty at all weights, including zero and fallback', real, async () => {
   const { root, resources, source, cheeks, face, atlas } = await mem();
   const materials = installCompanionMaterials({ id: 'mem', root, resources, renderSource: source, hasStencil: true });
   try {
@@ -36,53 +42,47 @@ test('Mem blends the native biaoq atlas on 颜 before lighting, fading the pink 
     assert.equal(uniforms.uMemBlushMap.value.name, 'bq.png');
     assert.equal(uniforms.uCheekWeight.value, 0);
     assert.match(fragmentShader, /uEmissionPass < \.5 && uCheekWeight > 0\.0\)\s+texel\.rgb = memFaceBlush\([\s\S]+vec3 shaded =/);
-    assertOriginalCheeks(cheeks);
-    const opaque = cheeks.mesh.material;
-    materials.setFaceBlush(.5);
-    assert.equal(uniforms.uCheekWeight.value, .5);
-    const faded = cheeks.mesh.material;
-    assert.notEqual(faded, opaque);
-    assert.equal(faded.transparent, true);
-    assert.equal(faded.depthWrite, false);
-    assert.equal(faded.stencilWrite, false);
-    assert.ok(faded.opacity > 0 && faded.opacity < 1);
-    const halfway = faded.opacity;
-    materials.setFaceBlush(1);
-    assert.equal(uniforms.uCheekWeight.value, 1);
-    assert.equal(cheeks.mesh.material.opacity, 0);
-    assert.equal(cheeks.mesh.material.visible, false);
-    assert.equal(cheeks.sourceMaterial.opacity, 1);
+    assertBeautyCheeks(cheeks, false);
+    for (const weight of [.05, .25, .5, .85, 1, 0, 1]) {
+      materials.setFaceBlush(weight);
+      assert.equal(uniforms.uCheekWeight.value, weight);
+      assertBeautyCheeks(cheeks, false);
+    }
     root.traverse(mesh => { if (mesh.isMesh && mesh !== face.mesh) assertUntinted(mesh); });
     for (const pass of ['emission', 'diffusion']) {
       materials.setRenderPass(pass);
       root.traverse(mesh => { if (mesh.isMesh) assertUntinted(mesh); });
       for (const { mesh } of [cheeks, face]) {
+        assert.equal(mesh.visible, true);
+        assert.equal(mesh.material.visible, true);
         assert.equal(mesh.material.color.getHex(), 0);
         assert.equal(mesh.material.opacity, 1);
         assert.equal(mesh.material.transparent, false);
       }
     }
     materials.setRenderPass('beauty');
-    assert.equal(materials.setFeatures({ toon: false, rim: false }), true);
+    assertBeautyCheeks(cheeks, false);
+    for (const [toon, rim] of [[false, true], [true, false], [false, false]]) {
+      assert.equal(materials.setFeatures({ toon, rim }), true);
+      assertBeautyCheeks(cheeks, false);
+    }
     assert.ok(face.mesh.material.isMeshBasicMaterial);
     const basic = compile(face.mesh.material);
     assert.equal(basic.uniforms.uMemBlushMap.value, atlas.sourceMaterial.map);
     assert.equal(basic.uniforms.uCheekWeight, uniforms.uCheekWeight);
     assert.match(basic.fragmentShader, /#include <map_fragment>[\s\S]+diffuseColor\.rgb = memFaceBlush\(/);
     root.traverse(mesh => { if (mesh.isMesh && mesh !== face.mesh) assertUntinted(mesh); });
-    assert.ok(cheeks.mesh.material.opacity < halfway);
-    materials.setFaceBlush(0);
-    assert.equal(uniforms.uCheekWeight.value, 0);
-    assertOriginalCheeks(cheeks);
-    materials.setFaceBlush(.25);
-    assert.equal(cheeks.mesh.material.visible, true);
-    assert.ok(cheeks.mesh.material.opacity > halfway && cheeks.mesh.material.opacity < 1);
-    materials.setFaceBlush(.8);
+    for (const weight of [0, .1, .8]) {
+      materials.setFaceBlush(weight);
+      assert.equal(basic.uniforms.uCheekWeight.value, weight);
+      assertBeautyCheeks(cheeks, false);
+    }
     materials.useFallback('shader failed');
+    assertBeautyCheeks(cheeks, false);
     materials.setFaceBlush(1);
     assert.equal(materials.faceBlushAvailable, false);
     assert.equal(uniforms.uCheekWeight.value, 0);
-    assertOriginalCheeks(cheeks);
+    assertBeautyCheeks(cheeks, false);
     assertUntinted(face.mesh);
     assert.equal(face.mesh.material.map, face.sourceMaterial.map);
   } finally { materials.dispose(); resources.dispose(); }
@@ -111,9 +111,11 @@ test('incorrect Mem pins, source primitives or atlas dimensions retain the face 
         assert.equal(materials.getState().status, 'enhanced');
         materials.setFaceBlush(1);
         assert.equal(face.mesh.material.uniforms.uMap.value, face.sourceMaterial.map);
-        assertUntinted(face.mesh); assertOriginalCheeks(cheeks);
+        assertUntinted(face.mesh); assertBeautyCheeks(cheeks, true);
         materials.setFeatures({ toon: false, rim: false });
-        assertUntinted(face.mesh); assertOriginalCheeks(cheeks);
+        assertUntinted(face.mesh); assertBeautyCheeks(cheeks, true);
+        materials.useFallback('unverified source');
+        assertBeautyCheeks(cheeks, true);
       } finally { materials.dispose(); target[key] = original; }
     }
   } finally { resources.dispose(); }

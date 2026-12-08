@@ -42,10 +42,7 @@ export const memFaceBlushGLSL = cheekInkGLSL + /* glsl */`
               + cheekStroke(p - vec2( .0072, -.0005), .0022, .53, .00040);
     ink += cheekDot(p - vec2(.0125, -.0030), .00105);
     float detail = smoothstep(.08, .68, uCheekWeight) * min(ink, 1.0);
-    // Transfer the resting pink into the soft field as the opaque patches
-    // fade, otherwise the first quarter of the slider makes Mem paler.
-    float resting = .33 * exp(-1.5 * dot(q, q)) * guard * smoothstep(0.0, .105, uCheekWeight);
-    float factor = mix(resting, mix(halo, .90, detail), uCheekWeight);
+    float factor = mix(halo, .90, detail) * uCheekWeight;
     return mix(color, vec3(1.0, .105, .175), factor);
   }
 `;

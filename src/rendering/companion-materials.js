@@ -41,7 +41,6 @@ export function installCompanionMaterials({ id, root, resources, renderSource, h
   let pass = 'beauty', quality = 'high', pixelRatio = 1, width = 1, height = 1;
   const cheekWeight = { value: 0 };
   const blushUniforms = blush && { uCheekWeight: cheekWeight, [id === 'mem' ? 'uMemBlushMap' : 'uMiniBlushMap']: { value: blush.map } };
-  let cheekPatch = null;
   let hasCheeks = false;
   let featureFacing = 0;
   const features = { ...COMPANION_RENDER_DEFAULTS };
@@ -128,6 +127,8 @@ export function installCompanionMaterials({ id, root, resources, renderSource, h
     const row = { mesh, array: Array.isArray(mesh.material), original, basic: [], tintedBasic: [], black: [], enhanced: [], emission: [], record };
     for (const source of original) {
       const basic = ownMaterial(new THREE.MeshBasicMaterial({ ...common(source), color: source.color ?? 0xffffff, ...companionStencilState(tag) }));
+      // Mem's face shader replaces the opaque 腮红 ovals at every weight, including zero.
+      if (mesh === blush?.cheeks) basic.visible = false;
       const black = ownMaterial(new THREE.MeshBasicMaterial({ ...common(source), color: 0x000000, ...companionStencilState(tag) }));
       row.basic.push(basic); row.black.push(black);
       if (source.map) textures.add(source.map);
@@ -174,15 +175,6 @@ export function installCompanionMaterials({ id, root, resources, renderSource, h
         bindBasicBlush(tinted, blushUniforms, blush);
         row.tintedBasic.push(tinted);
         hasCheeks = true;
-      } else if (mesh === blush?.cheeks) {
-        // Mem's opaque pink patches sit in front of the face. Fade them
-        // independently so they cannot cover the UV strokes or write depth.
-        cheekPatch = ownMaterial(basic.clone());
-        cheekPatch.transparent = true;
-        cheekPatch.depthWrite = false;
-        cheekPatch.stencilWrite = false;
-        row.tintedBasic.push(cheekPatch);
-        row.enhanced[0] = cheekPatch;
       } else if (iris?.attributes.has(mesh)) {
         mesh.geometry.setAttribute('avatarIrisMask', iris.attributes.get(mesh));
         const eye = ownMaterial(basic.clone());
@@ -238,7 +230,7 @@ export function installCompanionMaterials({ id, root, resources, renderSource, h
     }
     for (const row of rows) {
       const material = pass === 'diffusion' ? row.black : pass === 'emission' ? active && features.emission ? row.emission : row.black
-        : !active || (row.mesh === blush?.cheeks && !cheekWeight.value) ? row.basic
+        : !active ? row.basic
         : (features.toon || features.rim) ? row.enhanced : row.tintedBasic;
       row.mesh.material = row.array ? material : material[0];
     }
@@ -263,15 +255,7 @@ export function installCompanionMaterials({ id, root, resources, renderSource, h
     get darkEyesAvailable() { return Boolean(iris) && !disposed && !fallbackReason; },
     setDarkEyesWeights(left, right) { darkEyesWeight.value.set(left, right); },
     get faceBlushAvailable() { return hasCheeks && !disposed && !fallbackReason; },
-    setFaceBlush(weight) {
-      const previous = cheekWeight.value;
-      cheekWeight.value = hasCheeks && !fallbackReason ? weight : 0;
-      if (cheekPatch && previous !== cheekWeight.value) {
-        cheekPatch.opacity = (1 - THREE.MathUtils.smoothstep(cheekWeight.value, 0, .55)) ** 4;
-        cheekPatch.visible = cheekPatch.opacity > 0;
-        if (!previous || !cheekWeight.value) apply();
-      }
-    },
+    setFaceBlush(weight) { cheekWeight.value = hasCheeks && !fallbackReason ? weight : 0; },
     setLighting: patch => lightingActive() && lighting.set(patch),
     resetLighting: () => lightingActive() && lighting.reset(),
     setRenderPass(value) { if (disposed) return; pass = value; apply(); },
