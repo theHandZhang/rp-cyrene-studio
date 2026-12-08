@@ -65,9 +65,26 @@ try {
   assert.equal(await page.locator(retired).count(), 0);
   assert.equal(await check({}), 'node scripts/render-character.mjs render');
   const start = await state();
+  assert.equal(start.staticPreview, true);
   await page.waitForTimeout(400);
   assert.equal((await state()).bodyElapsed, start.bodyElapsed);
   assert.equal(start.blinkWeight, 0);
+  // Toggling static preview off resumes live playback and auto-blink; toggling
+  // back on re-settles to the exact deterministic Skill capture timestamp.
+  await click('#static-preview-toggle');
+  await page.waitForFunction(() => {
+    const s = window.__CYRENE_DEMO__.getViewState();
+    return s.staticPreview === false && s.previewSettled === false && s.autoBlink === true;
+  });
+  const liveBefore = (await state()).bodyElapsed;
+  await page.waitForTimeout(250);
+  assert.ok((await state()).bodyElapsed > liveBefore, 'Live mode must advance body animation');
+  await click('#static-preview-toggle');
+  await settled('cyrene');
+  const refrozen = await state();
+  assert.equal(refrozen.staticPreview, true);
+  assert.equal(refrozen.autoBlink, false);
+  assert.equal(refrozen.bodyElapsed, start.bodyElapsed);
   const scale = page.getByRole('combobox', { name: 'PNG 输出尺寸' });
   assert.equal(await scale.inputValue(), '1');
   await scale.selectOption('2');

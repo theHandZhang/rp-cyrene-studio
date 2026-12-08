@@ -375,7 +375,18 @@ export function createPerformanceControls({ viewer, guard, log }) {
     text('current-expression', ready ? shownExpression : '—');
     text('current-posture', action);
     text('body-stage', stage);
-    text('preview-status', !ready ? '等待资源就绪' : s.paused ? '已暂停' : s.previewSettled ? '已定格' : '调整中');
+    text(
+      'preview-status',
+      !ready
+        ? '等待资源就绪'
+        : s.paused
+          ? '已暂停'
+          : s.staticPreview === false
+            ? '实时播放'
+            : s.previewSettled
+              ? '已定格 · 对齐 Skill 截图'
+              : '正在对齐截图帧',
+    );
     text('stage-posture-pill', `动作 · ${actual}`);
     text('quick-summary-expression', ready ? shownExpression : '—');
     text('quick-summary-posture', action);

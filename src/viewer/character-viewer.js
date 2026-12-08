@@ -1,4 +1,4 @@
-import { FACE_SETTLE_SECONDS } from '../animation/expression-selection.js';
+import { CYRENE_FORM_SAMPLE_SECONDS, settleActorToCaptureFrame } from './capture-settle.js';
 import * as THREE from 'three';
 import { createCharacterSession, CHARACTER_SESSION_IDS, CHARACTER_SESSION_LABELS } from '../characters/character-session.js';
 import { createCharacterCamera } from './character-camera.js';
@@ -33,19 +33,22 @@ export function createCharacterViewer({ canvas, manifestUrl, hairOutlineUrl = nu
   }
   let renderer = null, pipeline = null, session = null, resizeObserver = null, renderCapabilities = null;
   let disposed = false, contextLost = false, frameworkError = null, quality = 'high', pixelRatio = 1;
-  // Only the demo holds the settled frame. Capture owns its own clock.
-  const previewTimes = new WeakMap();
-  function resumePreview(actor) {
-    if (staticPreview) previewTimes.set(actor, 0);
+  const initialStaticPreview = Boolean(staticPreview);
+  let staticPreviewMode = initialStaticPreview;
+  let syncPreviewBlink = initialStaticPreview;
+  // Static preview freezes on the capture-matched frame. Capture owns its own clock.
+  let settledActors = new WeakSet();
+  function invalidatePreview(actor) {
+    if (staticPreviewMode && actor) settledActors.delete(actor);
   }
   const frameClock = createFrameClock();
   let width = 1, height = 1, raf = 0, frameCount = 0, fps = 0, fpsStart = null, fpsFrames = 0, lastStatusTime = -Infinity, cameraActiveUntil = 0;
   let handledShaderErrors = 0;
-  const cameraRig = createCharacterCamera({ canvas, previewCamera: staticPreview, initialProjection, initialView, initialZoom, limitPanToActor,
+  const cameraRig = createCharacterCamera({ canvas, previewCamera: initialStaticPreview, initialProjection, initialView, initialZoom, limitPanToActor,
     onChange: () => {
       cameraActiveUntil = performance.now() + 250;
       const actor = session?.activeActor;
-      if (staticPreview && actor?.getViewState().attention?.gaze === 'camera') resumePreview(actor);
+      if (staticPreviewMode && actor?.getViewState().attention?.gaze === 'camera') invalidatePreview(actor);
     } });
   const active = () => session?.activeActor ?? null;
   const ready = () => !disposed && !contextLost && !frameworkError && Boolean(active());
@@ -75,7 +78,8 @@ export function createCharacterViewer({ canvas, manifestUrl, hairOutlineUrl = nu
       tearTrail: slot?.state?.tearTrail ?? 'off',
       expressionOptions: slot?.state?.expressionOptions ?? [], actionOptions: slot?.state?.actionOptions ?? [],
       supportedExpressions: slot?.state?.supportedExpressions ?? [], supportedPostures: slot?.state?.supportedPostures ?? [],
-      ...(staticPreview && { previewSettled: previewTimes.get(actor) === Infinity }),
+      staticPreview: staticPreviewMode,
+      previewSettled: staticPreviewMode && Boolean(actor && settledActors.has(actor)),
       ...cameraState, quality, pixelRatio, fpsBudget: quality === 'economy' ? 30 : 60,
       fps: Math.round(fps * 10) / 10, frameCount, drawCalls: renderer?.info.render.calls ?? 0, triangles: renderer?.info.render.triangles ?? 0,
       gpuMemory: { geometries: renderer?.info.memory.geometries ?? 0, textures: renderer?.info.memory.textures ?? 0, programs: renderer?.info.programs?.length ?? 0 },
@@ -99,20 +103,18 @@ export function createCharacterViewer({ canvas, manifestUrl, hairOutlineUrl = nu
     if (!renderer || disposed || contextLost || !actor) return;
     cameraRig.update(dt);
     const camera = cameraRig.camera;
-    const elapsed = previewTimes.get(actor) ?? 0;
-    const step = suspended() || elapsed === Infinity ? 0 : dt;
-    actor.advance(step, camera);
-    if (staticPreview && !actor.paused && step > 0) {
-      const time = elapsed + step;
-      let settled = false;
-      if (time >= FACE_SETTLE_SECONDS) {
-        const s = actor.getViewState();
-        settled = !s.transitioning && !s.bodyTransitioning && !s.actionTransitioning
-          && !s.blushTransitioning && !s.attention?.headAttitudeTransitioning;
+    if (staticPreviewMode) {
+      if (!suspended() && !actor.paused && !settledActors.has(actor)) {
+        settleActorToCaptureFrame({ actor, camera, updateWorld: () => scene.updateMatrixWorld(true) });
+        settledActors.add(actor);
+      } else {
+        actor.advance(0, camera);
+        scene.updateMatrixWorld(true);
       }
-      previewTimes.set(actor, settled ? Infinity : time);
+    } else {
+      actor.advance(suspended() ? 0 : dt, camera);
+      scene.updateMatrixWorld(true);
     }
-    scene.updateMatrixWorld(true);
     if (!render) return;
     actor.materials.updateCamera(camera);
     pipeline.render(scene, camera);
@@ -129,7 +131,7 @@ export function createCharacterViewer({ canvas, manifestUrl, hairOutlineUrl = nu
     }
     frameCount++;
   }
-  function refresh(render = !manualAdvance || staticPreview || active()?.paused) {
+  function refresh(render = !manualAdvance || staticPreviewMode || active()?.paused) {
     if (disposed) return;
     try { renderFrame(0, render); }
     catch (error) { session?.failActive(error); clearStage(); }
@@ -142,7 +144,7 @@ export function createCharacterViewer({ canvas, manifestUrl, hairOutlineUrl = nu
     const h = Math.max(1, Math.round(rect.height || canvas.clientHeight || 800));
     const ratio = renderPixelRatio(quality, windowObject?.devicePixelRatio || 1);
     // A delayed ResizeObserver delivery must not clear a just-frozen canvas.
-    if (manualAdvance && !staticPreview && w === width && h === height && ratio === pixelRatio
+    if (manualAdvance && !staticPreviewMode && w === width && h === height && ratio === pixelRatio
       && canvas.width === Math.floor(w * ratio) && canvas.height === Math.floor(h * ratio)) return;
     width = w; height = h; pixelRatio = ratio;
     if (!contextLost) {
@@ -186,7 +188,12 @@ export function createCharacterViewer({ canvas, manifestUrl, hairOutlineUrl = nu
       actor.root.removeFromParent(); resetTiming(); fps = 0; clearStage();
     },
     onActivate(actor, id) {
-      if (staticPreview) actor.setAutoBlink(false);
+      if (staticPreviewMode || syncPreviewBlink) {
+        actor.setAutoBlink(!staticPreviewMode);
+        if (id === 'cyrene' && actor.getViewState().cyreneForm === 'technique') {
+          actor.setCyreneFormStaticSample(staticPreviewMode ? CYRENE_FORM_SAMPLE_SECONDS : null);
+        }
+      }
       actor.materials.setQuality(quality); actor.materials.setViewport(canvas.width, canvas.height, pixelRatio);
       cameraRig.activate(actor, cameraCache.get(id)?.snapshot ?? null);
       cameraRig.setEnabled(!contextLost);
@@ -231,18 +238,24 @@ export function createCharacterViewer({ canvas, manifestUrl, hairOutlineUrl = nu
       if (method === 'setPaused') resetTiming();
       if (method === 'setPosture' || method === 'setPostureSample') cameraRig.refreshFraming();
       if (['setExpression', 'setExpressionIntensity', 'setPosture', 'setPostureSample', 'setHeadAttitude', 'setGaze', 'resetAttention', 'setBlush'].includes(method))
-        resumePreview(actor);
+        invalidatePreview(actor);
       refresh();
     }
     return result;
   }
   function cameraCall(method, args) {
     if (!ready()) return false;
-    const result = cameraRig[method](...args); if (result) refresh(); return result;
+    const result = cameraRig[method](...args);
+    if (result) {
+      const actor = active();
+      if (staticPreviewMode && actor?.getViewState().attention?.gaze === 'camera') invalidatePreview(actor);
+      refresh();
+    }
+    return result;
   }
   return {
     get ready() { return ready(); },
-    advanceFrame: createCaptureClock({ manualAdvance, staticPreview, ready, suspended, renderFrame }),
+    advanceFrame: createCaptureClock({ manualAdvance, staticPreview: initialStaticPreview, ready, suspended, renderFrame }),
     getDebugState, getViewState,
     getDiagnostics: getDebugState,
     getAttentionBoneSample: () => disposed ? null : active()?.getAttentionBoneSample() ?? null,
@@ -250,7 +263,7 @@ export function createCharacterViewer({ canvas, manifestUrl, hairOutlineUrl = nu
     getBodyBoneSample: () => disposed ? null : active()?.getBodyBoneSample() ?? null,
     async selectCharacter(id) {
       if (disposed) return false;
-      const cached = manualAdvance && !staticPreview && session.getSlot(id)?.actor;
+      const cached = manualAdvance && !staticPreviewMode && session.getSlot(id)?.actor;
       const result = await session.selectCharacter(id);
       if (!disposed && result) {
         resize();
@@ -259,7 +272,7 @@ export function createCharacterViewer({ canvas, manifestUrl, hairOutlineUrl = nu
       return result && ready();
     },
     resetForCapture() {
-      if (!manualAdvance || staticPreview || !ready() || suspended()) return false;
+      if (!manualAdvance || staticPreviewMode || !ready() || suspended()) return false;
       const actor = active();
       actor.resetForCapture();
       cameraCache.delete(actor.id);
@@ -288,13 +301,36 @@ export function createCharacterViewer({ canvas, manifestUrl, hairOutlineUrl = nu
       const pending = actor.setCyreneForm(value);
       notify();
       const applied = await pending;
-      if (applied && staticPreview && value === 'technique') actor.setCyreneFormStaticSample(1.45);
+      if (applied && value === 'technique') {
+        actor.setCyreneFormStaticSample(staticPreviewMode ? CYRENE_FORM_SAMPLE_SECONDS : null);
+      }
       if (!disposed && actor === active()) {
-        if (applied) cameraRig.refreshFraming();
+        if (applied) {
+          cameraRig.refreshFraming();
+          invalidatePreview(actor);
+        }
         refresh();
         return applied && ready() && actor.getViewState().cyreneForm === value;
       }
       return applied;
+    },
+    setStaticPreview(value) {
+      if (disposed || manualAdvance || typeof value !== 'boolean') return false;
+      if (value === staticPreviewMode) return true;
+      staticPreviewMode = value;
+      syncPreviewBlink = true;
+      settledActors = new WeakSet();
+      const actor = active();
+      if (actor) {
+        actor.setAutoBlink(!staticPreviewMode);
+        if (actor.id === 'cyrene' && actor.getViewState().cyreneForm === 'technique') {
+          actor.setCyreneFormStaticSample(staticPreviewMode ? CYRENE_FORM_SAMPLE_SECONDS : null);
+        }
+      }
+      resetTiming();
+      if (ready()) refresh();
+      else notify();
+      return true;
     },
     setAutoBlink: (...args) => actorCall('setAutoBlink', args),
     setPaused: (...args) => actorCall('setPaused', args),

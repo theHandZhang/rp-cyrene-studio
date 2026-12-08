@@ -3,7 +3,13 @@ import { RUNTIME_ASSETS } from '../runtime-assets.js';
 import { EYE_EFFECT_DEFAULTS } from '../animation/eye-effect-layer.js';
 import { RENDER_DEFAULTS, renderError, techniqueError, loadedRenderCatalog, validateLoadedRender, renderPoseSettled, renderStateSettled, assertRenderHealthy } from './render-contract.js';
 
-const CYRENE_FORM_SAMPLE_SECONDS = 1.45;
+import {
+  CYRENE_FORM_SAMPLE_SECONDS,
+  CAPTURE_STEP_SECONDS,
+  CAPTURE_MAX_TICKS,
+  CAPTURE_TECHNIQUE_MIN_TICKS,
+  CAPTURE_RENDER_TAIL_FRAMES,
+} from '../viewer/capture-settle.js';
 const canvas = document.querySelector('#character-render');
 let viewer = null, options = null, started = null, result = null;
 function accepted(value, label) {
@@ -89,8 +95,8 @@ function pixels() {
 function settle() {
   let pendingHead = options.head !== 'off' && started.actionTransitioning;
   let render = false, previous = null, stable = 0, state;
-  for (let tick = 1; tick <= 600; tick++) {
-    accepted(viewer.advanceFrame(1 / 60, { render }), 'capture clock');
+  for (let tick = 1; tick <= CAPTURE_MAX_TICKS; tick++) {
+    accepted(viewer.advanceFrame(CAPTURE_STEP_SECONDS, { render }), 'capture clock');
     state = viewer.getViewState();
     if (options.form === 'technique') checkTechnique(state);
     if (pendingHead && !state.actionTransitioning) {
@@ -100,7 +106,7 @@ function settle() {
     }
     if (!render) {
       // Preserve the old technique idle phase (nine 100 ms ticks) at 60 Hz.
-      render = renderPoseSettled(options, state, started) && (options.form !== 'technique' || tick >= 51);
+      render = renderPoseSettled(options, state, started) && (options.form !== 'technique' || tick >= CAPTURE_TECHNIQUE_MIN_TICKS);
       continue;
     }
     if (options.character !== 'cyrene') {
@@ -110,7 +116,7 @@ function settle() {
       const same = previous && Object.keys(morphs).every(key => Math.abs(morphs[key] - previous[key]) < 1e-5);
       stable = sweat && same ? stable + 1 : 0;
       previous = morphs;
-      if (stable < 3) continue;
+      if (stable < CAPTURE_RENDER_TAIL_FRAMES) continue;
     }
     if (renderStateSettled(options, state, started)) return state;
   }

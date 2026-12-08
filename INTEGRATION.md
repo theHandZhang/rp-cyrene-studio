@@ -34,7 +34,7 @@ if (!ready) console.error(viewer.getViewState().error);
 - `resetCharacter()` 返回 Promise，只重载当前角色；`dispose()` 释放全部资源并发出最终状态快照。
 - 未就绪、已销毁、上下文丢失或不支持的请求通常返回 `false`。每个角色初始使用标准表情强度。暂停、隐藏、切出或上下文丢失期间不推进也不补跑动画。
 - 必需模型／动画加载失败视为错误；可选描边与伙伴渲染侧包有 5 秒超时并随 actor 取消，失败仅降级对应增强。
-- 单独调用工厂时，`staticPreview` 默认关闭，默认透视、缩放 0.85。复用主页面时开启 `staticPreview` 并传入 `resolveDemoStartup()` 的镜头参数。表情和姿态等过渡收敛后，`getViewState().previewSettled` 为 `true`。
+- 单独调用工厂时，`staticPreview` 默认关闭，默认透视、缩放 0.85。复用主页面时开启 `staticPreview` 并传入 `resolveDemoStartup()` 的镜头参数。可通过 `viewer.setStaticPreview(boolean)` 在「截图定格（按与 `render.js` 相同的 60 Hz 确定性流程收敛到导出帧，并关闭自动眨眼）」与「实时播放（恢复连续动画与眨眼）」之间切换；当前模式与定格状态见 `getViewState().staticPreview` 和 `previewSettled`。
 
 ## 页面入口参数
 
@@ -73,6 +73,7 @@ UI 应从 `capabilities`、`expressionOptions / actionOptions` 与 `supportedExp
 | `setPosture(id)` | 选择持续姿态。重复请求不重启过渡，所有姿态（含 `pray`）均不自动改脸 |
 | `await setCyreneForm(id)` | 成年昔涟支持 `normal`（默认）与 `technique`。返回是否切换成功。通过 `capabilities.cyreneForm` 检查支持情况，通过 `cyreneForm`、`cyreneFormLoading`、`cyreneFormError` 读取实显形态、加载进度状态和错误信息 |
 | `setPostureSample(id)` | 保持已加载角色的截图代表帧。在 `actionOptions` 中查有 `sampleTime` 的动作，包括成年昔涟的 `talk` 和伙伴的已标定动作 |
+| `setStaticPreview(boolean)` | 切换静态截图定格与实时播放（`manualAdvance` 截图页不可用）；开启时按与 Skill 截图一致的确定性时钟收敛并定格 |
 | `setPaused(boolean)` | 暂停或继续，仍可调整镜头 |
 
 完整绑定时，三位角色分别有 26 / 22 / 20 张基础脸与 18 / 9 / 10 个可截姿态。完整表见[角色速查表](skills/render-character/references/character-catalog.md)，运行时以 `list --character ID` 为准。

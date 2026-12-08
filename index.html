@@ -48,12 +48,15 @@
             <strong id="stage-character-name">昔涟</strong>
             <span class="stage-subtitle">Skill · 3:4 预览</span>
           </div>
-          <div class="view-switch" role="group" aria-label="当前角色镜头预设">
-            <button type="button" data-view="closeup" aria-pressed="true" data-requires-ready disabled>特写</button>
-            <button type="button" data-view="portrait" aria-pressed="false" data-requires-ready disabled>半身</button>
-            <button type="button" data-view="full" aria-pressed="false" data-requires-ready disabled>全身</button>
-            <button type="button" id="reset-view" title="恢复镜头" data-requires-ready disabled>回正</button>
-            <button type="button" id="projection-toggle" aria-label="透视镜头" aria-pressed="false" title="启用自然透视；关闭则恢复正交镜头" data-requires-ready disabled>透视</button>
+          <div class="stage-controls">
+            <button type="button" id="static-preview-toggle" class="pill-button stage-freeze-toggle" aria-pressed="true" title="当前开启：自动对齐并定格到 Skill 截图帧；点击切回实时播放" data-requires-ready disabled>截图定格 · 开</button>
+            <div class="view-switch" role="group" aria-label="当前角色镜头预设">
+              <button type="button" data-view="closeup" aria-pressed="true" data-requires-ready disabled>特写</button>
+              <button type="button" data-view="portrait" aria-pressed="false" data-requires-ready disabled>半身</button>
+              <button type="button" data-view="full" aria-pressed="false" data-requires-ready disabled>全身</button>
+              <button type="button" id="reset-view" title="恢复镜头" data-requires-ready disabled>回正</button>
+              <button type="button" id="projection-toggle" aria-label="透视镜头" aria-pressed="false" title="启用自然透视；关闭则恢复正交镜头" data-requires-ready disabled>透视</button>
+            </div>
           </div>
         </div>
         <div class="canvas-wrap">
@@ -529,6 +532,7 @@
             <h2>预览与画质</h2>
             <button type="button" id="pause-button" class="pill-button" data-requires-ready disabled aria-pressed="false">暂停 <kbd>Space</kbd></button>
           </div>
+          <p class="micro-note" id="playback-mode-note">上方「截图定格」开启时自动对齐 Skill 导出帧；关闭后可实时播放并随时按 Space 暂停。</p>
           <div class="setting-row">
             <label for="quality">渲染预算</label>
             <select id="quality" data-requires-ready disabled>

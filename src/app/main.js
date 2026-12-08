@@ -158,6 +158,12 @@ function paintState(force = false, snapshot = null) {
   $('zoom-out').disabled = !ready || zoom <= (s.camera?.minZoom ?? 0.5) + 1e-6;
   for (const b of all('[data-view]')) b.setAttribute('aria-pressed', String(b.dataset.view === s.view));
   $('projection-toggle').setAttribute('aria-pressed', String(s.camera?.projection === 'perspective'));
+  const freezeOn = s.staticPreview !== false;
+  $('static-preview-toggle').setAttribute('aria-pressed', String(freezeOn));
+  text('static-preview-toggle', freezeOn ? '截图定格 · 开' : '截图定格 · 关');
+  $('static-preview-toggle').title = freezeOn
+    ? '当前开启：自动对齐并定格到 Skill 截图帧；点击切回实时播放'
+    : '当前关闭：实时播放动作与眨眼；点击对齐并定格到 Skill 截图帧';
   $('live-dot').dataset.state = ready ? (s.paused ? 'paused' : 'live') : 'loading';
   $('pause-button').setAttribute('aria-pressed', String(Boolean(s.paused)));
   $('pause-button').firstChild.textContent = s.paused ? '继续 ' : '暂停 ';
@@ -201,6 +207,7 @@ const bridge = (window.__CYRENE_DEMO__ = {
   setStylePreset: (id) => requireViewer().setStylePreset(id),
   setLighting: (patch) => requireViewer().setLighting(patch),
   resetLighting: () => requireViewer().resetLighting(),
+  setStaticPreview: (value) => requireViewer().setStaticPreview(value),
 });
 for (const [i, tab] of tabs.entries()) {
   tab.onclick = guard(() => selectCharacter(tab.dataset.character));
@@ -222,6 +229,15 @@ const zoomBy = (factor) => requireViewer().setZoom(viewer.getViewState().camera.
 const pan = (x, y) => requireViewer().panView(x * 0.1, y * 0.1);
 const rotate = (x, y = 0) => requireViewer().rotateView((x * Math.PI) / 12, (y * Math.PI) / 18);
 const togglePause = () => requireViewer().setPaused(!viewer.getViewState().paused);
+const toggleStaticPreview = () => {
+  const active = requireViewer();
+  const state = active.getViewState();
+  const next = !state.staticPreview;
+  if (state.paused) active.setPaused(false);
+  if (!active.setStaticPreview(next)) throw new Error('当前无法切换定格模式。');
+  logEvent(next ? '已开启截图定格 · 画面对齐 Skill 导出帧' : '已关闭截图定格 · 恢复实时播放与眨眼');
+  return true;
+};
 for (const [id, fn] of Object.entries({
   'retry-load': () => {
     const state = viewer?.getViewState();
@@ -232,6 +248,7 @@ for (const [id, fn] of Object.entries({
   'reset-character': resetCharacter,
   'reset-view': () => requireViewer().resetView(),
   'pause-button': togglePause,
+  'static-preview-toggle': toggleStaticPreview,
   'projection-toggle': () =>
     requireViewer().setProjection(
       viewer.getViewState().camera.projection === 'perspective' ? 'orthographic' : 'perspective',
@@ -299,7 +316,7 @@ try {
     initialZoom: startup.zoom,
     onProgress: renderProgress,
     onStatus: (s) => {
-      const changed = ['characterId', 'characterStatus', 'ready', 'contextLost', 'cyreneForm', 'cyreneFormLoading', 'cyreneFormError'].some(
+      const changed = ['characterId', 'characterStatus', 'ready', 'contextLost', 'cyreneForm', 'cyreneFormLoading', 'cyreneFormError', 'staticPreview', 'previewSettled'].some(
         (k) => latestStatus[k] !== s[k],
       );
       latestStatus = s;

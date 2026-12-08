@@ -159,7 +159,7 @@ async function loadSmallActor(id, { signal, baseUrl, renderer, renderCapabilitie
         skirtClearance?.resetForCapture();
         blush.resetForCapture();
       },
-      advance(dt, camera) {
+      advance(dt, camera, { solveGarment = true } = {}) {
         if (disposed) return;
         const step = paused ? 0 : dt;
         hairFollow?.restore();
@@ -167,9 +167,13 @@ async function loadSmallActor(id, { signal, baseUrl, renderer, renderCapabilitie
         animator.update(step);
         blush.update(step);
         materials.setFaceBlush(blush.compose({}).faceBlushWeight);
-        if (Number.isFinite(step) && step > 0) skirtClearance?.update(step);
+        if (solveGarment && Number.isFinite(step) && step > 0) skirtClearance?.update(step);
         attention.update(step, camera, attentionPolicy(id, animator.getState({ diagnostics: false })));
         hairFollow?.update(attention);
+      },
+      solveGarment() {
+        if (disposed) return;
+        skirtClearance?.update();
       },
       getViewState() { return this.getState({ diagnostics: false }); },
       getState({ diagnostics = true } = {}) {
