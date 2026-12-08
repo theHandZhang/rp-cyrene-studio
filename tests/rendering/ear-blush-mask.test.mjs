@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs';
 import * as THREE from 'three';
 import { deriveEarRegions, buildEarBlushMask, EAR_BLUSH_MODEL_SHA256, EAR_BLUSH_TRIANGLES } from '../../src/rendering/ear-blush-mask.js';
 import { loadEarFixture, EAR_MODEL_URL } from '../../scripts/lib/ear-blush-oracle.mjs';
-const local = { skip: existsSync(EAR_MODEL_URL) ? false : 'Requires ignored local v10 GLB; pure fixtures still run' };
+const local = { skip: existsSync(EAR_MODEL_URL) ? false : 'Requires the private v12 GLB; pure fixtures still run' };
 function fixture() {
   const skeleton={bones:['Head_M','EarL_00_JNT','EarR_00_JNT','JawdnEnd_M','HairL_00_JNT'].map(name=>({name}))};
   const points=[[.05,1.4,0],[.09,1.42,.01],[.13,1.45,0],[.05,1.45,.01],[-.05,1.4,0],[-.09,1.42,.01],[-.13,1.45,0],[-.05,1.45,.01],[0,1.4,.08],[.03,1.45,.08],[-.03,1.45,.08],[.07,1.5,.02],[.1,1.52,.03],[.12,1.49,.02]];
@@ -50,7 +50,7 @@ test('malformed ear geometry rejects before source mutation',()=>{
     f=>{const a=new THREE.Float32BufferAttribute([...f.geometry.attributes.skinIndex.array],4);a.setX(0,.5);f.geometry.setAttribute('skinIndex',a);}];
   for(const mutate of cases){const f=fixture();mutate(f);assert.throws(()=>deriveEarRegions(f.geometry,f.skeleton),/Ear blush:/);}
 });
-test('actual v10 GLB matches all 210 ear triangles, six islands and unchanged source data',local,()=>{
+test('actual v12 GLB matches all 210 ear triangles, six islands and unchanged source data',local,()=>{
   const f=loadEarFixture();assert.equal(f.modelSha256,EAR_BLUSH_MODEL_SHA256);
   const before=Object.fromEntries(Object.entries(f.mesh.geometry.attributes).map(([k,v])=>[k,[...v.array]]));
   const r=buildEarBlushMask(f);assert.equal(r.attribute.count,3172);assert.equal(r.selectedVertices.length,169);

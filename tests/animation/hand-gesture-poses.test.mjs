@@ -12,8 +12,8 @@ import { recipe as cheekRest } from '../../src/animation/hand-poses/cheek_rest.j
 import { recipe as shush } from '../../src/animation/hand-poses/shush.js';
 import { recipe as heartChest } from '../../src/animation/hand-poses/heart_chest.js';
 import { recipe as hugSelf } from '../../src/animation/hand-poses/hug_self.js';
-import { createStudyClips } from '../../studies/m5b1/study-clips.js';
-import { createStudyClips as createContactStudyClips } from '../../studies/m5b3/study-clips.js';
+import { createStudyClips } from '../fixtures/m5b1-study-clips.js';
+import { createStudyClips as createContactStudyClips } from '../fixtures/m5b3-study-clips.js';
 
 const identity = {
   modelSha256: '87735e1c2456b6b76e9bd790cb8583d8b476843b6d37a4b3346eb82435f1423c',

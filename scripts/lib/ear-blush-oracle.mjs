@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-export const EAR_MODEL_URL = new URL('../../public/assets/cyrene-companion-v10/avatar.glb', import.meta.url);
+export const EAR_MODEL_URL = new URL('../../public/assets/cyrene-reactions-v12/avatar.glb', import.meta.url);
 export function loadEarFixture(url = EAR_MODEL_URL) {
   const bytes = readFileSync(url), modelSha256 = createHash('sha256').update(bytes).digest('hex');
   assert.equal(bytes.toString('ascii',0,4),'glTF');

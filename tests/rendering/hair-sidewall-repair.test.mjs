@@ -6,12 +6,12 @@ import * as THREE from 'three';
 import { buildHairSidewallRepair, deriveSidewallWidthOverrides, HAIR_SIDEWALL_TRIANGLES } from '../../src/rendering/hair-sidewall-repair.js';
 import { canonicalAttributeBytes } from '../../src/resources/hair-outline-source.js';
 
-const MODEL_URL = new URL('../../public/assets/cyrene-v3-prayer-face/avatar.glb', import.meta.url);
+const MODEL_URL = new URL('../../public/assets/cyrene-reactions-v12/avatar.glb', import.meta.url);
 const SIDECAR_URL = new URL('../../public/assets/cyrene-hair-outline-v06/manifest.json', import.meta.url);
 const DIRECTIONS_URL = new URL('../../public/assets/cyrene-hair-outline-v06/directions.f32.bin', import.meta.url);
 const missingLocalAssets = [MODEL_URL, SIDECAR_URL, DIRECTIONS_URL].filter((url) => !existsSync(url));
 const realAssetTests = { skip: missingLocalAssets.length
-  ? `Requires ignored local avatar GLB and verified Hair sidecar assets (${missingLocalAssets.length} missing); small fixtures still run`
+  ? `Requires the private v12 avatar GLB and verified Hair sidecar assets (${missingLocalAssets.length} missing); small fixtures still run`
   : false };
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
