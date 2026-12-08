@@ -5,8 +5,9 @@ import { createGltfResourceOwner } from '../../src/resources/gltf-resources.js';
 import { COMPANION_RENDER_SOURCES } from '../../src/resources/companion-render-source.js';
 import { installCompanionMaterials } from '../../src/rendering/companion-materials.js';
 import { applyCharacterStyle, CHARACTER_STYLE_PRESETS } from '../../src/rendering/character-style.js';
-import { fixture, real } from './mini-material-fixture.mjs';
+import { companionFixture } from './companion-material-fixture.mjs';
 
+const { fixture, real } = companionFixture('mini-cyrene');
 const hasBand = mat => mat.defines?.MINI_NECK_BLEND === 1;
 
 test('an unverified skin or Mem never inherits a neck variant, even from another actor', () => {

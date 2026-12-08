@@ -3,21 +3,9 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { createGltfResourceOwner } from '../../src/resources/gltf-resources.js';
 import { installCompanionMaterials } from '../../src/rendering/companion-materials.js';
-import { fixture, real } from './mini-material-fixture.mjs';
+import { assertUntinted, companionFixture, compile } from './companion-material-fixture.mjs';
 
-function compile(material) {
-  const { vertexShader, fragmentShader, uniforms } = material.isShaderMaterial ? material : THREE.ShaderLib.basic;
-  const shader = { vertexShader, fragmentShader, uniforms: { ...uniforms } };
-  material.onBeforeCompile(shader);
-  return shader;
-}
-
-function assertUntinted(mesh) {
-  const { uniforms } = compile(mesh.material);
-  assert.equal(mesh.material.defines?.MINI_FACE_BLUSH, undefined, mesh.name);
-  assert.equal(uniforms.uCheekWeight, undefined, mesh.name);
-  assert.equal(uniforms.uMiniBlushMap, undefined, mesh.name);
-}
+const { fixture, real } = companionFixture('mini-cyrene');
 
 test('mini samples the transparent twin only on 颜, before lighting and in the unlit beauty variant', real, async () => {
   const { root, resources, prepare } = await fixture();
@@ -30,9 +18,11 @@ test('mini samples the transparent twin only on 颜, before lighting and in the 
     assert.equal(twin.mesh.visible, false);
     assert.equal(twin.mesh.material.opacity, 0);
     assert.equal(face.mesh.material.defines.MINI_FACE_BLUSH, 1);
+    assert.equal(face.mesh.material.defines.MEM_FACE_BLUSH, undefined);
     const { uniforms, fragmentShader } = compile(face.mesh.material);
     assert.equal(uniforms.uMap.value, face.sourceMaterial.map);
     assert.equal(uniforms.uMiniBlushMap.value, twin.sourceMaterial.map);
+    assert.equal(uniforms.uMemBlushMap, undefined);
     assert.equal(uniforms.uCheekWeight.value, 0);
     assert.match(fragmentShader, /uEmissionPass < \.5 && uCheekWeight > 0\.0/);
     assert.match(fragmentShader, /texel\.rgb = miniFaceBlush\([\s\S]+shaded = miniFaceFill\(/);
@@ -100,7 +90,7 @@ test('invalid mini identity, texture or topology disables only blush and keeps t
   } finally { resources.dispose(); }
 });
 
-test('only Mem keeps its bind-space cheek multiplier on both 颜 and 腮红', () => {
+test('material names alone never enable manual blush on either companion', () => {
   for (const id of ['mem', 'mini-cyrene']) {
     const root = new THREE.Group(), resources = createGltfResourceOwner();
     const bindings = ['颜', '腮红'].map((materialName, i) => {
@@ -112,16 +102,11 @@ test('only Mem keeps its bind-space cheek multiplier on both 颜 and 腮红', ()
     resources.collect(root);
     const materials = installCompanionMaterials({ id, root, resources, renderSource: { status: 'ready', bindings } });
     try {
-      assert.equal(materials.faceBlushAvailable, id === 'mem');
+      assert.equal(materials.faceBlushAvailable, false);
       materials.setFaceBlush(.7);
-      for (const { mesh } of bindings) {
-        if (id !== 'mem') { assertUntinted(mesh); continue; }
-        const shader = compile(mesh.material);
-        assert.equal(shader.uniforms.uCheekWeight.value, .7);
-        assert.equal(shader.uniforms.uMiniBlushMap, undefined);
-        assert.match(shader.vertexShader, /vCheekBind = position/);
-        assert.match(shader.fragmentShader, /gl_FragColor\.rgb \*= mix\(.+uCheekWeight \* mask\)/);
-      }
+      for (const { mesh } of bindings) assertUntinted(mesh);
+      materials.setFeatures({ toon: false, rim: false });
+      for (const { mesh } of bindings) assertUntinted(mesh);
     } finally { materials.dispose(); resources.dispose(); }
   }
 });

@@ -2,6 +2,7 @@ import { referenceLightingGLSL } from './reference-lighting.js';
 import { companionScreenshotGLSL } from './companion-screenshot-look.js';
 import { companionFrontlitGLSL } from './companion-frontlit-look.js';
 import { miniFaceBlushGLSL } from './mini-face-blush.js';
+import { memFaceBlushGLSL } from './mem-face-blush.js';
 
 // Both rigs use the original unlit eye material. Keep its map, UV transforms,
 // alpha test and depth path. Mini's translucent, head-bound 目影 extends over
@@ -144,6 +145,8 @@ export const companionFragment = /* glsl */`
   #endif
   #ifdef MINI_FACE_BLUSH
     ${miniFaceBlushGLSL}
+  #elif defined(MEM_FACE_BLUSH)
+    ${memFaceBlushGLSL}
   #endif
   #ifdef MINI_NECK_BLEND
     varying vec4 vMiniNeckBlend;
@@ -159,6 +162,8 @@ export const companionFragment = /* glsl */`
       #ifdef MINI_FACE_BLUSH
         if (uEmissionPass < .5 && uCheekWeight > 0.0) texel.rgb = miniFaceBlush(texel.rgb, vCompanionUv);
       #endif
+    #elif defined(MEM_FACE_BLUSH)
+      if (uEmissionPass < .5 && uCheekWeight > 0.0) texel.rgb = memFaceBlush(texel.rgb, vCompanionUv);
     #endif
     vec3 N = normalize(vCompanionNormal) * (gl_FrontFacing ? 1.0 : -1.0);
     vec3 V = uPerspective > 0.5 ? normalize(vCompanionView) : vec3(0.0, 0.0, 1.0);

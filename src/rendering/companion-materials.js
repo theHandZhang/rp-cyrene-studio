@@ -1,6 +1,7 @@
 import * as THREE from 'three';
-import { bindCompanionCheeks } from './companion-cheeks.js';
-import { miniBlushBinding, bindMiniBasicBlush } from './mini-face-blush.js';
+import { bindBasicBlush } from './companion-cheeks.js';
+import { miniBlushBinding } from './mini-face-blush.js';
+import { memBlushBinding } from './mem-face-blush.js';
 import { sharedSkinnedMesh } from './avatar-render-geometry.js';
 import { textureSamplingPolicy } from './render-policy.js';
 import { COMPANION_STENCIL, COMPANION_RENDER_DEFAULTS, COMPANION_LIGHTING, companionSurfaceTag, companionStencilState, companionOutlineStyle, validCompanionFeatures } from './companion-render-policy.js';
@@ -23,9 +24,10 @@ export function installCompanionMaterials({ id, root, resources, renderSource, h
   const bindings = new Map((renderSource?.bindings ?? []).map(binding => [binding.mesh, binding]));
   const verified = renderSource?.status === 'ready';
   const pin = COMPANION_RENDER_SOURCES[id];
-  let iris = null, irisError = null, miniBlush = null;
+  let iris = null, irisError = null, blush = null;
   if (verified && pin && renderSource.modelSha256 === pin.modelSha256 && renderSource.sha256 === pin.sha256) {
-    if (id === 'mini-cyrene') miniBlush = miniBlushBinding(renderSource.bindings);
+    if (id === 'mini-cyrene') blush = miniBlushBinding(renderSource.bindings);
+    if (id === 'mem') blush = memBlushBinding(renderSource.bindings);
     try { iris = buildCompanionIris(id, renderSource.bindings); }
     catch (error) { irisError = String(error.message); }
   }
@@ -38,7 +40,8 @@ export function installCompanionMaterials({ id, root, resources, renderSource, h
   let disposed = false, fallbackReason = verified ? null : renderSource?.reason ?? '原PMX渲染依据不可用；保留原色。';
   let pass = 'beauty', quality = 'high', pixelRatio = 1, width = 1, height = 1;
   const cheekWeight = { value: 0 };
-  const blushUniforms = miniBlush && { uCheekWeight: cheekWeight, uMiniBlushMap: { value: miniBlush.map } };
+  const blushUniforms = blush && { uCheekWeight: cheekWeight, [id === 'mem' ? 'uMemBlushMap' : 'uMiniBlushMap']: { value: blush.map } };
+  let cheekPatch = null;
   let hasCheeks = false;
   let featureFacing = 0;
   const features = { ...COMPANION_RENDER_DEFAULTS };
@@ -120,7 +123,7 @@ export function installCompanionMaterials({ id, root, resources, renderSource, h
     // 颜+ only supplies the atlas. Never draw its coincident triangles, even
     // if a changed opacity caused binding to fail or we switch to fallback.
     if (id === 'mini-cyrene' && mesh.material.name === '颜+') mesh.visible = false;
-    const blushFace = mesh === miniBlush?.mesh;
+    const blushFace = mesh === blush?.mesh;
     const tag = verified && record ? companionSurfaceTag(id, record.role) : 0;
     const row = { mesh, array: Array.isArray(mesh.material), original, basic: [], tintedBasic: [], black: [], enhanced: [], emission: [], record };
     for (const source of original) {
@@ -155,7 +158,7 @@ export function installCompanionMaterials({ id, root, resources, renderSource, h
         if (blushFace) Object.assign(values, blushUniforms);
         const beautyDefines = { ...defines };
         if (skinBand) beautyDefines.MINI_NECK_BLEND = 1;
-        if (blushFace) beautyDefines.MINI_FACE_BLUSH = 1;
+        if (blushFace) beautyDefines[id === 'mem' ? 'MEM_FACE_BLUSH' : 'MINI_FACE_BLUSH'] = 1;
         const beauty = shader(`Companion ${id} ${source.name} / source-texture soft toon + rim APPROX`, source, values,
           { ...companionStencilState(tag), defines: beautyDefines });
         const emitValues = uniforms(source);
@@ -168,16 +171,18 @@ export function installCompanionMaterials({ id, root, resources, renderSource, h
       } else { row.enhanced.push(basic); row.emission.push(black); }
       if (blushFace) {
         const tinted = ownMaterial(basic.clone());
-        bindMiniBasicBlush(tinted, blushUniforms);
+        bindBasicBlush(tinted, blushUniforms, blush);
         row.tintedBasic.push(tinted);
         hasCheeks = true;
-      } else if (verified && id === 'mem' && (record?.materialName === '颜' || record?.materialName === '腮红')) {
-        // Keep the emergency original-color material shader-free even if an enhancement fails.
-        const tinted = ownMaterial(basic.clone());
-        row.tintedBasic.push(tinted);
-        if (row.enhanced.at(-1) === basic) row.enhanced[row.enhanced.length - 1] = tinted;
-        for (const material of new Set([tinted, row.enhanced.at(-1)])) bindCompanionCheeks(id, material, cheekWeight);
-        hasCheeks = true;
+      } else if (mesh === blush?.cheeks) {
+        // Mem's opaque pink patches sit in front of the face. Fade them
+        // independently so they cannot cover the UV strokes or write depth.
+        cheekPatch = ownMaterial(basic.clone());
+        cheekPatch.transparent = true;
+        cheekPatch.depthWrite = false;
+        cheekPatch.stencilWrite = false;
+        row.tintedBasic.push(cheekPatch);
+        row.enhanced[0] = cheekPatch;
       } else if (iris?.attributes.has(mesh)) {
         mesh.geometry.setAttribute('avatarIrisMask', iris.attributes.get(mesh));
         const eye = ownMaterial(basic.clone());
@@ -233,7 +238,8 @@ export function installCompanionMaterials({ id, root, resources, renderSource, h
     }
     for (const row of rows) {
       const material = pass === 'diffusion' ? row.black : pass === 'emission' ? active && features.emission ? row.emission : row.black
-        : !active ? row.basic : (features.toon || features.rim) ? row.enhanced : row.tintedBasic;
+        : !active || (row.mesh === blush?.cheeks && !cheekWeight.value) ? row.basic
+        : (features.toon || features.rim) ? row.enhanced : row.tintedBasic;
       row.mesh.material = row.array ? material : material[0];
     }
     for (const auxiliary of auxiliaries) auxiliary.mesh.visible = active && pass === 'beauty' && features[auxiliary.kind]
@@ -257,7 +263,15 @@ export function installCompanionMaterials({ id, root, resources, renderSource, h
     get darkEyesAvailable() { return Boolean(iris) && !disposed && !fallbackReason; },
     setDarkEyesWeights(left, right) { darkEyesWeight.value.set(left, right); },
     get faceBlushAvailable() { return hasCheeks && !disposed && !fallbackReason; },
-    setFaceBlush(weight) { cheekWeight.value = hasCheeks && !fallbackReason ? weight : 0; },
+    setFaceBlush(weight) {
+      const previous = cheekWeight.value;
+      cheekWeight.value = hasCheeks && !fallbackReason ? weight : 0;
+      if (cheekPatch && previous !== cheekWeight.value) {
+        cheekPatch.opacity = (1 - THREE.MathUtils.smoothstep(cheekWeight.value, 0, .55)) ** 4;
+        cheekPatch.visible = cheekPatch.opacity > 0;
+        if (!previous || !cheekWeight.value) apply();
+      }
+    },
     setLighting: patch => lightingActive() && lighting.set(patch),
     resetLighting: () => lightingActive() && lighting.reset(),
     setRenderPass(value) { if (disposed) return; pass = value; apply(); },
