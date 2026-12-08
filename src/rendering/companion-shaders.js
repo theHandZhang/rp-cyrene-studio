@@ -1,6 +1,7 @@
 import { referenceLightingGLSL } from './reference-lighting.js';
 import { companionScreenshotGLSL } from './companion-screenshot-look.js';
 import { companionFrontlitGLSL } from './companion-frontlit-look.js';
+import { miniFaceBlushGLSL } from './mini-face-blush.js';
 
 // Both rigs use the original unlit eye material. Keep its map, UV transforms,
 // alpha test and depth path. Mini's translucent, head-bound 目影 extends over
@@ -134,12 +135,15 @@ export const companionFragment = /* glsl */`
   #if COMPANION_RENDER_ID == 1
     // Mini's real face fill also defines the neck endpoint, without body rim or
     // cheek blush. Mem's face is fur and never enters this path.
-    vec3 miniFaceFill(vec3 base) {
+    vec3 miniFaceFill(vec3 base, vec3 source) {
       vec3 fill = base * uFaceLight;
       if (uReferenceLighting < .5) return fill;
       if (uScreenshotReference < .5) return referenceFace(fill);
-      return uFrontlitReference > .5 ? cyreneFrontlitFace(fill, base) : cyreneScreenshotFace(fill, base);
+      return uFrontlitReference > .5 ? cyreneFrontlitFace(fill, source) : cyreneScreenshotFace(fill, source);
     }
+  #endif
+  #ifdef MINI_FACE_BLUSH
+    ${miniFaceBlushGLSL}
   #endif
   #ifdef MINI_NECK_BLEND
     varying vec4 vMiniNeckBlend;
@@ -149,6 +153,13 @@ export const companionFragment = /* glsl */`
   #endif
   void main() {
     vec4 texel = companionTexel();
+    #if COMPANION_RENDER_ID == 1
+      // Keep palette selection anchored to the unmodified skin texel.
+      vec3 faceSource = texel.rgb;
+      #ifdef MINI_FACE_BLUSH
+        if (uEmissionPass < .5 && uCheekWeight > 0.0) texel.rgb = miniFaceBlush(texel.rgb, vCompanionUv);
+      #endif
+    #endif
     vec3 N = normalize(vCompanionNormal) * (gl_FrontFacing ? 1.0 : -1.0);
     vec3 V = uPerspective > 0.5 ? normalize(vCompanionView) : vec3(0.0, 0.0, 1.0);
     float facing = clamp(dot(N, V), 0.0, 1.0);
@@ -163,7 +174,7 @@ export const companionFragment = /* glsl */`
     vec3 light = uIsFace > 0.5 ? uFaceLight : vec3(mix(uShadowGain, uLitGain, softBand));
     vec3 shaded = texel.rgb * mix(vec3(1.0), light, uToon);
     #if COMPANION_RENDER_ID == 1
-    if (uToon > .5 && uIsFace > .5) shaded = miniFaceFill(texel.rgb);
+    if (uToon > .5 && uIsFace > .5) shaded = miniFaceFill(texel.rgb, faceSource);
     else
     #endif
     if (uReferenceLighting > .5 && uToon > .5) {
@@ -220,7 +231,7 @@ export const companionFragment = /* glsl */`
           vec3 faceTexel = textureGrad(uMiniNeckFaceMap, (uMiniNeckFaceTransform * vec3(uv, 1.0)).xy,
             (uMiniNeckFaceTransform * vec3(direction * dx, 0.0)).xy,
             (uMiniNeckFaceTransform * vec3(direction * dy, 0.0)).xy).rgb * uMiniNeckFaceColor;
-          vec3 faceLit = controlledLightColor(miniFaceFill(faceTexel), 1.0);
+          vec3 faceLit = controlledLightColor(miniFaceFill(faceTexel, faceTexel), 1.0);
           shaded = mix(shaded, faceLit, smoothstep(0.0, 1.0, vMiniNeckBlend.x));
         }
       }

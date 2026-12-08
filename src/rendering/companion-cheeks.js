@@ -1,8 +1,6 @@
-// Authored continuous tint, not a moving PMX sticker. Centers are measured from
-// the two verified models' final 脸红 morph positions in bind-local meters.
+// Mem's continuous tint uses its final 脸红 morph position in bind-local meters.
 // Sampling bind position keeps the mask attached during skinning and morphing.
 const profiles = Object.freeze({
-  'mini-cyrene': { center: [0.048, 1.229], radii: [0.034, 0.019], front: 0.035 },
   mem: { center: [0.046, 0.287], radii: [0.027, 0.016], front: 0.035 },
 });
 export function bindCompanionCheeks(id, material, weight) {

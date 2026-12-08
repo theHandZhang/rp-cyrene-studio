@@ -1,34 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
-import { existsSync, readFileSync } from 'node:fs';
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { createGltfResourceOwner } from '../../src/resources/gltf-resources.js';
-import { loadCompanionRenderSource, COMPANION_RENDER_SOURCES } from '../../src/resources/companion-render-source.js';
+import { COMPANION_RENDER_SOURCES } from '../../src/resources/companion-render-source.js';
 import { installCompanionMaterials } from '../../src/rendering/companion-materials.js';
 import { applyCharacterStyle, CHARACTER_STYLE_PRESETS } from '../../src/rendering/character-style.js';
+import { fixture, real } from './mini-material-fixture.mjs';
 
-const model = new URL('../../public/assets/companions-v1/mini-cyrene/model.glb', import.meta.url);
-const sidecar = new URL('../../public/assets/companions-render-v1/mini-cyrene.json', import.meta.url);
-const real = { skip: (!existsSync(model) || !existsSync(sidecar)) && 'Requires the local mini GLB and verified PMX sidecar.' };
 const hasBand = mat => mat.defines?.MINI_NECK_BLEND === 1;
-
-async function fixture() {
-  const bytes = readFileSync(model), source = readFileSync(sidecar);
-  const modelSha256 = createHash('sha256').update(bytes).digest('hex');
-  // No image decoding or WebGL in the unit test; retain the actual image names,
-  // factors, primitive associations, UVs, morphs and skeleton from the GLB.
-  const loader = new GLTFLoader().register(parser => ({ name: 'NO_TEST_IMAGE_IO', loadTexture: async index => {
-    const texture = new THREE.Texture(); texture.name = parser.json.images[parser.json.textures[index].source].name;
-    texture.flipY = false; texture.colorSpace = THREE.SRGBColorSpace; return texture;
-  } }));
-  const gltf = await loader.parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), '');
-  const resources = createGltfResourceOwner(); resources.collect(gltf.scene);
-  const prepare = () => loadCompanionRenderSource({ id: 'mini-cyrene', modelSha256, gltf,
-    baseUrl: 'http://localhost/', fetchImpl: async () => new Response(source) });
-  return { resources, root: gltf.scene, prepare };
-}
 
 test('an unverified skin or Mem never inherits a neck variant, even from another actor', () => {
   for (const id of ['mini-cyrene', 'mem']) {
@@ -88,10 +67,11 @@ test('real mini samples the actual face map on its upper neck and preserves swit
     }
     materials.setFaceBlush(1);
     const shaders = [beauty, faceMat].map(mat => {
-      const shader = { vertexShader: mat.vertexShader, fragmentShader: mat.fragmentShader, uniforms: {} };
+      const shader = { vertexShader: mat.vertexShader, fragmentShader: mat.fragmentShader, uniforms: { ...mat.uniforms } };
       mat.onBeforeCompile(shader); return shader;
     });
     assert.equal(shaders[0].uniforms.uCheekWeight, undefined); assert.equal(shaders[1].uniforms.uCheekWeight.value, 1);
+    assert.equal(shaders[0].uniforms.uMiniBlushMap, undefined); assert.equal(shaders[1].uniforms.uMiniBlushMap.value.name, '颜赤.tga');
     for (const pass of ['emission', 'diffusion']) {
       materials.setRenderPass(pass); assert.equal(hasBand(skin.material), false); assert.equal(skin.material.color.getHex(), 0);
     }
