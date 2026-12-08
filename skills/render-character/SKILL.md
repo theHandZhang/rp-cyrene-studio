@@ -17,7 +17,7 @@ description: 用本地 3D 角色运行时为昔涟、小昔涟或迷迷导演一
 | 耳姿（表情层） | 支持 | — | 支持 |
 | 耳红、脸颊泪痕、亮眸 | 支持 | — | — |
 | 星眼、爱心眼、汗滴 | — | 支持 | 支持 |
-| 常用神情 | 怔住 `stunned`、温柔 `tender`、咬唇 `bite_lip` | 挤眼 `squeeze_eyes`、惬意 `cozy`、偷笑 `smug` | 大笑 `laugh`、得意 `smug` |
+| 常用神情 | 怔住 `stunned`、温柔半眯眼 `tender`、轻咬下唇 `bite_lip` | 紧闭挤眼 `squeeze_eyes`、惬意眯眼 `cozy`、小坏笑 `smug` | 开怀大笑 `laugh`、得意 `proud`、狡黠笑 `smug` |
 | 可调头部的姿态 | `idle`、`akimbo`、`talk`、`hold_arm`、`spread`、`chest`、`wave`、`shy_hands`、`reach_out`、`heart_chest`、`hug_self` | `idle`、`back_hands`、`talk_low` | `idle`、`akimbo`、`lean_in`、`happy_lean`、`recoil` |
 
 其余姿态保持 `--head off`。同名姿态也要按角色查 `headAllowed`，例如迷迷叉腰能抬下巴，小昔涟叉腰要靠眼神表达态度。

@@ -3,6 +3,8 @@ import {
   RENDER_DEFAULTS, loadedRenderCatalog, normalizeRenderOptions, validateCatalogRender,
 } from '../app/render-contract.js';
 
+const RUN_HINT = '请在 rp-character-studio 项目根目录运行。';
+
 // Use requested values, not interpolated weights. Omit remembered head/gaze
 // settings while the selected posture/face suppresses them in the Skill.
 export function previewCommand(state, outputScale = 1) {
@@ -41,7 +43,7 @@ export function createCommandPreview(getViewer) {
     if (ready && !state.cyreneFormLoading) {
       try {
         command = previewCommand(state, Number(scale.value));
-        hint = '在 web-demo 目录运行，默认参数已省略。';
+        hint = RUN_HINT + '默认参数已省略。';
       } catch {
         hint = '当前画面无法由 Skill 复现，请恢复可用的配色与姿态。';
       }
@@ -67,7 +69,7 @@ export function createCommandPreview(getViewer) {
       await navigator.clipboard.writeText(command);
       if (output.textContent !== command) return;
       feedback.dataset.copied = 'true';
-      feedback.textContent = '已复制命令，可在 web-demo 目录运行。';
+      feedback.textContent = '已复制命令。' + RUN_HINT;
     } catch {
       if (output.textContent !== command) return;
       const range = document.createRange();

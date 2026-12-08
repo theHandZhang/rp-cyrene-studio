@@ -44,8 +44,8 @@ Windows 也可直接双击 [Start-Demo.cmd](Start-Demo.cmd)（启动前自动校
 | 角色 | 基础脸 / 姿态 | 新表情与特效 | 新姿态 |
 |---|---:|---|---|
 | 昔涟 | 26 / 18 | `stunned` 怔住、`tender` 温柔半眯眼、`bite_lip` 轻咬下唇、`--bright-eyes 1` 亮眸微光 | `heart_chest` 双手轻按心口、`hug_self` 轻扶对侧上臂 |
-| 小昔涟 | 22 / 9 | `squeeze_eyes` 挤眼、`cozy` 满足闭眼、`smug` 得意 | `akimbo` 叉腰、`think` 思考、`worry` 担心、`chest` 胸前表态、`hold_arm` 抱臂 |
-| 迷迷 | 20 / 10 | `laugh` 闭眼大笑、`smug` 得意 | `sad` 低落、`consult` 凑近商量、`take_notes` 向前伸手（无纸笔道具） |
+| 小昔涟 | 22 / 9 | `squeeze_eyes` 紧闭挤眼、`cozy` 惬意眯眼、`smug` 小坏笑 | `akimbo` 叉腰、`think` 思考、`worry` 担心、`chest` 胸前表态、`hold_arm` 抱臂 |
+| 迷迷 | 20 / 10 | `laugh` 开怀大笑、`smug` 狡黠笑 | `sad` 低落、`consult` 凑近商量、`take_notes` 向前伸手（无纸笔道具） |
 
 - **形态与配色**。成年昔涟默认普通形态。选择「秘技形态」后，神环、发光头纱、亮片和腰后长飘带同步定格在 1.45 秒。选择「全身」可看完整拖尾。首页和 CLI 的 `--form technique` 均使用[方案 B 原飘带](docs/topics/CYRENE-VEIL-SEQUINS.md#秘技腰后长纱)。三位均可切换 7 种配色与光照预设。「恢复当前角色默认」只重置当前角色。
 - **分层表情**。在「当前组合」选择标准或柔和强度。各层至多一项，再点选中的局部卡片可取消。昔涟与迷迷可选上扬、低垂或一扬一垂的耳姿。`squeeze_eyes / cozy / laugh` 必须用标准强度、原生视线，不能叠单眼。`smug` 保留视线与单眼。
@@ -61,10 +61,10 @@ Windows 也可直接双击 [Start-Demo.cmd](Start-Demo.cmd)（启动前自动校
 
 ## 单张角色截图 CLI
 
-无需先启动 4175。首次出图或查询单个角色时，CLI 会按需启动本机渲染服务。后续调用复用无头 Chromium 和已加载的模型、贴图与着色器，每张图重新设置角色状态与镜头。顶层 `list` 无需浏览器。下方示例注释中的 `web-demo` 指本项目根目录。
+无需先启动 4175。首次出图或查询单个角色时，CLI 会按需启动本机渲染服务。后续调用复用无头 Chromium 和已加载的模型、贴图与着色器，每张图重新设置角色状态与镜头。顶层 `list` 无需浏览器。
 
 ```powershell
-# 在 web-demo 目录执行（或用绝对路径调用）
+# 在 rp-character-studio 项目根目录执行（或用脚本绝对路径调用）
 node scripts/render-character.mjs list
 node scripts/render-character.mjs list --character cyrene
 node scripts/render-character.mjs render --character cyrene --expression gentle --width 3072 --height 4096

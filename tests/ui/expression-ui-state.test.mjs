@@ -309,6 +309,22 @@ test('tear slots reset manual, automatic and frozen states independently of eye 
   assert.equal(off.selectionCli, '--expression hold_tears --tears 0');
 });
 
+test('composer CLI keeps requested iris strengths and explicit overrides, omitting automatic or unsupported effects', () => {
+  const summary = (id, stars, hearts, supported = ['stars', 'hearts']) => {
+    const base = id === 'mem' ? 'starry' : 'neutral';
+    return evaluateExpressionUiState(viewState(id, base, {
+      capabilities: { eyeEffects: supported },
+      eyeEffects: { stars: effect(stars, 0), hearts: effect(hearts, 0) },
+    })).selectionCli;
+  };
+  assert.equal(summary('mini-cyrene', .65, 0), '--expression neutral --stars 0.65 --hearts 0');
+  assert.equal(summary('mem', 0, .42), '--expression starry --stars 0 --hearts 0.42');
+  assert.equal(summary('mem', 0, 0), '--expression starry --stars 0 --hearts 0');
+  assert.equal(summary('mem', 0, 'auto'), '--expression starry --stars 0');
+  assert.equal(summary('mem', 'auto', 'auto'), '--expression starry');
+  assert.equal(summary('cyrene', 1, 0, []), '--expression neutral');
+});
+
 test('dark eyes and sweat expose only supported manual requests in composer slots and CLI', () => {
   const describe = (id, darkEyes, sweat, supported) => evaluateExpressionUiState(viewState(id, 'shy', {
     capabilities: { eyeEffects: supported },

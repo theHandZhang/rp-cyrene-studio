@@ -211,6 +211,7 @@ export function evaluateExpressionUiState(state) {
   const { brow = null, eye = null, mouth = null, ears = null } = state.expressionLayers ?? {};
   const baseOption = baseOptions.find((row) => row.id === base);
   const supportedEffect = id => state.capabilities?.eyeEffects?.includes(id) ? state.eyeEffects?.[id] : undefined;
+  const stars = supportedEffect('stars'), hearts = supportedEffect('hearts');
   const darkEyes = supportedEffect('darkEyes'), brightEyes = supportedEffect('brightEyes'), sweat = supportedEffect('sweat');
   const overlaySlot = (id, rows) => ({
     id, label: expressionOptionLabel(rows.find(row => row.id === id)) ?? id, available: rows.length > 0,
@@ -255,6 +256,8 @@ export function evaluateExpressionUiState(state) {
     slots,
     selectionCli: [`--expression ${state.expression ?? 'neutral'}`, subtle && '--intensity subtle',
       typeof state.eyeEffects?.tears?.requested === 'number' && `--tears ${Number(slots.tears.enabled)}`,
+      typeof stars?.requested === 'number' && `--stars ${stars.requested}`,
+      typeof hearts?.requested === 'number' && `--hearts ${hearts.requested}`,
       state.tearTrail && state.tearTrail !== 'off' && `--tear-trail ${state.tearTrail}`,
       typeof darkEyes?.requested === 'number' && `--dark-eyes ${Number(darkEyes.requested > 0)}`,
       typeof brightEyes?.requested === 'number' && `--bright-eyes ${Number(brightEyes.requested > 0)}`,
