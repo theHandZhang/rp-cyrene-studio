@@ -54,9 +54,9 @@
               <button type="button" data-view="closeup" aria-pressed="true" data-requires-ready disabled>特写</button>
               <button type="button" data-view="portrait" aria-pressed="false" data-requires-ready disabled>半身</button>
               <button type="button" data-view="full" aria-pressed="false" data-requires-ready disabled>全身</button>
-              <button type="button" id="reset-view" title="恢复镜头" data-requires-ready disabled>回正</button>
-              <button type="button" id="projection-toggle" aria-label="透视镜头" aria-pressed="false" title="启用自然透视；关闭则恢复正交镜头" data-requires-ready disabled>透视</button>
             </div>
+            <button type="button" id="projection-toggle" class="stage-tool-button stage-projection-toggle" aria-label="透视镜头" aria-pressed="false" title="启用自然透视；关闭则恢复正交镜头" data-requires-ready disabled>透视</button>
+            <button type="button" id="reset-view" class="stage-tool-button stage-reset-button" title="恢复当前取景的默认视角、平移与缩放（Home）" data-requires-ready disabled><span class="stage-button-icon" aria-hidden="true">↺</span>回正</button>
           </div>
         </div>
         <div class="canvas-wrap">
