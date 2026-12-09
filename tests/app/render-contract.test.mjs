@@ -219,6 +219,21 @@ test('a suppressed base gaze fails during catalog validation, while an open eye 
     validateLoadedRender(normalizeRenderOptions({ expression, gaze: 'camera' }), loaded);
 });
 
+test('Mini Cyrene disdain accepts subtle intensity, gaze and a wink only when available', () => {
+  const character = 'mini-cyrene';
+  const loaded = { ...state(), characterId: character };
+  loaded.expressionOptions.push(...ADULT_OVERLAYS.filter(row => ['wink_left', 'brow_knitted', 'mouth_clenched'].includes(row.id)));
+  const request = normalizeRenderOptions({ character, expression: 'disdain,brow_knitted,mouth_clenched,wink_left',
+    intensity: 'subtle', head: 'chin_down', gaze: 'camera' });
+  assert.throws(() => validateLoadedRender(request, loaded), code('UNSUPPORTED_EXPRESSION'));
+  loaded.expressionOptions.push(COMPANION_EXPRESSION_PROFILES[character].expressions.find(row => row.id === 'disdain'));
+  validateLoadedRender(request, loaded);
+  for (const id of ['brow_knitted', 'mouth_clenched']) {
+    const expressionOptions = loaded.expressionOptions.filter(row => row.id !== id);
+    assert.throws(() => validateLoadedRender(request, { ...loaded, expressionOptions }), code('UNSUPPORTED_EXPRESSION'));
+  }
+});
+
 test('occupied companion faces keep their other layers when repairing intensity, gaze and winks', () => {
   for (const [character, base] of [['mini-cyrene', 'squeeze_eyes'], ['mini-cyrene', 'cozy'], ['mem', 'laugh']]) {
     const loaded = { ...state(), characterId: character };

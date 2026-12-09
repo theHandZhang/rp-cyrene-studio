@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import * as T from 'three';
 import { createCompanionFace } from '../../src/animation/companion-face.js';
 import { COMPANION_EXPRESSION_PROFILES, MINI_CHEEK_PUFF } from '../../src/animation/companion-expressions.js';
-import { FACE_REGION_OPTIONS } from '../../src/animation/expression-selection.js';
+import { CYRENE_FACE_REGION_OPTIONS, FACE_REGION_OPTIONS } from '../../src/animation/expression-selection.js';
 
 const motion = { 'mini-cyrene': '3af74f462c8f4c03e5563dc147fc28284e695723cd2e49cae6a30752d9cd9f42',
   mem: '20e01956b9d6f86b11087cd4eb5efa170da33866933d794bf5d9fa669b02908a' };
-const brows = ['上', '怒り', '困る', '悲しい', '怒り右'];
-const eyes = ['まばたき', '笑い', 'ウィンク２', 'ｳｨﾝｸ２右', 'じと目'];
-const mouths = ['あ', 'お', 'ムッ', '口角上げ', 'にやり３', '口横缩げ', '倒ω', '口角下げ', '心配する', 'にやり', 'ワ1'];
+const brows = ['上', '怒り', '困る', '悲しい', '怒り右', 'やっかい', '下', '真面目'];
+const eyes = ['まばたき', '笑い', 'ウィンク２', 'ｳｨﾝｸ２右', 'じと目', 'ｷﾘｯ'];
+const mouths = ['あ', 'お', 'ムッ', '口角上げ', 'にやり３', '口横缩げ', '倒ω', '口角下げ', '心配する', 'にやり', 'ワ1', '∧', '怒った', '口横広げ'];
 function fixture(id, edit = () => {}) {
   const root = new T.Group(), neck = new T.Bone(), head = new T.Bone();
   neck.name = '首'; head.name = '頭'; root.add(neck); neck.add(head);
@@ -91,11 +91,10 @@ for (const id of Object.keys(motion)) {
   });
   test(id + ' replaces entire mouth/brow groups while native eyes, blink, wink and panel 4 keep their weights', () => {
     const { face, state } = fixture(id), control = fixture(id);
-    assert.deepEqual(state().expressions.filter(row => ['brow', 'mouth'].includes(row.layer)), FACE_REGION_OPTIONS);
-    for (const adultOnly of ['brow_knitted', 'mouth_clenched']) {
-      assert.equal(state().expressions.some(row => row.id === adultOnly), false);
-      assert.equal(face.setExpression('happy,' + adultOnly), false);
-    }
+    assert.deepEqual(state().expressions.filter(row => ['brow', 'mouth'].includes(row.layer)),
+      id === 'mem' ? FACE_REGION_OPTIONS : CYRENE_FACE_REGION_OPTIONS);
+    if (id === 'mem') for (const overlay of ['brow_knitted', 'mouth_clenched'])
+      assert.equal(face.setExpression('happy,' + overlay), false);
     assert.ok(control.face.setExpression('happy,wink_left'));
     assert.ok(face.setExpression('happy,wink_left,brow_raised,mouth_open'));
     let peak = 0;
@@ -127,6 +126,79 @@ for (const id of Object.keys(motion)) {
   });
 }
 
+test('mini disdain keeps both eyelids while existing brow and mouth overlays replace their own regions', () => {
+  const { face, state } = fixture('mini-cyrene');
+  const sample = expression => {
+    assert.ok(face.setExpression(expression));
+    face.update(.16, 1);
+    return state().morphValues;
+  };
+  const base = sample('disdain');
+  for (const overlay of ['brow_raised', 'mouth_open', 'brow_raised,mouth_open']) {
+    const values = sample('disdain,' + overlay);
+    for (const name of ['じと目', 'ｷﾘｯ']) assert.equal(values[name], base[name]);
+    for (const name of ['怒り', 'やっかい', '下']) assert.equal(values[name], overlay.includes('brow') ? 0 : base[name]);
+    for (const name of ['口角下げ', '∧', 'ムッ']) assert.equal(values[name], overlay.includes('mouth') ? 0 : base[name]);
+  }
+  assert.deepEqual(sample('disdain'), base);
+  face.dispose();
+});
+
+test('Mini Cyrene can knit brows and clench lips independently without disturbing the gaze or leaving residual weights', () => {
+  const { face, state, meshes } = fixture('mini-cyrene', ({ meshes }) => {
+    for (const name of ['颜', '颜+', '口']) {
+      const node = meshes[name], pos = node.geometry.attributes.position;
+      const source = node.geometry.morphAttributes.position[node.morphTargetDictionary['怒った']];
+      pos.setX(32, 0); pos.setX(33, .006); pos.setX(34, -.006);
+      source.setY(34, source.getY(33));
+    }
+  });
+  for (const name of ['颜', '颜+', '口']) {
+    const node = meshes[name], attrs = node.geometry.morphAttributes.position;
+    const source = attrs[node.morphTargetDictionary['怒った']], delta = attrs[node.morphTargetDictionary['web:mini-clench']];
+    assert.ok(source.getY(32) > 0);
+    assert.equal(delta.getY(32), 0);
+    assert.ok(delta.getY(33) > 0 && delta.getY(33) < source.getY(33));
+    assert.equal(delta.getY(33), delta.getY(34));
+  }
+  const sample = (expression, intensity = 'normal') => {
+    assert.ok(face.setExpression(expression, intensity));
+    face.update(.16, 1);
+    face.update(.16, 1.16);
+    return state().morphValues;
+  };
+  const base = sample('disdain'), brow = sample('disdain,brow_knitted'), mouth = sample('disdain,mouth_clenched');
+  const both = sample('disdain,brow_knitted,mouth_clenched');
+  for (const key of ['じと目', 'ｷﾘｯ']) for (const sample of [brow, mouth, both]) assert.equal(sample[key], base[key]);
+  for (const key of brows) {
+    assert.equal(mouth[key], base[key]); assert.equal(both[key], brow[key]);
+  }
+  for (const key of [...mouths, 'web:mini-clench']) {
+    assert.equal(brow[key], base[key]); assert.equal(both[key], mouth[key]);
+  }
+  assert.deepEqual(['困る', 'やっかい', '下', '真面目', '怒り', '口角下げ', 'ムッ', '口横広げ', '∧', 'web:mini-clench'].map(key => both[key]),
+    [.93, .57, .94, .56, 0, .56, .10, .15, 0, 1]);
+  assert.equal(sample('happy,mouth_clenched,wink_left', 'subtle')['web:mini-clench'], .55);
+  assert.deepEqual(sample('disdain'), base);
+  face.dispose();
+});
+
+test('Mini Cyrene hides only the affected overlay if a source displacement is missing', () => {
+  for (const [material, source, hidden, kept] of [
+    ['眉', '真面目', 'brow_knitted', 'mouth_clenched'],
+    ['口', '怒った', 'mouth_clenched', 'brow_knitted'],
+    ['颜', '口横広げ', 'mouth_clenched', 'brow_knitted'],
+  ]) {
+    const { face } = fixture('mini-cyrene', ({ meshes }) => {
+      const node = meshes[material];
+      node.geometry.morphAttributes.position[node.morphTargetDictionary[source]].array.fill(0);
+    });
+    assert.equal(face.setExpression(hidden), false);
+    assert.ok(face.setExpression('disdain,' + kept));
+    face.dispose();
+  }
+});
+
 test('Mem cocked brow is confined to 13 right brow vertices, outside blink; damaged binding hides only the preset', () => {
   const { meshes } = fixture('mem'), node = meshes['眉睫'];
   const deltas = node.geometry.morphAttributes.position;
@@ -146,9 +218,12 @@ test('Mem cocked brow is confined to 13 right brow vertices, outside blink; dama
 test('unknown asset or motion library and mismatched facial topology do not publish local IDs', () => {
   for (const edit of [({ manifest }) => { manifest.modelSha256 = 'other'; },
     ({ manifest }) => { manifest.motionLibrary.sha256 = 'other'; }]) {
-    const { face } = fixture('mem', edit);
-    assert.ok(face.setExpression('happy'));
-    for (const { id } of FACE_REGION_OPTIONS) assert.equal(face.setExpression(id), false);
+    for (const character of ['mem', 'mini-cyrene']) {
+      const { face } = fixture(character, edit);
+      assert.ok(face.setExpression('happy'));
+      for (const { id } of CYRENE_FACE_REGION_OPTIONS) assert.equal(face.setExpression(id), false);
+      face.dispose();
+    }
   }
   const bad = fixture('mini-cyrene', ({ meshes }) => { meshes['口'].material.name = 'other'; });
   assert.ok(bad.face.setExpression('brow_cocked')); assert.equal(bad.face.setExpression('mouth_open'), false);

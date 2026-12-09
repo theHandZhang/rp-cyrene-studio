@@ -76,10 +76,10 @@ UI 应从 `capabilities`、`expressionOptions / actionOptions` 与 `supportedExp
 | `setStaticPreview(boolean)` | 切换静态截图定格与实时播放（`manualAdvance` 截图页不可用）；开启时按与 Skill 截图一致的确定性时钟收敛并定格 |
 | `setPaused(boolean)` | 暂停或继续，仍可调整镜头 |
 
-完整绑定时，三位角色分别有 26 / 22 / 20 张基础脸与 18 / 9 / 10 个可截姿态。完整表见[角色速查表](skills/render-cyrene/references/character-catalog.md)，运行时以 `list --character ID` 为准。
+完整绑定时，三位角色分别有 26 / 23 / 20 张基础脸与 18 / 9 / 10 个可截姿态。完整表见[角色速查表](skills/render-cyrene/references/character-catalog.md)，运行时以 `list --character ID` 为准。
 
 - **成年昔涟**。`stunned`（怔住）、`tender`（温柔半眯眼）和 `bite_lip`（轻咬下唇）均支持视线、单眼和柔和强度。`hold_tears` 自动含泪，可配 `cup_ear` 拢耳倾听。`wave / shy_hands / reach_out` 与 `heart_chest`（双手轻按心口）、`hug_self`（轻扶对侧上臂）均可叠加头姿，截图等待手势进入 `hold`。`cheek_rest / shush` 接触脸部，从进入到收手均锁头。
-- **伙伴**。`smug` 保留视线与单眼。小昔涟 `squeeze_eyes / cozy` 和迷迷 `laugh` 占用双眼，须用 `--intensity normal --gaze off` 并省略单眼叠加。伙伴的 `wink` 是基础脸，`wink_left / wink_right` 是单眼叠加。
+- **伙伴**。`smug` 保留视线与单眼。小昔涟的 `disdain` 半眯眼、闭唇下撇，可柔化，支持视线、眨眼和单眼叠加。小昔涟 `squeeze_eyes / cozy` 和迷迷 `laugh` 占用双眼，须用 `--intensity normal --gaze off` 并省略单眼叠加。伙伴的 `wink` 是基础脸，`wink_left / wink_right` 是单眼叠加。
 - **定格**。`actionOptions` 中带 `sampleTime` 的动作使用 `setPostureSample(id)`。例如成年昔涟 `talk` 定格在 2.05 秒，小昔涟 `back_hands` 定格在 3.45 秒。读取 `actionSample / actionSampleTime / bodyStage` 检查是否就位。网页的「动作定格」卡和 CLI `--posture` 使用同一帧。
 - **伙伴可选动作库**。清单的 `posturesV2MotionLibrary` 指向独立的 `postures-v2.json`。模型与动作库 SHA-256 校验通过后，小昔涟增加 `akimbo / think / worry / chest / hold_arm`，迷迷增加 `sad / consult / take_notes`。这八个姿态均锁头，[构图见下表](#recommended-framing)。旧清单仍可使用。运行时遇到缺文件、超时或校验失败时隐藏对应整组新增姿态，诊断信息见 `posturesV2Error`。已登记的侧包必须通过构建时校验。
 
@@ -90,7 +90,7 @@ UI 应从 `capabilities`、`expressionOptions / actionOptions` 与 `supportedExp
 | `mouth` | `mouth_smile` 浅笑、`mouth_open` 轻开口、`mouth_o` 小圆口、`mouth_tight` 抿唇、`mouth_pout` 轻撅嘴、`mouth_frown` 轻撇嘴、`mouth_grin` 开怀笑口、`mouth_smirk` 单侧坏笑 |
 | `brow` | `brow_soft` 柔和、`brow_worried` 忧心、`brow_furrowed` 轻皱、`brow_raised` 轻扬、`brow_cocked` 单挑眉 |
 
-仅昔涟 `cyrene` 另有眉部 `brow_knitted`（微蹙眉）和嘴部 `mouth_clenched`（咬牙）。两者可单独使用，也可用 `disdain,brow_knitted,mouth_clenched` 同时叠加。只选 `disdain` 时保留原生眉形和嘴形。
+昔涟 `cyrene` 和小昔涟 `mini-cyrene` 另有眉部 `brow_knitted`（微蹙眉）和嘴部 `mouth_clenched`（咬牙）。两者可单独使用，也可用 `disdain,brow_knitted,mouth_clenched` 同时叠加。只选 `disdain` 时保留基础脸的眉形和嘴形。
 
 `happy,brow_worried` 保留笑眼与笑嘴，`serious,mouth_smile` 保留认真的眉眼。各角色可用 ID 和层名见加载后的 `expressionOptions`，当前组合见 `expressionLayers.{base,brow,eye,mouth,ears}`。Web 组合栏支持同层替换和单独取消。Viewer 与 CLI 接受整组 ID，重复指定同层时，Viewer 返回 `false`，CLI 报 `INCOMPATIBLE_OPTIONS`。
 

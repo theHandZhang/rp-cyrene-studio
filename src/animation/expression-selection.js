@@ -29,7 +29,7 @@ const faceRegions = [
   ['mouth_grin', '开怀笑口', 'mouth'], ['mouth_smirk', '单侧坏笑', 'mouth'],
 ];
 export const FACE_REGION_OPTIONS = freezeOptions(faceRegions.map(([id, label, layer]) => ({ id, label, layer })));
-export const ADULT_FACE_REGION_OPTIONS = freezeOptions([
+export const CYRENE_FACE_REGION_OPTIONS = freezeOptions([
   ...FACE_REGION_OPTIONS,
   { id: 'brow_knitted', label: '微蹙眉', layer: 'brow' },
   { id: 'mouth_clenched', label: '咬牙', layer: 'mouth' },
@@ -41,7 +41,7 @@ export const ADULT_OVERLAYS = freezeOptions([
     ? { ...row, sampleTime: EAR_SAMPLES[/** @type {keyof typeof EAR_SAMPLES} */ (row.id)] } : row),
   { id: 'wink', label: '单眼 Wink', layer: 'eye', dynamic: true, sampleTime: WINK_SAMPLE_SECONDS },
   { id: 'ear_twitch', label: '抖耳朵', layer: 'ears', dynamic: true, sampleTime: EAR_SAMPLES.ear_twitch },
-  ...ADULT_FACE_REGION_OPTIONS,
+  ...CYRENE_FACE_REGION_OPTIONS,
 ]);
 /** @param {string | undefined} id */
 export const closedFace = (id) => id === 'closed_smile' || id === 'calm_closed' || id === 'closed';

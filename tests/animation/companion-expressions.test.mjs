@@ -18,11 +18,13 @@ const legacy = () => [
   { id: 'concerned', label: '担心', weights: { '困る': .45, '口角下げ': .2 } },
   { id: 'closed', label: '轻闭眼', weights: { 'まばたき': 1 }, suppressBlink: true },
 ];
+const miniMotionHash = '3af74f462c8f4c03e5563dc147fc28284e695723cd2e49cae6a30752d9cd9f42';
 const manifest = id => ({ id, modelSha256: profiles[id].modelSha256, expressions: legacy(),
+  ...(id === 'mini-cyrene' ? { motionLibrary: { sha256: miniMotionHash } } : {}),
   blink: { morph: 'まばたき', duration: .2, eyeMorphs: ['まばたき', '笑い', 'ウィンク２', 'びっくり'] },
   actions: [{ id: 'idle', label: '待机', clip: 'idle', loop: true }, { id: 'talk', label: '动作', clip: 'talk', loop: false }] });
 const additions = {
-  'mini-cyrene': ['shy', 'playful', 'teary', 'flustered', 'puff_cheek', 'squeeze_eyes', 'cozy', 'smug'],
+  'mini-cyrene': ['shy', 'playful', 'teary', 'flustered', 'puff_cheek', 'squeeze_eyes', 'cozy', 'smug', 'disdain'],
   mem: ['yawn', 'starry', 'shy', 'teary', 'smug', 'laugh'],
 };
 const recipeIds = id => [...ids, ...additions[id]];
@@ -107,6 +109,51 @@ test('resolver appends only supported recipes and leaves legacy manifests byte-f
   }
 });
 
+test('mini disdain requires the verified model, motion library and every native morph and defers to the manifest', () => {
+  const m = manifest('mini-cyrene'), names = namesFor(m.id);
+  const resolve = (patch, available = names) => resolveCompanionExpressions({ ...m, ...patch }, available, effectMorphNames);
+  const row = resolve({}).expressions.at(-1);
+  assert.equal(row.id, 'disdain');
+  assert.deepEqual(row.weights, { 'じと目': .59, 'ｷﾘｯ': .23, '怒り': .61, 'やっかい': .29, '下': .15, '口角下げ': .83, '∧': .20, 'ムッ': .09 });
+  assert.deepEqual(row.eyeMorphs, ['じと目', 'ｷﾘｯ']);
+  assert.deepEqual(resolve({ modelSha256: '0'.repeat(64) }).expressions, m.expressions);
+  for (const motionLibrary of [undefined, { sha256: '0'.repeat(64) }]) {
+    const result = resolve({ motionLibrary });
+    assert.deepEqual(result.diagnostics.enabled, recipeIds(m.id).slice(0, -1));
+    assert.deepEqual(result.diagnostics.unavailable, [{ id: 'disdain', reason: 'motion-library-mismatch', missing: [] }]);
+    assert.ok(!result.eyeMorphs.includes('ｷﾘｯ'));
+  }
+  for (const name of Object.keys(row.weights)) {
+    const result = resolve({}, names.filter(n => n !== name));
+    assert.ok(!result.expressions.some(e => e.id === 'disdain'));
+    assert.deepEqual(result.diagnostics.unavailable.at(-1), { id: 'disdain', reason: 'missing-morphs', missing: [name] });
+  }
+  const native = { id: 'disdain', label: '自带嫌弃', weights: {} };
+  const collision = resolve({ expressions: [...m.expressions, native] });
+  assert.deepEqual(collision.expressions.filter(e => e.id === native.id), [native]);
+  assert.deepEqual(collision.diagnostics.unavailable, [{ id: 'disdain', reason: 'manifest-owns-id', missing: [] }]);
+});
+
+test('mini disdain is an open base with subtle intensity, gaze, wink and independent eye effects', () => {
+  const { animator: a, face } = rig('mini-cyrene', undefined, [], undefined, darkEyesAdapter(() => {}));
+  const state = a.getState();
+  const { expressions } = loadedRenderCatalog({ ready: true, characterStyle: { available: true }, characterId: 'mini-cyrene',
+    expressionOptions: state.expressions, actionOptions: state.actions, capabilities: { intensity: true, eyeEffects: state.eyeEffectIds } });
+  assert.deepEqual(expressions.filter(e => e.layer === 'base').at(-1), {
+    id: 'disdain', label: '嫌弃', layer: 'base', category: 'mood', description: '半眯冷眼，眉心微拧，嘴角下撇。',
+    authored: true, occupiesEyes: false, suppressesGaze: false, allowsSubtle: true, autoEffects: [],
+  });
+  a.setAutoBlink(false);
+  assert.ok(a.setExpression('disdain,wink_right', 'subtle'));
+  assert.ok(a.setEyeEffects({ darkEyes: 1, sweat: .5 }));
+  advance(a, 3);
+  near(morphWeight(face, '口角下げ'), .83 * .55);
+  near(a.getState().eyeEffects.darkEyes.left, 1);
+  near(a.getState().eyeEffects.darkEyes.right, 0);
+  near(morphWeight(face, '汗颜'), 1);
+  a.dispose();
+});
+
 test('wrong identity, missing components and duplicate IDs cannot advertise or replace expressions', () => {
   const m = manifest('mem'), names = namesFor('mem');
   for (const patch of [{ id: 'cyrene' }, { id: '__proto__' }, { modelSha256: 'a'.repeat(64) }, { id: 'mem', modelSha256: profiles['mini-cyrene'].modelSha256 }]) {
@@ -125,7 +172,7 @@ test('wrong identity, missing components and duplicate IDs cannot advertise or r
 for (const id of Object.keys(profiles)) {
   test(`${id}: occupied eyes reject wink and subtle, suppress blinking and gaze, and handle native tears independently`, () => {
     const { animator: a, face } = rig(id, m => {
-      m.motionLibrary = { sha256: id === 'mem' ? memMotionHash : '3af74f462c8f4c03e5563dc147fc28284e695723cd2e49cae6a30752d9cd9f42' };
+      m.motionLibrary = { sha256: id === 'mem' ? memMotionHash : miniMotionHash };
     }, [], undefined, darkEyesAdapter(() => {}));
     const state = a.getState();
     const { expressions } = loadedRenderCatalog({ ready: true, characterStyle: { available: true }, characterId: id,
@@ -246,7 +293,7 @@ for (const id of Object.keys(profiles)) {
   test(`${id}: expression requests never change action phase/bones; pause freezes even a pending rapid switch`, () => {
     const f = rig(id), control = rig(id), a = f.animator, b = control.animator;
     a.setAutoBlink(false); b.setAutoBlink(false); a.setAction('talk'); b.setAction('talk');
-    for (const expression of [...ids, ...ids.toReversed()]) {
+    for (const expression of [...recipeIds(id), ...recipeIds(id).toReversed()]) {
       const before = a.getState(); a.setExpression(expression);
       assert.equal(a.getState().action, before.action); assert.equal(a.getState().actionTime, before.actionTime);
       const frozen = a.getState(); a.update(0); assert.deepEqual(a.getState(), frozen);
@@ -418,9 +465,8 @@ test('cheek puff requires matching face geometry and skinned surfaces', () => {
 });
 
 test('verified representative poses hold the sampled bones independently of one-shot playback', () => {
-  const sourceHash = '3af74f462c8f4c03e5563dc147fc28284e695723cd2e49cae6a30752d9cd9f42';
-  const { animator: a, bone } = rig('mini-cyrene', m => { m.motionLibrary = { sha256: sourceHash }; });
-  const { animator: older } = rig('mini-cyrene');
+  const { animator: a, bone } = rig('mini-cyrene');
+  const { animator: older } = rig('mini-cyrene', m => { delete m.motionLibrary; });
   assert.equal(older.setAction('talk', true), false);
   assert.equal(a.setAction('talk', true), true);
   a.setExpression('shy');
@@ -453,7 +499,7 @@ for (const id of Object.keys(profiles)) {
   test(id + ' restores the initial mixer, split eyelids, blink, intensity and all eye effects before capture', () => {
     let iris;
     const { animator, face, utility } = rig(id, m => {
-      m.motionLibrary = { sha256: id === 'mem' ? memMotionHash : '3af74f462c8f4c03e5563dc147fc28284e695723cd2e49cae6a30752d9cd9f42' };
+      m.motionLibrary = { sha256: id === 'mem' ? memMotionHash : miniMotionHash };
     }, [], undefined, darkEyesAdapter((...weights) => { iris = weights; }));
     animator.setAutoBlink(false);
     animator.update(0);

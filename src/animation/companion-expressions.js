@@ -1,3 +1,5 @@
+import { MOTION_HASHES } from '../resources/companion-posture-libraries.js';
+
 // Web-authored expressions use verified PMX vertex morphs and a procedural
 // cheek displacement bound to the verified mini-Cyrene face geometry.
 // Exact Unicode (including full/half-width characters) is significant.
@@ -49,6 +51,9 @@ export const COMPANION_EXPRESSION_PROFILES = Object.freeze({
         { 'なごみ': 1, '口角上げ': .55 }, ['なごみ'], 1, closedEyes),
       expression('smug', '小坏笑', 'joy', '单眉轻挑 · 眯眼偷笑',
         { 'にやり': 1, 'じと目': .58, '怒り右': .56 }, ['じと目']),
+      expression('disdain', '嫌弃', 'mood', '半眯冷眼，眉心微拧，嘴角下撇。',
+        { 'じと目': .59, 'ｷﾘｯ': .23, '怒り': .61, 'やっかい': .29, '下': .15, '口角下げ': .83, '∧': .20, 'ムッ': .09 },
+        ['じと目', 'ｷﾘｯ'], 1, { motionSha256: MOTION_HASHES['mini-cyrene'] }),
     ]),
   }),
   mem: Object.freeze({
@@ -98,6 +103,8 @@ export function resolveCompanionExpressions(manifest, morphNames, boundEyeMorphN
       if (!available.has(name) || !boundEyeMorphs.has(name)) missing.push(name);
     }
     if (ids.has(row.id) || missing.length) unavailable.push({ id: row.id, reason: ids.has(row.id) ? 'manifest-owns-id' : 'missing-morphs', missing });
+    else if (row.motionSha256 && row.motionSha256 !== manifest.motionLibrary?.sha256)
+      unavailable.push({ id: row.id, reason: 'motion-library-mismatch', missing });
     else additions.push(row);
   }
   return {

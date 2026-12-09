@@ -1,11 +1,7 @@
 import { AnimationClip, Euler, Quaternion } from 'three';
 import { COMPANION_EXPRESSION_PROFILES } from './companion-expressions.js';
-import { POSTURES_V2 } from '../resources/companion-posture-libraries.js';
+import { MOTION_HASHES, POSTURES_V2 } from '../resources/companion-posture-libraries.js';
 
-const MOTION_HASHES = Object.freeze({
-  'mini-cyrene': '3af74f462c8f4c03e5563dc147fc28284e695723cd2e49cae6a30752d9cd9f42',
-  mem: '20e01956b9d6f86b11087cd4eb5efa170da33866933d794bf5d9fa669b02908a',
-});
 export const MEM_AKIMBO_SHA256 = '24ae75d5c429bae442631da0a7a63d650fb4e89053469370262c0c9cb8e5ea36';
 const SAMPLE_TIMES = Object.freeze({
   'mini-cyrene': Object.freeze({ talk: 2.45, back_hands: 3.45 }),

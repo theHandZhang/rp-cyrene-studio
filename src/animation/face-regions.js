@@ -1,4 +1,4 @@
-import { ADULT_FACE_REGION_OPTIONS } from './expression-selection.js';
+import { CYRENE_FACE_REGION_OPTIONS } from './expression-selection.js';
 import { blendTowardPose, blendTRS } from './face-pose-tuning.js';
 import { createHeldPoseBlend } from './held-pose-blend.js';
 import { HOLD_TEARS_TUNING } from './hold-tears-expression.js';
@@ -84,7 +84,7 @@ export function createFaceRegions({ root, modelSha256, librarySha256, faceNames,
   const complete = (id, names) => names.every(name => rig.has(name) && poses[id]?.has(name)
     && ['position', 'quaternion', 'scale'].every(p => sourceTracks[id]?.has(name + '.' + p)));
   const options = [], targets = new Map();
-  for (const option of ADULT_FACE_REGION_OPTIONS) {
+  for (const option of CYRENE_FACE_REGION_OPTIONS) {
     const { id, layer } = option, [source, strength] = recipes[id], names = regions[layer];
     if (!complete('neutral', names) || !complete(source, names)) continue;
     if (id === 'mouth_grin' && !complete('happy', names)) continue;

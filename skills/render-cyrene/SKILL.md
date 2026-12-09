@@ -11,7 +11,7 @@ description: 用本地 3D 角色运行时为昔涟、小昔涟或迷迷导演一
 
 三角色都能叠加眉、单眼和嘴型，可调脸红、眼泪、暗眸与视线。开怀笑用 `mouth_grin`，故意卖关子用 `mouth_smirk`。
 
-仅昔涟可用 `brow_knitted` 微蹙眉和 `mouth_clenched` 咬牙。冷眼打量时用 `disdain,brow_knitted`，强忍羞恼时可再叠加 `mouth_clenched`，让双唇中段压紧、两侧微露齿。
+昔涟和小昔涟均可用 `disdain` 表达嫌弃，微蹙眉 `brow_knitted` 和咬牙 `mouth_clenched` 可分别或同时叠加。小昔涟偏头斜睨时保留 `disdain` 原脸。羞恼时用 `disdain,mouth_clenched` 配 `--head chin_down --gaze camera`，双唇中段压紧、两侧微露齿。抬颏打量时用 `disdain,brow_knitted` 配 `--head tilt_right,chin_up --gaze camera`。
 
 | 能力 | 昔涟 `cyrene` | 小昔涟／往昔的涟漪 `mini-cyrene` | 迷迷 `mem` |
 |---|---|---|---|

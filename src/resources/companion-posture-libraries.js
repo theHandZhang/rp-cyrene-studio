@@ -1,3 +1,9 @@
+// Original motions.json identities shared by authored poses and facial recipes.
+export const MOTION_HASHES = Object.freeze({
+  'mini-cyrene': '3af74f462c8f4c03e5563dc147fc28284e695723cd2e49cae6a30752d9cd9f42',
+  mem: '20e01956b9d6f86b11087cd4eb5efa170da33866933d794bf5d9fa669b02908a',
+});
+
 // Approved native samples are frame indices on the joined 60 Hz BS/Loop/AS timeline.
 // The asset graph and browser must agree on the exact bytes before exposing these IDs.
 const action = (id, label, frame) => Object.freeze({ id, label, sampleTime: frame / 60 });

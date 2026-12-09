@@ -39,12 +39,12 @@ Windows 也可直接双击 [Start-Demo.cmd](Start-Demo.cmd)（启动前自动校
 
 ### 角色、表情与姿态
 
-完整资源下，昔涟有 6 档眉形、9 档嘴形，小昔涟和迷迷各有 5 档眉形、8 档嘴形。三位角色均支持开怀笑口、单侧坏笑、左右单眼、脸红、泪眼和暗眸。昔涟还可单独叠加微蹙眉 `brow_knitted` 和咬牙 `mouth_clenched`。表中计数包含中性脸与待机。逐项 ID、定格秒数和镜头参数见[角色速查表](skills/render-cyrene/references/character-catalog.md)。
+完整资源下，昔涟和小昔涟各有 6 档眉形、9 档嘴形，可独立叠加微蹙眉 `brow_knitted` 和咬牙 `mouth_clenched`。迷迷有 5 档眉形、8 档嘴形。三位角色均支持开怀笑口、单侧坏笑、左右单眼、脸红、泪眼和暗眸。表中计数包含中性脸与待机。逐项 ID、定格秒数和镜头参数见[角色速查表](skills/render-cyrene/references/character-catalog.md)。
 
 | 角色 | 基础脸 / 姿态 | 新表情与特效 | 新姿态 |
 |---|---:|---|---|
 | 昔涟 | 26 / 18 | `stunned` 怔住、`tender` 温柔半眯眼、`bite_lip` 轻咬下唇、`--bright-eyes 1` 亮眸微光 | `heart_chest` 双手轻按心口、`hug_self` 轻扶对侧上臂 |
-| 小昔涟 | 22 / 9 | `squeeze_eyes` 紧闭挤眼、`cozy` 惬意眯眼、`smug` 小坏笑 | `akimbo` 叉腰、`think` 思考、`worry` 担心、`chest` 胸前表态、`hold_arm` 抱臂 |
+| 小昔涟 | 23 / 9 | `disdain` 嫌弃、`squeeze_eyes` 紧闭挤眼、`cozy` 惬意眯眼、`smug` 小坏笑 | `akimbo` 叉腰、`think` 思考、`worry` 担心、`chest` 胸前表态、`hold_arm` 抱臂 |
 | 迷迷 | 20 / 10 | `laugh` 开怀大笑、`smug` 狡黠笑 | `sad` 低落、`consult` 凑近商量、`take_notes` 向前伸手（无纸笔道具） |
 
 - **形态与配色**。成年昔涟默认普通形态。选择「秘技形态」后，神环、发光头纱、亮片和腰后长飘带同步定格在 1.45 秒。选择「全身」可看完整拖尾。首页和 CLI 的 `--form technique` 均使用[方案 B 原飘带](docs/topics/CYRENE-VEIL-SEQUINS.md#秘技腰后长纱)。三位均可切换 7 种配色与光照预设。「恢复当前角色默认」只重置当前角色。

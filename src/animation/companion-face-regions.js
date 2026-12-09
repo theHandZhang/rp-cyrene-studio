@@ -1,5 +1,5 @@
 import { MEM_GRIN_WEIGHT, MINI_CHEEK_PUFF } from './companion-expressions.js';
-import { FACE_REGION_OPTIONS } from './expression-selection.js';
+import { CYRENE_FACE_REGION_OPTIONS, FACE_REGION_OPTIONS } from './expression-selection.js';
 import { verifiedMotions } from './companion-postures.js';
 
 // PMX panels 1 and 3, audited against both exports. Panel 2 belongs to the
@@ -10,6 +10,7 @@ const mouthMorphs = new Set(('あ い う え お ん ムッ 怒った 怒った
 mouthMorphs.add(MINI_CHEEK_PUFF);
 const memRaisedBrow = 'web:mem-raised-brow';
 const smirk = 'web:companion-smirk';
+const miniClench = 'web:mini-clench';
 browMorphs.add(memRaisedBrow);
 
 const surfaces = {
@@ -24,6 +25,8 @@ const recipes = {
   mouth_o: { 'お': .83, '口横缩げ': .42 }, mouth_tight: { 'ムッ': .80, '口角下げ': .20 },
   mouth_pout: { 'ムッ': .60, '口横缩げ': .68, '倒ω': .33 }, mouth_frown: { '口角下げ': .70, '心配する': .16 },
   mouth_grin: { 'ワ1': 1 }, mouth_smirk: { 'にやり': 1 },
+  brow_knitted: { '困る': .93, 'やっかい': .57, '下': .94, '真面目': .56 },
+  mouth_clenched: { '口角下げ': .56, 'ムッ': .10, '口横広げ': .15 },
 };
 
 function surfaceRig(meshes, expected) {
@@ -98,6 +101,36 @@ function bindSmirk(rig, addMorph, morphs) {
   return true;
 }
 
+// 怒った has no teeth or tongue displacement. Mask the matching skin and
+// cavity deltas in bind space, keeping the centre shut and lifting the corners.
+function bindMiniClench(rig, addMorph, morphs) {
+  const lips = rig.filter(node => !['齿', '舌'].includes(node.material.name));
+  if (morphs.has(miniClench) || !lips.every(node => {
+    const index = node.morphTargetDictionary['怒った'];
+    return Object.values(node.geometry.morphAttributes).every(attributes =>
+      attributes[index]?.itemSize === 3 && attributes[index].count === node.geometry.attributes.position.count)
+      && deltaFor(node, '怒った')?.array.some(value => value !== 0);
+  })) return false;
+  morphs.set(miniClench, lips.map(node => {
+    const positions = node.geometry.attributes.position;
+    const index = addMorph(node, miniClench, (kind, attributes) => {
+      const source = attributes[node.morphTargetDictionary['怒った']];
+      const values = new Float32Array(source.count * 3);
+      for (let i = 0; i < source.count; i++) {
+        const mm = Math.abs(positions.getX(i)) * 1000;
+        const t = Math.min(1, Math.max(0, (mm - 1.4) / (8.5 - 1.4)));
+        const opening = t * t * (3 - 2 * t);
+        for (let k = 0; k < 3; k++) values[3 * i + k] = source.getComponent(i, k) * (.26 * opening);
+        if (kind === 'position' && source.getY(i) !== 0)
+          values[3 * i + 1] += .00068 * opening * (1 - Math.min(1, Math.max(0, (mm - 6) / 4)));
+      }
+      return new source.constructor(values, 3);
+    });
+    return { node, index };
+  }));
+  return true;
+}
+
 export function bindCompanionFaceRegions({ manifest, morphs, meshes, eyeMorphs, addMorph }) {
   const options = [], weights = new Map(), channels = new Map();
   if (!Object.hasOwn(surfaces, manifest.id) || !verifiedMotions(manifest)) return { options, weights, channels };
@@ -110,7 +143,7 @@ export function bindCompanionFaceRegions({ manifest, morphs, meshes, eyeMorphs, 
     if (browMorphs.has(name)) channels.set(name, 'brow');
     if (mouthMorphs.has(name)) channels.set(name, 'mouth');
   }
-  for (const option of FACE_REGION_OPTIONS) {
+  for (const option of mini ? CYRENE_FACE_REGION_OPTIONS : FACE_REGION_OPTIONS) {
     const { id, layer } = option;
     const recipe = id === 'brow_cocked' ? cocked : id === 'mouth_grin' && !mini ? { 'ワ1': MEM_GRIN_WEIGHT } : recipes[id];
     const rig = layer === 'mouth' ? mouth : brow;
@@ -124,12 +157,18 @@ export function bindCompanionFaceRegions({ manifest, morphs, meshes, eyeMorphs, 
           && (id !== 'mouth_grin' || delta.array.some(v => v !== 0));
       }) && deltaFor(rig[0], name).array.some(v => v !== 0);
     })) continue;
+    let weightsForOption = recipe;
     if (id === 'mouth_smirk') {
       if (!bindSmirk(rig, addMorph, morphs)) continue;
       channels.set(smirk, layer);
+      weightsForOption = { [smirk]: 1 };
+    } else if (id === 'mouth_clenched') {
+      if (channels.get('怒った') !== layer || !bindMiniClench(rig, addMorph, morphs)) continue;
+      channels.set(miniClench, layer);
+      weightsForOption = { ...recipe, [miniClench]: 1 };
     }
     options.push(option);
-    weights.set(id, id === 'mouth_smirk' ? { [smirk]: 1 } : recipe);
+    weights.set(id, weightsForOption);
   }
   return { options, weights, channels };
 }

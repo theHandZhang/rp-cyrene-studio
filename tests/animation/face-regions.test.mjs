@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import { prepareAnimation } from '../../src/animation/prepare-animation.js';
-import { ADULT_FACE_REGION_OPTIONS, ADULT_OVERLAYS } from '../../src/animation/expression-selection.js';
+import { CYRENE_FACE_REGION_OPTIONS, ADULT_OVERLAYS } from '../../src/animation/expression-selection.js';
 import { SULKY_BROW_BONES, SULKY_CHEEK_BONES, SULKY_MOUTH_BONES } from '../../src/animation/sulky-expression.js';
 
 const verified = {
@@ -47,7 +47,7 @@ const changed = (a, b) => faces.filter(name => JSON.stringify(a[name]) !== JSON.
 
 test('22 mouth bones and the tongue chain, 13 brows, and the open-pout cheek exception have separate ownership', () => {
   const { regions, sample } = fixture();
-  assert.deepEqual(regions.options, ADULT_FACE_REGION_OPTIONS);
+  assert.deepEqual(regions.options, CYRENE_FACE_REGION_OPTIONS);
   // The actor filters overlays by object identity against the bound options.
   assert.ok(regions.options.every(option => ADULT_OVERLAYS.includes(option)));
   const base = sample(), neutral = sample({ neutral: 1 });
@@ -149,16 +149,16 @@ test('hashes, unique skinned parents, disjoint masks and real TRS channels gate 
     ({ root }) => root.getObjectByName('joint_face').add(root.getObjectByName('tongue_03')),
     ({ root }) => { const other = new T.Bone(); other.name = 'DownTeeth'; root.add(other); },
     ({ manifest }) => manifest.eyeBoneNames.push('lipUpper_M'),
-  ]) assert.deepEqual(fixture(edit).regions.options, ADULT_FACE_REGION_OPTIONS.filter(row => row.layer === 'brow'));
+  ]) assert.deepEqual(fixture(edit).regions.options, CYRENE_FACE_REGION_OPTIONS.filter(row => row.layer === 'brow'));
   for (const edit of [
     ({ clips }) => { const clip = clips.find(c => c.name === 'face_open_smile'); clip.tracks = clip.tracks.filter(t => t.name !== 'UpTeeth.scale'); },
     ({ manifest }) => { manifest.animations.poses.open_smile = 'face_wink'; },
-  ]) assert.deepEqual(fixture(edit).regions.options, ADULT_FACE_REGION_OPTIONS.filter(row => !['mouth_open', 'mouth_grin'].includes(row.id)));
+  ]) assert.deepEqual(fixture(edit).regions.options, CYRENE_FACE_REGION_OPTIONS.filter(row => !['mouth_open', 'mouth_grin'].includes(row.id)));
   const partialHappy = fixture(({ clips }) => {
     const clip = clips.find(row => row.name === 'face_happy');
     clip.tracks = clip.tracks.filter(t => t.name !== 'tongue_04.quaternion');
   });
-  assert.deepEqual(partialHappy.regions.options, ADULT_FACE_REGION_OPTIONS.filter(row => !['mouth_smile', 'mouth_grin'].includes(row.id)));
+  assert.deepEqual(partialHappy.regions.options, CYRENE_FACE_REGION_OPTIONS.filter(row => !['mouth_smile', 'mouth_grin'].includes(row.id)));
 });
 
 test('an incomplete source hides only overlays that need the missing channel', () => {
@@ -171,7 +171,7 @@ test('an incomplete source hides only overlays that need the missing channel', (
       const clip = clips.find(row => row.name === 'face_' + source);
       clip.tracks = clip.tracks.filter(row => row.name !== track);
     });
-    assert.deepEqual(regions.options, ADULT_FACE_REGION_OPTIONS.filter(keep), track);
+    assert.deepEqual(regions.options, CYRENE_FACE_REGION_OPTIONS.filter(keep), track);
   }
 });
 
