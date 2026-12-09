@@ -77,8 +77,16 @@ async function wait(ms, signal) {
 }
 
 async function removeEmpty(directory) {
-  try { await rmdir(directory); }
-  catch (error) { if (!['ENOENT', 'ENOTEMPTY', 'EEXIST'].includes(error.code)) throw error; }
+  // A competing Windows client may still have the directory open while
+  // inspecting the owner. Retry only empty-directory removal, never a marker.
+  for (let attempt = 0; ; attempt++) {
+    try { return await rmdir(directory); }
+    catch (error) {
+      if (['ENOENT', 'ENOTEMPTY', 'EEXIST'].includes(error.code)) return;
+      if (process.platform !== 'win32' || !['EPERM', 'EACCES'].includes(error.code) || attempt >= 4) throw error;
+      await delay(10 * (attempt + 1));
+    }
+  }
 }
 
 // Serialize only metadata changes. In particular a daemon must be able to
