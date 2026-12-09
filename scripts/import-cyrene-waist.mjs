@@ -1,4 +1,4 @@
-// Run from web-demo after export-effect02-study.py. Validate all input bytes
+// Run from the project root after export-effect02-study.py. Validate all input bytes
 // before creating the private bundle. Never replace a previous installation.
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
@@ -12,7 +12,7 @@ if (!values.study) throw new Error('Usage: node scripts/import-cyrene-waist.mjs 
 const web = fileURLToPath(new URL('../', import.meta.url));
 const study = await realpath(values.study);
 if (path.dirname(study) !== (await realpath(path.join(web, 'test-results')))) {
-  throw new Error('Select a direct child of web-demo/test-results');
+  throw new Error('Select a direct child of test-results');
 }
 const destination = path.join(web, 'public/assets/cyrene-waist-v1');
 const digest = (bytes) => createHash('sha256').update(bytes).digest('hex');

@@ -65,7 +65,7 @@ node scripts/render-character.mjs list --character cyrene
 | `--view`、`--projection` | 景别 `closeup`（默认）／`portrait`／`full`。投影 `orthographic`（默认）或 `perspective`（强调伸手纵深）。 |
 | `--zoom`、`--azimuth`、`--elevation` | 缩放 `0.5..4`（默认 1）。水平角 `-180..180°`、仰俯角 `-35..35°`（默认 0）。 |
 | `--pan-x`、`--pan-y` | `-0.35..0.35`（默认 0），按画幅比例偏移镜头瞄点，正值向右／上。 |
-| `--width`、`--height` | 宽、高各为 `128..4096` 的整数。CLI 省略宽高时仍输出 `768×1024`；画面固定使用 Web Demo 深紫舞台背景。 |
+| `--width`、`--height` | 宽、高各为 `128..4096` 的整数。CLI 省略宽高时仍输出 `768×1024`；画面固定使用 Studio 深紫舞台背景。 |
 | `--output` | `.png` 路径（相对当前目录），默认 `outputs/characters/<唯一文件名>.png`。 |
 
 ## 常用动作片段

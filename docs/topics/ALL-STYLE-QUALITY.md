@@ -1,5 +1,5 @@
 > **专题参考｜按相关功能维护。** 本页负责实现／来源，不维护项目总状态；当前调用契约以主文档为准。
-> [当前接口](../../web-demo/INTEGRATION.md) · [使用说明](../../web-demo/README.md) · [文档索引](../../README.md)
+> [当前接口](../../INTEGRATION.md) · [使用说明](../../README.md)
 > 文内阶段报告、计数与旧界面仅记录当时结果，不代表当前版本重新验收；私有证据可能不在源码克隆中。
 
 # 昔涟 · 全部角色风格的分级增强
@@ -10,7 +10,7 @@
 
 本轮补齐 **暖桃柔光、月色微蓝、舞台侧光、经典明暗**。已完成的清透日光、落日暖光和秋日向光保持原效果；小昔涟、迷迷暂不套用成人材质规则。现在昔涟七种风格各有对应增强路径，不把它们统一变白或加上同一种雾。
 
-**[四种风格修改前／后对比 HTML](<../../web-demo/test-results/all-styles-final-dpr2-v02/comparison.html>)** · [暖桃](<../../web-demo/test-results/all-styles-final-dpr2-v02/cyrene-warm-front.png>) · [月色](<../../web-demo/test-results/all-styles-final-dpr2-v02/cyrene-moonlight-front.png>) · [舞台](<../../web-demo/test-results/all-styles-final-dpr2-v02/cyrene-stage-front.png>) · [经典](<../../web-demo/test-results/all-styles-final-dpr2-v02/cyrene-classic-front.png>)
+**[四种风格修改前／后对比 HTML](<../../test-results/all-styles-final-dpr2-v02/comparison.html>)** · [暖桃](<../../test-results/all-styles-final-dpr2-v02/cyrene-warm-front.png>) · [月色](<../../test-results/all-styles-final-dpr2-v02/cyrene-moonlight-front.png>) · [舞台](<../../test-results/all-styles-final-dpr2-v02/cyrene-stage-front.png>) · [经典](<../../test-results/all-styles-final-dpr2-v02/cyrene-classic-front.png>)
 
 ## 各风格处理
 
@@ -41,7 +41,7 @@
 | stage | .78 | .080 | .025 | .30–.76 | 2.4 | 受光带门控 |
 | classic | .68 | **0** | **0** | 不参与实际合成 | 不使用 | 原生配方；无新增扩散pass |
 
-- [surface-polish.js](<../../web-demo/src/rendering/surface-polish.js>)仍使用**受光之后、所有RGB通道共用同一比例**的高光缓冲。日光／落日原参数和计算保持。
+- [surface-polish.js](<../../src/rendering/surface-polish.js>)仍使用**受光之后、所有RGB通道共用同一比例**的高光缓冲。日光／落日原参数和计算保持。
 - 舞台的增强遮罩乘以`smoothstep(.25,.85,lightingBand)`：受光带≤.25时为0，中间连续过渡，≥.85时全量；不是改变原明暗带或光照柔和度。对高光处理、扩散来源及接收遮罩同时生效。其他profile直接返回原遮罩，不新添角度依赖。
 - Classic仅在`referenceLighting:false`时启用自己的高光profile。此时`frontlitReference`／`screenshotReference`是无效的旧请求标志，不影响原生配方。其他五个通用profile仍要求两个参考主开关开启且没有实际秋日请求。
 - 经典的肩臂选择使用已核验的独立可用标记，不借用参考配方开关，因此不会为了处理亮部错误打开暖桃材质。共享Effect图集的其他部位不因此参与。
@@ -63,7 +63,7 @@ viewer.getDebugState().surfacePolish.enabled; // true：仅亮部处理
 viewer.getDebugState().surfaceDiffusionPipeline.enabled; // false
 
 viewer.setSurfacePolish('off'); // 同光照／姿态回看该通用风格增强前，UI显示自定义
-viewer.setStylePreset('warm');  // 恢复新版默认暖桃，而不是关闭全部增强
+viewer.setStylePreset('warm');  // 切换回暖桃预设，而不是关闭全部增强
 ```
 
 `setSurfacePolish`现接受`off/warm/daylight/sunset/moonlight/stage/classic`，仍仅限昔涟，仍不接受`frontlit`（秋日有自己的既有配方入口）。低层方法只选择增强profile，不自动切换原生／参考配方；正常使用应点击卡片或调用`setStylePreset`。
@@ -75,32 +75,28 @@ viewer.setStylePreset('warm');  // 恢复新版默认暖桃，而不是关闭全
 ## 本轮验证
 
 - **507/507单测、生产构建通过**，保留已有500KB包体提示。新增经典的配方门控／禁用扩散、舞台受光遮罩、全部profile选择与回滚检查。
-- 修改生产代码前保存了[DPR1基线](<../../web-demo/test-results/all-styles-before-dpr1-v01/surface-polish-verification.json>)与[DPR2基线](<../../web-demo/test-results/all-styles-before-dpr2-v01/surface-polish-verification.json>)，成人七风格均为八视角，伙伴原六风格各三视角。
-- [DPR1专项](<../../web-demo/test-results/all-styles-final-dpr1-v03/surface-polish-verification.json>)／[DPR2专项](<../../web-demo/test-results/all-styles-final-dpr2-v02/surface-polish-verification.json>)各**154项画面对照＋6组实际生产GLSL曲线／受光遮罩检查**通过。每个DPR的日光／落日／秋日24帧及伙伴36帧，共**60帧逐字节相同**；四种新增增强关闭后各自同姿态回到改前画面。所有检查alpha相同。
+- 修改生产代码前保存了[DPR1基线](<../../test-results/all-styles-before-dpr1-v01/surface-polish-verification.json>)与[DPR2基线](<../../test-results/all-styles-before-dpr2-v01/surface-polish-verification.json>)，成人七风格均为八视角，伙伴原六风格各三视角。
+- [DPR1专项](<../../test-results/all-styles-final-dpr1-v03/surface-polish-verification.json>)／[DPR2专项](<../../test-results/all-styles-final-dpr2-v02/surface-polish-verification.json>)各**154项画面对照＋6组实际生产GLSL曲线／受光遮罩检查**通过。每个DPR的日光／落日／秋日24帧及伙伴36帧，共**60帧逐字节相同**；四种新增增强关闭后各自同姿态回到改前画面。所有检查alpha相同。
 - 新增四风格各检查八视角。经典背面本来没有足够亮的区域，作为保护视角检查（RGB最大差1/255），不为了让每张图“看起来变了”而提亮暗部。其余新增视角验证有效变化；变化面积按CSS像素归一化，避免DPR1比DPR2要求四倍的显示面积。
 - GPU渐变条验证六份高光曲线单调、保色与低亮度恒等，以及舞台深暗区遮罩为0、其他profile没有新增受光门控。独立柔光开关的最大RGB变化：暖桃23、月色7、舞台12、经典0（8-bit）；这是柔光单项，不是整套曲线修改的最大值。遮罩外RGB差≤1/255、alpha不变。
 - 初始暖桃的profile、光照、姿态与卡片完全一致。冷启动首次重绘在头饰／月桂附近有少量绿色通道1/255差异：DPR2为8个像素，DPR1为3个（含1个亮花饰不透明像素）。**没有任何API修改的重绘也复现该差异**；稳定重绘再选择暖桃卡片的RGBA逐字节相同。没有把首帧宣称为位级一致。
-- [DPR1 UI](<../../web-demo/test-results/all-styles-ui-dpr1-v01/character-style-verification.json>)／[DPR2 UI](<../../web-demo/test-results/all-styles-ui-dpr2-v01/character-style-verification.json>)各**14组／60项像素检查**，包含所有通用profile的独立记忆、自定义状态、非法请求、默认重置与真实上下文恢复，秋日原恢复也保留；320／390px布局通过。
-- [暖桃](<../../web-demo/test-results/all-styles-render-warm-v01/render-verification.json>)、[月色](<../../web-demo/test-results/all-styles-render-moonlight-v01/render-verification.json>)、[舞台](<../../web-demo/test-results/all-styles-render-stage-v01/render-verification.json>)、[经典](<../../web-demo/test-results/all-styles-render-classic-v01/render-verification.json>)各5组渲染专项通过，含闭眼、祈愿、透发、侧背面与两种画质；经典仍通过“发光只影响月桂”的旧断言。
-- 四风格各通过真实16网格场景检查：[暖桃](<../../web-demo/test-results/all-styles-scene-v01/warm-scene-verification.json>)／[月色](<../../web-demo/test-results/all-styles-scene-v01/moonlight-scene-verification.json>)／[舞台](<../../web-demo/test-results/all-styles-scene-v01/stage-scene-verification.json>)／[经典](<../../web-demo/test-results/all-styles-scene-v01/classic-scene-verification.json>)。两轮场景开关后RGBA及GPU资源计数精确恢复，活动动作及画质切换正常。
-- [秋日专项回归](<../../web-demo/test-results/all-styles-frontlit-regression-v01/frontlit-verification.json>)、[原明暗过渡专项](<../../web-demo/test-results/all-styles-transitions-v01/style-transition-verification.json>)通过。早期历史基线中成人六风格已属预期升级；本轮保护的是当前已接受三风格及伙伴，以上60帧独立比较没有放宽。
-- [资产哈希](<../../web-demo/test-results/all-styles-assets-v01.json>)确认原GLB与21PNG保持；模型、贴图、原动作未改。
+- [DPR1 UI](<../../test-results/all-styles-ui-dpr1-v01/character-style-verification.json>)／[DPR2 UI](<../../test-results/all-styles-ui-dpr2-v01/character-style-verification.json>)各**14组／60项像素检查**，包含所有通用profile的独立记忆、自定义状态、非法请求、默认重置与真实上下文恢复，秋日原恢复也保留；320／390px布局通过。
+- [暖桃](<../../test-results/all-styles-render-warm-v01/render-verification.json>)、[月色](<../../test-results/all-styles-render-moonlight-v01/render-verification.json>)、[舞台](<../../test-results/all-styles-render-stage-v01/render-verification.json>)、[经典](<../../test-results/all-styles-render-classic-v01/render-verification.json>)各5组渲染专项通过，含闭眼、祈愿、透发、侧背面与两种画质；经典仍通过“发光只影响月桂”的旧断言。
+- 四风格各通过真实16网格场景检查：[暖桃](<../../test-results/all-styles-scene-v01/warm-scene-verification.json>)／[月色](<../../test-results/all-styles-scene-v01/moonlight-scene-verification.json>)／[舞台](<../../test-results/all-styles-scene-v01/stage-scene-verification.json>)／[经典](<../../test-results/all-styles-scene-v01/classic-scene-verification.json>)。两轮场景开关后RGBA及GPU资源计数精确恢复，活动动作及画质切换正常。
+- [秋日专项回归](<../../test-results/all-styles-frontlit-regression-v01/frontlit-verification.json>)、[原明暗过渡专项](<../../test-results/all-styles-transitions-v01/style-transition-verification.json>)通过。早期历史基线中成人六风格已属预期升级；本轮保护的是当前已接受三风格及伙伴，以上60帧独立比较没有放宽。
+- [资产哈希](<../../test-results/all-styles-assets-v01.json>)确认原GLB与21PNG保持；模型、贴图、原动作未改。
 
 保留早期失败产物：首次默认精确零差断言、把经典暗背面误当必须变化、以及未按DPR归一化面积的断言。最终使用上述明确的契约，未通过改亮夜色／暗部来迎合旧阈值。验收仅为本机Chrome／WebGL，不代表实体手机或所有GPU。
 
 本轮源码、测试与文档已按用户要求本地提交，未push；截图、参考图、RGBA及报告只留本机忽略目录，原`outputs/`未动。
 
-## 复跑
+## 验证与复跑
 
-从`web-demo`运行，4175服务已启动，输出目录必须全新：
+原浏览器 GPU 专项（`test:surface-polish` 等）仅保留在历史记录中，不在本独立仓内。在项目根目录运行以下专项单测或完整检查：
 
-```bash
-npm test
-npm run build
-npm run test:surface-polish -- --dpr 2 --baseline test-results/all-styles-before-dpr2-v01 --out test-results/NEW_ALL_STYLES_DPR2
-npm run test:surface-polish -- --dpr 1 --baseline test-results/all-styles-before-dpr1-v01 --out test-results/NEW_ALL_STYLES_DPR1
-npm run test:character-style -- --dpr 2 --out test-results/NEW_ALL_STYLES_UI
-npm run test:rendering -- --url "http://127.0.0.1:4175/?sceneManifestUrl=" --style classic --out test-results/NEW_CLASSIC_RENDER
+```powershell
+node --test tests/rendering/surface-polish.test.mjs tests/rendering/character-style.test.mjs tests/ui/character-style-panel.test.mjs
+npm.cmd run check
 ```
 
-`test:surface-polish`默认本轮目标为`warm,moonlight,stage,classic`；可用`--targets`明确指定，必须与基线记录范围一致。`--record`只用于下一轮改动**之前**保存真实基线。旧日光／落日首次验收说明保留在[SURFACE-POLISH.md](<../archive/web-demo/SURFACE-POLISH.md>)。
+旧日光／落日首次验收说明保留在`SURFACE-POLISH.md`（历史归档）。

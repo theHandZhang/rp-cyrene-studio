@@ -4,7 +4,7 @@
 
 查看 [集成契约](INTEGRATION.md) 了解查看器 API、预览参数与截图接口。
 
-[Web Demo](http://127.0.0.1:4175/) 是 `render-cyrene` Skill 的单角色静态效果预览台。画面采用 3:4 竖幅，角色、表情、姿态、特效、风格和镜头与 Skill 参数 1:1 对齐。调整画面时可实时查看并复制 CLI 命令，在本地生成 PNG。
+[RP Cyrene Studio 预览台](http://127.0.0.1:4175/)是 `render-cyrene` Skill 的单角色静态效果预览台。画面采用 3:4 竖幅，角色、表情、姿态、特效、风格和镜头与 Skill 参数 1:1 对齐。调整画面时可实时查看并复制 CLI 命令，在本地生成 PNG。
 
 ## 启动与默认状态
 
@@ -19,7 +19,7 @@ npm.cmd run dev
 
 仅运行预览台与截图 CLI 时，可用 `npm.cmd ci --omit=dev --ignore-scripts` 安装运行依赖。静态检查、格式检查和单元测试需要完整安装。若未自动找到浏览器，可参照 [.local-config.example.json](.local-config.example.json) 在根目录创建 `.local-config.json`，将 `browser` 设为浏览器可执行文件的绝对路径。
 
-在 DSH 的 `customSkillDirs` 中添加本仓 `skills/` 目录的绝对路径，例如 `D:\workspace\rp-assets\rp-cyrene-studio\skills`。请保留技能目录和脚本的相对位置。
+在 DSH 的 `customSkillDirs` 中添加本仓 `skills/` 目录的绝对路径（例如 `<本仓路径>/skills`）。请保留技能目录和脚本的相对位置。
 
 Windows 也可直接双击 [Start-Demo.cmd](Start-Demo.cmd)（启动前自动校验默认角色资源）。已有 4175 服务时直接刷新即可，不要重复启动。
 
@@ -79,7 +79,7 @@ node scripts/render-character.mjs --help
 - `--tear-trail` 默认 `off`。`drop` 与 `stream` 是成年昔涟的脸颊代表帧。小昔涟或迷迷传这两项会返回 `UNSUPPORTED_OPTION`。
 - `--tears`、`--dark-eyes` 和成年昔涟的 `--bright-eyes` 用 `1` 开启、`0` 关闭，省略时为 `auto`。泪水默认随表情，暗眸与亮眸默认关闭。`--sweat` 默认随表情，传入合法正数即开启，仅两位伙伴支持，成年昔涟显式传 `--sweat` 会返回 `UNSUPPORTED_OPTION`。
 - `--pan-x` 和 `--pan-y` 按当前画幅宽、高平移镜头，各接受 `-0.35..0.35`，默认均为 `0`。正值向右、向上移动镜头，角色相应向左、向下。用 `list --character ID` 查看姿态的 `recommendedView`、`recommendedZoom` 与 `recommendedPan`，需要该构图时显式传参。
-- 默认输出 `768×1024` PNG（固定使用 Web Demo 深紫舞台背景）到 `<当前工作目录>/outputs/characters/`（自动唯一文件名，绝不覆盖已有文件）。
+- 默认输出 `768×1024` PNG（固定使用 Studio 深紫舞台背景）到 `<当前工作目录>/outputs/characters/`（自动唯一文件名，绝不覆盖已有文件）。
 - 宽高各支持 128–4096 的整数像素。保持预览构图的高清成图推荐 `--width 3072 --height 4096`。需要横屏 4K UHD 时用 `--width 3840 --height 2160`，竖屏则交换宽高。改变宽高比后需重新检查取景。大图需要更多显存，可先用小图试拍。
 - 成功时 stdout 仅输出单个 JSON 对象（含文件操作用的 `path`、DSH 展示用的 `markdownPath`、尺寸、SHA-256 与 `applied`）；错误 JSON 走 stderr 并以非零退出码结束（必要部件材质降级会以 `RENDER_FALLBACK` 拒绝出图）。
 - DSH Web 展示图片时，将 `markdownPath` 原样放入 `![角色神情](<…>)` 尖括号内即可，不要二次编码或解码。

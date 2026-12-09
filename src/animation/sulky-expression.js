@@ -3,7 +3,7 @@ import { blendTRS } from './face-pose-tuning.js';
 /** Screenshot-guided Web pose, composed from existing clips; not a native game expression. */
 export const SULKY_TUNING = Object.freeze({
   kind: 'web-runtime-only',
-  reference: 'Screenshot_2026-11-01-02-26-12-872_tv.danmaku.bil.jpg',
+  reference: 'screenshot-reference',
   sources: Object.freeze(['neutral', 'angry', 'disdain', 'sleepy', 'pout']),
   eyes: Object.freeze({ from: 'disdain', to: 'sleepy', weight: .15 }),
   // The sample has a flatter upper lid, not the previous steep inner-corner

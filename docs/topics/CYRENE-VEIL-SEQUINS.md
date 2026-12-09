@@ -1,3 +1,7 @@
+> **专题参考｜按相关功能维护。** 本页负责实现／来源，不维护项目总状态；当前调用契约以主文档为准。
+> [当前接口](../../INTEGRATION.md) · [使用说明](../../README.md)
+> 文内阶段报告、计数与旧界面仅记录当时结果，不代表当前版本重新验收；离线提取与对比脚本不在本独立仓中。
+
 # 昔涟头纱上的亮片
 
 星铁 4.6.0 的角色预制体 `Avatar_Cyrene_00` 在头纱物件 `Effect_04` 上启用了 `SkinnedGPUParticles`。组件同时引用这幅头纱的蒙皮网格渲染器和 GPU 粒子渲染组件。后者引用一个平面四边形、亮片材质和同名粒子配置。形态切换会激活挂载这套组件的头纱物件。布面上的蕾丝和星纹来自另一张图集。
@@ -8,7 +12,7 @@
 
 头纱 `Effect_04` 使用 `Eff_Avatar_Cyrene_00_Deco_Effect_02`（`CharacterVeil`），`_mBloomIntensity0 = 0.05`，漫反射渐变贴图为纯白。`_USE_LOD = 1` 关闭布面效果纹理和闪点分支，菲涅耳颜色为零。可见的动态星芒由下文的独立粒子组件生成。
 
-**Web 近似策略**。神环沿用月桂的 3 倍增益，在选择性辉光缓冲中写入线性贴图颜色的 1.05 倍。神环保留深度测试与写入，仅在主画面叠加浅紫掠射边缘，开启发光时亮芯乘 1.15。头纱布面在基础增益上再乘 3，辉光从 0.15 提至 0.45（0.05 × 3 × 3）。头纱保留主画面原色，两个通道都按图集 alpha 做常规透明混合，测试深度但不写入深度，随后绘制亮片。亮片强度独立不变。上述增益与混合方式均为 Web 端校准值。[材质实现](../../web-demo/src/rendering/cyrene-technique-materials.js)
+**Web 近似策略**。神环沿用月桂的 3 倍增益，在选择性辉光缓冲中写入线性贴图颜色的 1.05 倍。神环保留深度测试与写入，仅在主画面叠加浅紫掠射边缘，开启发光时亮芯乘 1.15。头纱布面在基础增益上再乘 3，辉光从 0.15 提至 0.45（0.05 × 3 × 3）。头纱保留主画面原色，两个通道都按图集 alpha 做常规透明混合，测试深度但不写入深度，随后绘制亮片。亮片强度独立不变。上述增益与混合方式均为 Web 端校准值。[材质实现](../../src/rendering/cyrene-technique-materials.js)
 
 ## 秘技腰后长纱
 
@@ -16,9 +20,9 @@
 
 `StandBy_Fly` 中两根长带的起点都是 `Ribbon_JNT` 的直属子骨。原片段包含 `Root_M` 的旋转，4.6.0 的 60 Hz 采样从第 0 帧到第 167 帧，1.45 秒对应第 87 帧。站立待机和飞行时的父骨朝向不同。
 
-**Web 近似策略**。正式秘技采用方案 B。腰纱挂在 `Root_M` 下，6 根共用骨逐帧跟随站立角色。其余 30 根使用飞行轨道。现有 `waist.glb` 只含根骨以下的轨道，[运行时](../../web-demo/src/characters/cyrene-waist.js) 用周期曲线拟合飞行根骨旋转，在第 87 帧与原片段对齐。再依次合成飞行时的裙骨和飘带父骨旋转，将两根长带 00 的局部旋转左乘 `inverse(q_live_Ribbon_actor) × q_fly_Ribbon_actor`。两者都在角色空间计算，挂点位置、身体和短带轨道保持原样。
+**Web 近似策略**。正式秘技采用方案 B。腰纱挂在 `Root_M` 下，6 根共用骨逐帧跟随站立角色。其余 30 根使用飞行轨道。现有 `waist.glb` 只含根骨以下的轨道，[运行时](../../src/characters/cyrene-waist.js) 用周期曲线拟合飞行根骨旋转，在第 87 帧与原片段对齐。再依次合成飞行时的裙骨和飘带父骨旋转，将两根长带 00 的局部旋转左乘 `inverse(q_live_Ribbon_actor) × q_fly_Ribbon_actor`。两者都在角色空间计算，挂点位置、身体和短带轨道保持原样。
 
-仅修正父骨时，待机定格帧仍有 12 对长尾与裙摆三角面相交。为避开站立裙结，两条长带的 01、02 节向后移 32 毫米、分别向外移 20 毫米，偏移在第 05 节衰减到零。此项调整不改变尾端或挂点。闪点与边缘光的混合增益由 [Web 材质](../../web-demo/src/rendering/cyrene-waist-material.js) 单独校准。首页和 CLI 的头饰、腰纱及其闪点同步定格在 1.45 秒。全身镜头沿角色中轴取景，同一姿态公转时取景半径固定。
+仅修正父骨时，待机定格帧仍有 12 对长尾与裙摆三角面相交。为避开站立裙结，两条长带的 01、02 节向后移 32 毫米、分别向外移 20 毫米，偏移在第 05 节衰减到零。此项调整不改变尾端或挂点。闪点与边缘光的混合增益由 [Web 材质](../../src/rendering/cyrene-waist-material.js) 单独校准。首页和 CLI 的头饰、腰纱及其闪点同步定格在 1.45 秒。全身镜头沿角色中轴取景，同一姿态公转时取景半径固定。
 
 **站立实测**。身体 `body_idle` 和附件均取 1.45 秒，单位为米。骨端取两条长带各自的 07 号关节，网格范围取 514 个蒙皮顶点。
 
@@ -27,9 +31,15 @@
 | 修正前 | +1.345 / −0.196 | [−0.875, +1.618] | −0.412829 | 149 | 54 |
 | 对齐并避让后 | +0.823 / −0.871 | [−1.098, +0.965] | −0.351684 | 152 | 0 |
 
-[三角面检测](../../web-demo/studies/cyrene-effect02/clearance.mjs) 单独记录了 68 对腰部接缝与裙摆接触。两种播放方式各以 60 Hz 检查 600 帧，覆盖待机、胸前比心、自抱和挥手切换。长尾自由段与腿裙的相交均为零，短带在部分过渡帧仍与裙摆接触。B 的拖尾保留在脚底参考面以下，姿态变化会改变最低点。仅头部的 A 和抬尾的 C 保留在[对比页](http://127.0.0.1:4175/studies/cyrene-effect02/)。
+历史三角面检测脚本（`studies/cyrene-effect02/clearance.mjs`，不在本独立仓内）单独记录了 68 对腰部接缝与裙摆接触。两种播放方式各以 60 Hz 检查 600 帧，覆盖待机、胸前比心、自抱和挥手切换。长尾自由段与腿裙的相交均为零，短带在部分过渡帧仍与裙摆接触。B 的拖尾保留在脚底参考面以下，姿态变化会改变最低点。仅头部的 A 和抬尾的 C 曾保留于历史试验对比页（已从本独立仓移除）。
 
-**私有资产**。在 `web-demo` 下，用仓库 Python 运行 `python -B studies/cyrene-effect02/export-effect02-study.py --out test-results/NEW_DIR`，再运行 `node scripts/import-cyrene-waist.mjs --study test-results/NEW_DIR`。每次导出需使用新的目录名。导入器核对网格和两张贴图的 SHA-256，仅在目标目录不存在时创建 `public/assets/cyrene-waist-v1`。正式运行时不读取试验输出目录。
+**私有资产**。离线导出脚本（`export-effect02-study.py`）位于外部资产提取环境；导出至 `test-results/<NEW_DIR>` 后，可在本仓根目录运行 `node scripts/import-cyrene-waist.mjs --study test-results/<NEW_DIR>`。导入器核对网格和两张贴图的 SHA-256，仅在目标目录不存在时创建 `public/assets/cyrene-waist-v1`。本仓已包含校验后的 `cyrene-waist-v1` 运行资产，正式运行时不读取试验输出目录。
+
+**单测验证**（在项目根目录运行）：
+
+```powershell
+node --test tests/rendering/cyrene-veil-sequins.test.mjs tests/rendering/cyrene-technique-materials.test.mjs tests/characters/cyrene-form.test.mjs tests/tooling/runtime-assets.test.mjs
+```
 
 ## 粒子的生成与外观
 
@@ -51,7 +61,7 @@
 | `_ColorOverLifetime` | `Eff_Avatar_Cyrene_00_SkinnedGPUParticles_ColorOverLifetime02` | 白色 RGB。Alpha 在第 43/255 处达到 1，之后衰减至接近零。 |
 | `_ScaleOverLifetime` | `Eff_Avatar_Cyrene_00_SkinnedGPUParticles_ScaleOverLifetime` | 线性尺寸曲线，在 112/255 至 119/255 处达到最大，之后逐渐收小。 |
 
-三条曲线的原图均为 256×2，两行相同。全部四张纹理均为双线性过滤、边缘钳制、单级 mip。可在项目根目录运行 `python -B tools/inspection/export-cyrene-technique-texture.py` 从本机客户端重建 PNG 并核对校验和。[提取脚本](../../tools/inspection/export-cyrene-technique-texture.py)
+三条曲线的原图均为 256×2，两行相同。全部四张纹理均为双线性过滤、边缘钳制、单级 mip；离线提取脚本（`export-cyrene-technique-texture.py`）位于外部资产提取环境，本仓已包含校验后的 `public/assets/cyrene-technique-v1/` 纹理资产。
 
 ## 本机 4.6.0 的定位信息
 

@@ -1,5 +1,5 @@
 > **专题参考｜按相关功能维护。** 本页负责实现／来源，不维护项目总状态；当前调用契约以主文档为准。
-> [当前接口](../../web-demo/INTEGRATION.md) · [使用说明](../../web-demo/README.md) · [文档索引](../../README.md)
+> [当前接口](../../INTEGRATION.md) · [使用说明](../../README.md)
 > 文内阶段报告、计数与旧界面仅记录当时结果，不代表当前版本重新验收；私有证据可能不在源码克隆中。
 
 # 小昔涟裙摆穿模：来源与局部修正
@@ -26,7 +26,7 @@
 
 ## 独立测量方法与修复前证据
 
-[源骨骼与动作审计工具](<../../web-demo/scripts/inspect/analyze-mini-skirt-rig.mjs>)从GLB读取实际POSITION、JOINTS、WEIGHTS、inverse-bind及动作曲线，执行CPU线性蒙皮；对170个上腿皮肤顶点，检查其投影是否严格落在实际正面内裙三角形内部，然后比较前后深度。无布料命中、裙摆开口、下缘以及三角边界上的点不计作穿模，阈值为1mm。
+历史源骨骼与动作审计工具（`analyze-mini-skirt-rig.mjs`，不在本独立仓内）从GLB读取实际POSITION、JOINTS、WEIGHTS、inverse-bind及动作曲线，执行CPU线性蒙皮；对170个上腿皮肤顶点，检查其投影是否严格落在实际正面内裙三角形内部，然后比较前后深度。无布料命中、裙摆开口、下缘以及三角边界上的点不计作穿模，阈值为1mm。
 
 原始静止绑定姿态136个被裙子覆盖的皮肤采样没有穿出。以15Hz扫描实际三段动作：
 
@@ -36,13 +36,13 @@
 | 交谈 | 52.36mm |
 | 背手 | 32.59mm |
 
-最严重交谈采样位于真实裙面三角形内部，而非自然开口。[原始源审计记录](<../../web-demo/test-results/mini-skirt-rig-analysis-v01/front-penetration.json>)保存了具体皮肤顶点、裙面三角形和重心坐标。
+最严重交谈采样位于真实裙面三角形内部，而非自然开口。[原始源审计记录](<../../test-results/mini-skirt-rig-analysis-v01/front-penetration.json>)保存了具体皮肤顶点、裙面三角形和重心坐标。
 
-[修复前真实页面检查](<../../web-demo/test-results/mini-skirt-before-v01/inspection.json>)涵盖待机、交谈、背手及正／侧／背视角。[同姿态GPU验证工具](<../../web-demo/scripts/specialized/verify-mini-skirt.mjs>)使用生产角色适配器与渲染管线，不是静态立绘或另造替代模型。
+[修复前真实页面检查](<../../test-results/mini-skirt-before-v01/inspection.json>)涵盖待机、交谈、背手及正／侧／背视角。历史同姿态GPU验证工具（`verify-mini-skirt.mjs`，不在本独立仓内）使用生产角色适配器与渲染管线，不是静态立绘或另造替代模型。
 
 ## 修复方式
 
-[局部裙摆模块](<../../web-demo/src/animation/mini-skirt-clearance.js>)以当前模型SHA、精确骨名／父子层级／原始旋转、skin绑定和动作轨道归属为准：
+[局部裙摆模块](<../../src/animation/mini-skirt-clearance.js>)以当前模型SHA、精确骨名／父子层级／原始旋转、skin绑定和动作轨道归属为准：
 
 1. 从原腿部皮肤与逆绑定矩阵测量分段腿部代理体，在源下半身局部坐标里计算当前姿态的布面间距；演员缩放、场景站位和镜头不影响结果。
 2. 用绑定静止姿态校准保守代理体的原有接触，不把正常的静止裙形当作错误推出。校准参考不是加载时的第一帧动作。
@@ -54,21 +54,21 @@
 
 ## 最终验证
 
-![同姿态修复前后](<../../web-demo/test-results/mini-skirt-final-v01/comparison.png>)
+![同姿态修复前后](<../../test-results/mini-skirt-final-v01/comparison.png>)
 
-- **349/349单元测试和生产构建通过**；新增[12项裙摆专项测试](<../../web-demo/tests/animation/mini-skirt-clearance.test.mjs>)涵盖真实模型、精确骨骼白名单、原始静止衣形、已处于动作中再初始化、同姿态开关恢复，以及480帧60Hz快速动作切换。无跳过。构建保留约853.13KB的大chunk提示，不是错误。
-- [实际生产代码的独立数验](<../../web-demo/test-results/skirt-investigation-agent-v01/layers-production-v01/independent-before-after.json>)扫描220个15Hz源动作姿态与绑定静止姿态：所测正面腿部超过1mm的布面穿透为0；138个源前下裙衣层采样没有内裙／外套深度反转。非目标464根骨骼的局部P/Q/S逐帧精确不变。绑定静止姿态修正角为0，原12.07mm最小衣层间距保持。
-- [生产GPU同姿态对照](<../../web-demo/test-results/mini-skirt-gpu-v02/skirt-verification.json>)通过：9个动作时刻×5个视角×修复前后，共90张实际截图；只允许29个衣物根骨旋转，源顶点、其他骨骼、morph与动画时钟保持一致。原色材质回退仍有效，迷迷不能被该修正入口修改。
-- [现有独立角色浏览器专项](<../../web-demo/test-results/mini-skirt-characters-v01/characters-verification.json>)8场景／15组、[真实context-loss及资源释放](<../../web-demo/test-results/mini-skirt-guards-v01/character-guards.json>)4组、[原成年昔涟GPU渲染回归](<../../web-demo/test-results/mini-skirt-adult-render-v01/render-verification.json>)5组通过；正常路径未报告页面／控制台／shader错误。
+- **349/349单元测试和生产构建通过**；新增[12项裙摆专项测试](<../../tests/animation/mini-skirt-clearance.test.mjs>)涵盖真实模型、精确骨骼白名单、原始静止衣形、已处于动作中再初始化、同姿态开关恢复，以及480帧60Hz快速动作切换。无跳过。构建保留约853.13KB的大chunk提示，不是错误。
+- [实际生产代码的独立数验](<../../test-results/skirt-investigation-agent-v01/layers-production-v01/independent-before-after.json>)扫描220个15Hz源动作姿态与绑定静止姿态：所测正面腿部超过1mm的布面穿透为0；138个源前下裙衣层采样没有内裙／外套深度反转。非目标464根骨骼的局部P/Q/S逐帧精确不变。绑定静止姿态修正角为0，原12.07mm最小衣层间距保持。
+- [生产GPU同姿态对照](<../../test-results/mini-skirt-gpu-v02/skirt-verification.json>)通过：9个动作时刻×5个视角×修复前后，共90张实际截图；只允许29个衣物根骨旋转，源顶点、其他骨骼、morph与动画时钟保持一致。原色材质回退仍有效，迷迷不能被该修正入口修改。
+- [现有独立角色浏览器专项](<../../test-results/mini-skirt-characters-v01/characters-verification.json>)8场景／15组、[真实context-loss及资源释放](<../../test-results/mini-skirt-guards-v01/character-guards.json>)4组、[原成年昔涟GPU渲染回归](<../../test-results/mini-skirt-adult-render-v01/render-verification.json>)5组通过；正常路径未报告页面／控制台／shader错误。
 - 已实看最终生产代码的同姿态正面、侧面及原页面交谈画面；原腿部大块穿出和第一版新增白色侧片穿出外套的问题均不再出现。修正中少量裙边采样会由遮挡变为露出，所以不承诺所有动作轮廓逐像素不变。
 
-最终模块SHA256为 `4c1b098f3eeb1c5e4ae030443d84d91458126b5e08a53e9d7784f5e61060ed54`；模型SHA仍为开头记录值。早期[GPU v01](<../../web-demo/test-results/mini-skirt-gpu-v01/skirt-verification.json>)虽然通过了隔离与腿部间距断言，但衣层视觉检查失败，**不是完成验收**；单独补偿静止代理体的候选也未通过衣层检查。最终以生产GPU v02和上述生产数验为准。
+最终模块SHA256为 `4c1b098f3eeb1c5e4ae030443d84d91458126b5e08a53e9d7784f5e61060ed54`；模型SHA仍为开头记录值。早期[GPU v01](<../../test-results/mini-skirt-gpu-v01/skirt-verification.json>)虽然通过了隔离与腿部间距断言，但衣层视觉检查失败，**不是完成验收**；单独补偿静止代理体的候选也未通过衣层检查。最终以生产GPU v02和上述生产数验为准。
+
+原浏览器 GPU 专项（`test:mini-skirt`）已从本独立仓移除。在项目根目录运行对应单测或完整检查：
 
 ```powershell
-# web-demo目录；使用已有4175服务，输出目录必须不存在
-npm.cmd test
-npm.cmd run build
-npm.cmd run test:mini-skirt -- --out test-results/NEW_MINI_SKIRT_QA
+node --test tests/animation/mini-skirt-clearance.test.mjs
+npm.cmd run check
 ```
 
 ## 验收边界

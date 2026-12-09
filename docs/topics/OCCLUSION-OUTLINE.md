@@ -1,5 +1,5 @@
 > **专题参考｜按相关功能维护。** 本页负责实现／来源，不维护项目总状态；当前调用契约以主文档为准。
-> [当前接口](../../web-demo/INTEGRATION.md) · [使用说明](../../web-demo/README.md) · [文档索引](../../README.md)
+> [当前接口](../../INTEGRATION.md) · [使用说明](../../README.md)
 > 文内阶段报告、计数与旧界面仅记录当时结果，不代表当前版本重新验收；私有证据可能不在源码克隆中。
 
 # v07：角色内部遮挡轮廓
@@ -16,7 +16,7 @@
 
 ### 耳前侧壁的局部校准
 
-[严格绑定的几何构造器](<../../web-demo/src/rendering/hair-sidewall-repair.js>)只建立 **4123–4144 共22个三角形**的辅助壳（含已核对的根部/尖端过渡），24个被引用顶点。只有其中 **3077–3098 共22个 B=0 顶点**在辅助颜色副本中借用唯一同 POSITION、JOINTS、WEIGHTS、T.xyz 的缝孪生点 B=128/255；原根/尖端宽度、其他 B=0 点、原 COLOR_1、模型和方向不变。
+[严格绑定的几何构造器](<../../src/rendering/hair-sidewall-repair.js>)只建立 **4123–4144 共22个三角形**的辅助壳（含已核对的根部/尖端过渡），24个被引用顶点。只有其中 **3077–3098 共22个 B=0 顶点**在辅助颜色副本中借用唯一同 POSITION、JOINTS、WEIGHTS、T.xyz 的缝孪生点 B=128/255；原根/尖端宽度、其他 B=0 点、原 COLOR_1、模型和方向不变。
 
 这是**明确的 Web 局部宽度覆盖策略**，不冒称原源文件的 B 不是0，也不冒称恢复原游戏的完整挤出公式。模型/源方向身份、6项几何 fingerprint、原始索引、方向及 skin 绑定全部精确核验；运行时 skinWeight fingerprint 对应 GLTFLoader 正常归一化后的实际值，而非未经 loader 处理的原文件数值。任何失配只关闭此局部修补，不破坏原 toon 和其他轮廓。
 
@@ -24,7 +24,7 @@
 
 ## 修改范围
 
-实现：[补充轮廓材质](<../../web-demo/src/rendering/occlusion-outline-material.js>)、[共享挤出与墨色 Shader](<../../web-demo/src/rendering/hair-detail-material.js>)、[材质/网格生命周期](<../../web-demo/src/rendering/avatar-materials.js>)。
+实现：[补充轮廓材质](<../../src/rendering/occlusion-outline-material.js>)、[共享挤出与墨色 Shader](<../../src/rendering/hair-detail-material.js>)、[材质/网格生命周期](<../../src/rendering/avatar-materials.js>)。
 
 | 通道 | 接受的基面样本 | 方向 | 宽度基准 |
 |---|---|---|---|
@@ -48,7 +48,7 @@
 
 ### 调试与降级
 
-[viewer API](<../../web-demo/src/viewer/avatar-engine.js>)提供独立开关，切换后同步绘制，可用于同一暂停姿态 GPU 对照：
+[viewer API](<../../src/viewer/avatar-engine.js>)提供独立开关，切换后同步绘制，可用于同一暂停姿态 GPU 对照：
 
 ```js
 const v = window.__CYRENE_DEMO__.viewer;
@@ -63,25 +63,22 @@ window.__CYRENE_DEMO__.getState().occlusionOutline;
 
 ## 检查与可复现验证
 
-[10项轮廓单元测试](<../../web-demo/tests/rendering/occlusion-outline.test.mjs>)覆盖模板真值表、深度/源墨色状态、源宽度比例和零值、两种骨骼方向路径、DPR往返、开关/emission/fallback、sidecar/stencil降级、共享资源释放及局部 depth-only 材质。[8项侧壁测试](<../../web-demo/tests/rendering/hair-sidewall-repair.test.mjs>)覆盖精确孪生点、不近邻猜配、冲突拒绝、实际资产绑定与不变性；原资产缺失的纯源码副本明确 skip 四项实资产检查，不将 skip 报成通过。
+[10项轮廓单元测试](<../../tests/rendering/occlusion-outline.test.mjs>)覆盖模板真值表、深度/源墨色状态、源宽度比例和零值、两种骨骼方向路径、DPR往返、开关/emission/fallback、sidecar/stencil降级、共享资源释放及局部 depth-only 材质。[8项侧壁测试](<../../tests/rendering/hair-sidewall-repair.test.mjs>)覆盖精确孪生点、不近邻猜配、冲突拒绝、实际资产绑定与不变性；原资产缺失的纯源码副本明确 skip 四项实资产检查，不将 skip 报成通过。
 
 首轮曾裁到下巴/领口长发束，随后纠正为真正耳位。[修补前准确回归](<../../cyrene/export/game-extract/web-occlusion-outline-v07/ear-regression-before-fix/occlusion-outline-verification.json>)保留 **18通过/3失败**：标准、节能、放大正视的真正短束 ROI 都是0像素变化。没有放宽目标断言把它变成通过，也不以旧长束截图冒充修复证据。
 
-[专项浏览器脚本](<../../web-demo/scripts/specialized/verify-occlusion-outline.mjs>)连接已有的4175服务，不启动替代服务。冻结身体、表情和镜头，在同一 JS 任务中切换开关并读取真实 WebGL2 像素；序列为 off→internal-only→on→off-repeat→internal-repeat→on-repeat。
+历史专项浏览器脚本（`verify-occlusion-outline.mjs`，不在本独立仓内）曾连接已有 4175 服务，冻结身体、表情和镜头，在同一 JS 任务中切换开关并读取真实 WebGL2 像素；序列为 off→internal-only→on→off-repeat→internal-repeat→on-repeat。
 
 - 真正耳位短束和脸侧长束应独立检查，**领口/下巴的长束 ROI 不能证明耳位短束已修好**。
 - 祈愿手指与两侧手腕/前臂压胸区域分别断言实际不透明暗线，不能只靠全图 changedPixels。
 - 对照分解为 A=旧轮廓、B=普通内部补线、C=B+审核侧壁修补。A→B 的 alpha/背景必须全局不变；B→C 只允许精确侧壁投影附近增加覆盖，不允许 alpha 减少或其他区域变化。combinedAlpha 必须逐像素归因于局部修补。重复帧逐字节一致、相机/姿态冻结及 shader/console/page/request 错误仍严格检查。
 - 保留正面、左右侧面、背面、俯仰、半身/全身、祈愿与标准/节能的真实截图。不对图片后期描线或生成替代效果。
 
+原浏览器 GPU 专项（`test:occlusion-outline`、`test:rendering`、`test:hair-outline`、`test:browser`）已从本独立仓移除。在项目根目录运行对应单测或完整检查：
+
 ```powershell
-# 在 web-demo 目录；先确认原4175服务在运行，输出目录必须全新。
-npm.cmd test
-npm.cmd run build
-npm.cmd run test:occlusion-outline -- --out ../cyrene/export/game-extract/web-occlusion-outline-v07/NEW_OCCLUSION_QA
-npm.cmd run test:rendering -- --out ../cyrene/export/game-extract/web-occlusion-outline-v07/NEW_RENDER_QA
-npm.cmd run test:hair-outline -- --out ../cyrene/export/game-extract/web-occlusion-outline-v07/NEW_HAIR_QA
-npm.cmd run test:browser -- --out ../cyrene/export/game-extract/web-occlusion-outline-v07/NEW_BROWSER_QA
+node --test tests/rendering/occlusion-outline.test.mjs tests/rendering/hair-sidewall-repair.test.mjs
+npm.cmd run check
 ```
 
 ## 最终验证记录（2026-10-23）

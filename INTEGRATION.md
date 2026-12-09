@@ -49,7 +49,7 @@ if (!ready) console.error(viewer.getViewState().error);
 
 M10.3 主页面是与 `render-cyrene` Skill 参数 1:1 对齐的 3:4 静态效果预览台。[命令预览](src/ui/command-preview.js)从角色选择、表情层、姿态、特效、风格和镜头生成实时 CLI 命令，沿用截图契约校验。它使用目标值，省略默认项、锁头姿态下的头姿和占眼表情抑制的视线。点「复制命令」时重新读取当前镜头，在项目根目录粘贴并运行即可出图。未就绪、形态加载中或组合不合法时禁用复制。
 
-主页面默认状态见 [Web README](README.md#启动与默认状态)；运行资源地址统一维护在 [runtime-assets.js](src/resources/runtime-assets.js)。
+主页面默认状态见 [Studio 使用说明](README.md#启动与默认状态)；运行资源地址统一维护在 [runtime-assets.js](src/resources/runtime-assets.js)。
 
 ## 读取状态与诊断
 
@@ -282,8 +282,8 @@ node scripts/render-character.mjs render --character mini-cyrene --expression "d
 
 关键语义：
 - 默认输出到 `<cwd>/outputs/characters/<角色>-<时间戳>-<UUID>.png`。调用方在查找浏览器和联系服务前检查目标，已有文件报 `OUTPUT_EXISTS`。取得 PNG 后，调用方校验尺寸并用同目录临时文件和硬链接原子发布，保留已有文件。
-- Web Demo 的「PNG 输出尺寸」只影响命令参数。默认档省略宽高，另两档分别传入 `1536×2048` 和 `3072×4096`，均保持预览的 3:4 构图。CLI 和 Node API 也支持其他画幅，如 `3840×2160` 或 `2160×3840`。
-- 固定 DPR1 截整页舞台（保留 viewer 内部超采样，`applied.renderWidth/renderHeight` 可大于 PNG 像素）；输出固定使用 Web Demo 深紫舞台背景，等待表情／姿态／泛红与伙伴形变收敛、渲染非空后暂停出图。
+- Studio 预览台的「PNG 输出尺寸」只影响命令参数。默认档省略宽高，另两档分别传入 `1536×2048` 和 `3072×4096`，均保持预览的 3:4 构图。CLI 和 Node API 也支持其他画幅，如 `3840×2160` 或 `2160×3840`。
+- 固定 DPR1 截整页舞台（保留 viewer 内部超采样，`applied.renderWidth/renderHeight` 可大于 PNG 像素）；输出固定使用 Studio 深紫舞台背景，等待表情／姿态／泛红与伙伴形变收敛、渲染非空后暂停出图。
 - 成年昔涟的 `capabilities.forms` 按绑定情况列出 `normal` 和可选的 `technique`，伙伴返回空数组。普通态不请求秘技资源，切回时隐藏已缓存的头饰和腰纱并清除采样时间。每次秘技截图都先装备配件再构图，神环、头纱、腰纱与亮片统一定格在 1.45 秒。`applied.form` 回报实显形态，秘技另有 `applied.formSampleTime`。资源不可用或渲染回退时分别以 `UNSUPPORTED_OPTION` 或 `RENDER_FALLBACK` 拒绝出图。
 - 身体定格时间见 `applied.postureSampleTime`。画幅偏移就位后，`applied.panX` 与 `applied.panY` 回报实际偏移。双轴均为零时跳过平移调用。截图还会等待脸颊定格就位，以及左右眼各自的睁眼、闭眼权重收敛。`applied.tearTrail` 与 `applied.eyeEffects.tears` 回报冻结时的实际状态。
 - 截图还会核对暗眸与亮眸两侧权重，以及伙伴汗滴的通道权重与原生形变权重。`applied.eyeEffects` 只列已绑定的特效。例如传 `--sweat 0.2` 时，伙伴回报 `"sweat":{"requested":0.2,"weight":1}`。
@@ -294,8 +294,8 @@ node scripts/render-character.mjs render --character mini-cyrene --expression "d
 
 ```json
 {
-  "path": "D:/story/outputs/100%/反应 #1.png",
-  "markdownPath": "D:/story/outputs/100%25/%E5%8F%8D%E5%BA%94%20%231.png",
+  "path": "/path/to/outputs/100%/反应 #1.png",
+  "markdownPath": "/path/to/outputs/100%25/%E5%8F%8D%E5%BA%94%20%231.png",
   "mimeType": "image/png",
   "width": 768,
   "height": 1024,

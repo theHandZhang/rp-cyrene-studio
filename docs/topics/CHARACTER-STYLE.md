@@ -1,5 +1,5 @@
 > **专题参考｜按相关功能维护。** 本页负责实现／来源，不维护项目总状态；当前调用契约以主文档为准。
-> [当前接口](../../web-demo/INTEGRATION.md) · [使用说明](../../web-demo/README.md) · [文档索引](../../README.md)
+> [当前接口](../../INTEGRATION.md) · [使用说明](../../README.md)
 > 文内阶段报告、计数与旧界面仅记录当时结果，不代表当前版本重新验收；私有证据可能不在源码克隆中。
 
 # 角色风格 · 配色与光照预设
@@ -12,7 +12,7 @@
 
 已补齐**暖桃、月色、舞台、经典**，昔涟七种风格各有对应增强。暖桃温和柔光、月色低强度、舞台按受光侧门控，经典只处理亮部而不扩散；各自原配色与光照参数保留。小昔涟与迷迷现也有独立「秋日向光」适配，其余六风格保持，不套成人分级增强或光学规则。
 
-[本轮前后对比](<../../web-demo/test-results/all-styles-final-dpr2-v02/comparison.html>) · [完整实现、API与验收](<ALL-STYLE-QUALITY.md>) · [前次日光／落日记录](<../archive/web-demo/SURFACE-POLISH.md>)。**暖桃增强配方继续保留为可选风格；当前三位默认均为秋日向光**，首次打开、选中秋日卡片和恢复默认一致。`viewer.setSurfacePolish('off')`可在同光照下查看六种通用风格的旧效果，UI显示自定义；重新选卡片恢复对应增强。现有`emission`开关只控制光效，不关闭材质高光缓冲。仅本页、当前角色保留。
+[本轮前后对比](<../../test-results/all-styles-final-dpr2-v02/comparison.html>) · [完整实现、API与验收](<ALL-STYLE-QUALITY.md>) · 前次日光／落日历史归档。**暖桃增强配方继续保留为可选风格；当前三位默认均为秋日向光**，首次打开、选中秋日卡片和恢复默认一致。`viewer.setSurfacePolish('off')`可在同光照下查看六种通用风格的旧效果，UI显示自定义；重新选卡片恢复对应增强。现有`emission`开关只控制光效，不关闭材质高光缓冲。仅本页、当前角色保留。
 
 ## 三角色「秋日向光」
 
@@ -20,7 +20,7 @@
 
 以下柔光、彩色墨线与月桂说明仅适用于成年；伙伴不新增发光或表面扩散 pass。
 
-[完整实现／限制与本轮验证](<CYRENE-FRONTLIT.md>) · [实机与修改前后八视角对照](<../../web-demo/test-results/frontlit-soft-final-dpr2-v02/comparison.html>) · [改名前的面板](<../../web-demo/test-results/all-styles-ui-dpr2-v01/panel.png>)。v2补充平滑高光过渡、灰紫衣料层次、彩色暗线／核验眉睫墨色和低强度表面亮部扩散；后续v3又加入鼻部、嘴线、饰物和表面内补光修订，详见[当前实现](CYRENE-FRONTLIT.md#v3-material-depth)。虹膜、线宽与原月桂辉光保持，仍不是全屏雾或原游戏Shader复刻。头发响应光向，脸颊维持恒定柔光；其他风格使用各自的通用增强，不套用秋日专属配方。
+[完整实现／限制与本轮验证](<CYRENE-FRONTLIT.md>) · [实机与修改前后八视角对照](<../../test-results/frontlit-soft-final-dpr2-v02/comparison.html>) · [改名前的面板](<../../test-results/all-styles-ui-dpr2-v01/panel.png>)。v2补充平滑高光过渡、灰紫衣料层次、彩色暗线／核验眉睫墨色和低强度表面亮部扩散；后续v3又加入鼻部、嘴线、饰物和表面内补光修订，详见[当前实现](CYRENE-FRONTLIT.md#v3-material-depth)。虹膜、线宽与原月桂辉光保持，仍不是全屏雾或原游戏Shader复刻。头发响应光向，脸颊维持恒定柔光；其他风格使用各自的通用增强，不套用秋日专属配方。
 
 新增柔光跟随现有`emission`总开关，只在昔涟的`frontlitReference`与两个参考主开关同时启用时生效。风格切换不修改用户的`emission`／描边开关值；关闭发光时仍可使用这版材质和暗线修订。
 
@@ -28,9 +28,9 @@
 
 刷新 **http://127.0.0.1:4175/** 即可使用；三位角色共用面板，各自保留选择。
 
-- [改名前的桌面界面](<../../web-demo/test-results/all-styles-ui-dpr1-v01/desktop.png>)／[面板近景](<../../web-demo/test-results/all-styles-ui-dpr1-v01/panel.png>)
-- [历史明暗过渡前后对照](<../../web-demo/test-results/style-transition-final-dpr2/comparison.html>)／[三位角色风格对照](<../../web-demo/test-results/all-styles-ui-dpr2-v01/comparison.html>)
-- [改名前的 320px 宽度界面](<../../web-demo/test-results/all-styles-ui-dpr1-v01/mobile-320.png>)
+- [改名前的桌面界面](<../../test-results/all-styles-ui-dpr1-v01/desktop.png>)／[面板近景](<../../test-results/all-styles-ui-dpr1-v01/panel.png>)
+- [历史明暗过渡前后对照](<../../test-results/style-transition-final-dpr2/comparison.html>)／[三位角色风格对照](<../../test-results/all-styles-ui-dpr2-v01/comparison.html>)
+- [改名前的 320px 宽度界面](<../../test-results/all-styles-ui-dpr1-v01/mobile-320.png>)
 
 ## 原六种预设（继续保留）
 
@@ -51,15 +51,15 @@
 
 下颌皮肤和颈顶原贴图在接缝处的底色一致，但脸用恒定补光，身体按光向计算明暗。从侧下方看，原本衔接的两块皮肤会出现一条斜的色界。现在七种风格都在成年昔涟 `Body_S` 的裸颈上处理这条缝：接缝处使用当前风格的脸部补光，沿颈面在约 0.018 个模型单位（约身高的 1%）内平滑过渡回原有的身体光照。下巴外缘的细描边保留。
 
-[颈部权重](../../web-demo/src/rendering/cyrene-neck-blend.js)绑定已核验的模型和网格，在原始蒙皮上随动作移动；不改贴图、法线或骨骼，不调整肩胸、衣领、头发及伙伴材质。身份校验失败时保留原身体光照，不按肤色猜测部位。
+[颈部权重](../../src/rendering/cyrene-neck-blend.js)绑定已核验的模型和网格，在原始蒙皮上随动作移动；不改贴图、法线或骨骼，不调整肩胸、衣领、头发及伙伴材质。身份校验失败时保留原身体光照，不按肤色猜测部位。
 
-复查：在 `web-demo` 连接已运行的 4175，执行 `node scripts/specialized/verify-neck-blend.mjs --out test-results/NEW_NECK_CHECK`。专项固定机位比较七种风格的接缝色差，以及换视角、动作和灯光后的覆盖范围；如有修改前诊断录制，可加 `--baseline 改前目录` 对照原始帧。[七种风格同机位对照](<../../web-demo/test-results/neck-blend-20261122/comparison.html>) · [逐帧采样结果](<../../web-demo/test-results/neck-blend-20261122/gpu-stable/verification.json>)。
+对应单测见 [cyrene-neck-blend.test.mjs](../../tests/rendering/cyrene-neck-blend.test.mjs) 与 [neck-blend-material.test.mjs](../../tests/rendering/neck-blend-material.test.mjs)。历史浏览器专项曾固定机位比较七种风格的接缝色差及换视角、动作和灯光后的覆盖范围。[七种风格同机位对照](<../../test-results/neck-blend-20261122/comparison.html>) · [逐帧采样结果](<../../test-results/neck-blend-20261122/gpu-stable/verification.json>)。
 
 ## 小昔涟：脸颈接缝的局部过渡
 
 小昔涟使用自己的 `颜`（脸）和 `肌`（身体皮肤）材质。两边不仅受光不同，还从两张贴图取色，接缝底色并不完全相同。修复只作用于 `肌` 上与下颌相接的一小圈：接缝处沿用对应脸侧的贴图颜色和当前风格的脸部补光，沿颈面平滑回到小昔涟原有的皮肤颜色、身体阴影和边缘光。不把成年昔涟的权重或肤色套给她。
 
-仅在已核验的小昔涟模型开启柔和明暗时生效；不改原色／仅边缘光模式、下巴遮挡脖子时的细描边、脸红、衣领、肩膀或迷迷。[同机位七风格前后对照](<../../web-demo/test-results/mini-neck-blend-20261122/comparison.html>) · [逐帧采样与保护区检查](<../../web-demo/test-results/mini-neck-blend-20261122/final/verification.json>)。专项在 `web-demo` 运行 `node scripts/specialized/verify-mini-neck-blend.mjs --out test-results/NEW_MINI_NECK --baseline 改前目录`；改前用相同脚本的 `--record` 录制。包含七风格同机位、相反侧、正面、动作、自定义灯光、独立原色／描边开关及其他角色的保护对照。
+仅在已核验的小昔涟模型开启柔和明暗时生效；不改原色／仅边缘光模式、下巴遮挡脖子时的细描边、脸红、衣领、肩膀或迷迷。[同机位七风格前后对照](<../../test-results/mini-neck-blend-20261122/comparison.html>) · [逐帧采样与保护区检查](<../../test-results/mini-neck-blend-20261122/final/verification.json>)。对应单测见 [mini-neck-blend.test.mjs](../../tests/rendering/mini-neck-blend.test.mjs) 与 [mini-neck-material.test.mjs](../../tests/rendering/mini-neck-material.test.mjs)（历史浏览器专项脚本不在本独立仓内）。
 
 ## 明暗过渡修正
 
@@ -78,25 +78,22 @@
 | 月色微蓝 | 1.00 | 2.2 |
 | 舞台侧光 | 0.82 | 1.8 |
 
-暖桃柔光及经典明暗的默认配方／光向／画面保持；经典仍是原有卡通明暗，未把它改成平涂。修改位于 [lighting-controls.js](<../../web-demo/src/rendering/lighting-controls.js>) 与 [character-style.js](<../../web-demo/src/rendering/character-style.js>)，同时作用于成年及伙伴 shader 的既有共享调用。脸部与平涂头发／毛发仍无新增方向阴影；模型、纹理、动画、alpha、描边和发光通道不改。
+暖桃柔光及经典明暗的默认配方／光向／画面保持；经典仍是原有卡通明暗，未把它改成平涂。修改位于 [lighting-controls.js](<../../src/rendering/lighting-controls.js>) 与 [character-style.js](<../../src/rendering/character-style.js>)，同时作用于成年及伙伴 shader 的既有共享调用。脸部与平涂头发／毛发仍无新增方向阴影；模型、纹理、动画、alpha、描边和发光通道不改。
 
 ### 本轮验证
 
 - **428/428 单测、生产构建通过**，保留既有500KB包体提示。
-- [DPR2专项](<../../web-demo/test-results/style-transition-final-dpr2/style-transition-verification.json>)：三位×六预设×正面／左右侧共54帧，对照真实改前基线；90项画面对照、4个皮肤区域指标及8组生产GLSL响应检查通过。暖桃／经典共18帧RGB及alpha差均为0；发光通道逐字节相同，骨骼／morph／UV／暂停时间不变。另有 [DPR1专项](<../../web-demo/test-results/style-transition-final-dpr1/style-transition-verification.json>)，覆盖当前画面与恢复验证，未提供该DPR的改前基线。
+- [DPR2专项](<../../test-results/style-transition-final-dpr2/style-transition-verification.json>)：三位×六预设×正面／左右侧共54帧，对照真实改前基线；90项画面对照、4个皮肤区域指标及8组生产GLSL响应检查通过。暖桃／经典共18帧RGB及alpha差均为0；发光通道逐字节相同，骨骼／morph／UV／暂停时间不变。另有 [DPR1专项](<../../test-results/style-transition-final-dpr1/style-transition-verification.json>)，覆盖当前画面与恢复验证，未提供该DPR的改前基线。
 - 小昔涟正面脖子区域 `[236,355,45,17]`（CSS像素）内横向相距一CSS像素的最大RGB跳变：月色 **19→2**、舞台 **33→4**、落日 **9→3**、日光 **2→1**（DPR2）；月色脖子RGB范围由 `[77,53,33]` 降至 `[7,15,11]`，仍保留渐变而非纯色。脸颊采样保持原样，并人工查看三分之四侧面近景。
 - 生产GLSL渐变条检查光色／强度在明暗两端一致、单调且不反转，默认增益精确为1、0柔和度仍可用，以及四份预设的过渡范围明显拓宽。此检查补充真实模型实拍，不替代它。
-- [光照96项回归](<../../web-demo/test-results/style-transition-lighting-dpr2/lighting-verification.json>)通过，三角色reference／town的18帧默认输出与本轮改前基线逐字节相同。
-- [DPR1界面](<../../web-demo/test-results/style-transition-ui-dpr1/character-style-verification.json>)／[DPR2界面](<../../web-demo/test-results/style-transition-ui-dpr2/character-style-verification.json>)各7组交互、39项像素对照通过，含独立记忆、默认恢复、原色拒绝、上下文恢复及移动宽度布局。仅本机Chrome验收，不宣称实体手机／跨浏览器覆盖。
+- [光照96项回归](<../../test-results/style-transition-lighting-dpr2/lighting-verification.json>)通过，三角色reference／town的18帧默认输出与本轮改前基线逐字节相同。
+- [DPR1界面](<../../test-results/style-transition-ui-dpr1/character-style-verification.json>)／[DPR2界面](<../../test-results/style-transition-ui-dpr2/character-style-verification.json>)各7组交互、39项像素对照通过，含独立记忆、默认恢复、原色拒绝、上下文恢复及移动宽度布局。仅本机Chrome验收，不宣称实体手机／跨浏览器覆盖。
 
-复跑新增专项（4175已运行，目录须全新）：
+上述 GPU 专项脚本已从本独立仓移除；在项目根目录可运行对应单测验证共享光照与风格预设：
 
-```bash
-npm run test:style-transitions -- --dpr 2 --baseline test-results/style-transition-presets-before-dpr2 --out test-results/NEW_TRANSITIONS_DPR2
-npm run test:style-transitions -- --out test-results/NEW_TRANSITIONS_DPR1
+```powershell
+node --test tests/rendering/character-style.test.mjs tests/rendering/character-lighting.test.mjs tests/rendering/lighting-controls.test.mjs tests/ui/character-style-panel.test.mjs tests/ui/lighting-panel.test.mjs
 ```
-
-`--record-baseline` 用于在后续修改前保存新的基线；截图、RGBA和报告只留本机，不入库。
 
 ## 交互与状态
 
@@ -125,31 +122,25 @@ viewer.setRenderFeatures({ referenceLighting: true, screenshotReference: false }
 
 `window.__CYRENE_DEMO__.setStylePreset(id)` 是带即时UI刷新的桥接；与既有桥接API一致，未就绪时抛错。`viewer.setStylePreset` 本身返回false。该新方法属于当前独立角色查看器；旧成年查看器的原光照／材质API没有删除。
 
-- [character-style.js](<../../web-demo/src/rendering/character-style.js>)：冻结的七份配置（按角色筛选）、实际状态匹配、能力检查、组合应用与失败恢复。暖桃／经典调用现有 `resetLighting()` 恢复原向量，不用舍入角度反推；秋日等方向预设在重置后应用各自完整光照参数。
-- [character-viewer.js](<../../web-demo/src/viewer/character-viewer.js>)：对当前 actor 完成配方＋光照设置后才一次渲染／通知，没有中途闪现“新配方＋旧光照”的帧；缓存角色继续持有各自材质和光照状态。
-- [character-style-panel.js](<../../web-demo/src/ui/character-style-panel.js>)、[index.html](<../../web-demo/index.html>)、[style.css](<../../web-demo/src/ui/style.css>)：一次构建的预设卡片、当前选择、恢复默认、右侧快捷入口和只读画面风格标签。旧两个UI入口已从DOM移除，不只是视觉隐藏。
+- [character-style.js](<../../src/rendering/character-style.js>)：冻结的七份配置（按角色筛选）、实际状态匹配、能力检查、组合应用与失败恢复。暖桃／经典调用现有 `resetLighting()` 恢复原向量，不用舍入角度反推；秋日等方向预设在重置后应用各自完整光照参数。
+- [character-viewer.js](<../../src/viewer/character-viewer.js>)：对当前 actor 完成配方＋光照设置后才一次渲染／通知，没有中途闪现“新配方＋旧光照”的帧；缓存角色继续持有各自材质和光照状态。
+- [character-style-panel.js](<../../src/ui/character-style-panel.js>)、[index.html](<../../index.html>)、[style.css](<../../src/ui/style.css>)：一次构建的预设卡片、当前选择、恢复默认、右侧快捷入口和只读画面风格标签。旧两个UI入口已从DOM移除，不只是视觉隐藏。
 - 最初UI重组未修改 shader 或角色配方；后续明暗修正只改上述共享运行时光照与四份预设，不改基础配方系数和资产。原低层参数范围保留；未知ID不做隐式转换。后续步骤拒绝／异常时恢复原配方及光照；若连恢复也失败则明确抛错，不静默声称已恢复。
 
 ## 验证（首次预设面板，历史）
 
 - **427/427单测、生产构建通过**，新增13项预设／面板测试；保留既有500KB包体提示。
-- [DPR2真实界面与像素验收](<../../web-demo/test-results/character-style-final-dpr2-1793453736/character-style-verification.json>)／[DPR1](<../../web-demo/test-results/character-style-final-dpr1-1793453817/character-style-verification.json>)各 **7组界面、39项像素对照**：三位六种预设均实际点击且产生相应输出，alpha不变；默认和所有返回默认的RGB差均为0。每次API应用只渲染1帧；暂停姿态、镜头、泛红配置、场景状态保持。
+- [DPR2真实界面与像素验收](<../../test-results/character-style-final-dpr2-1793453736/character-style-verification.json>)／[DPR1](<../../test-results/character-style-final-dpr1-1793453817/character-style-verification.json>)各 **7组界面、39项像素对照**：三位六种预设均实际点击且产生相应输出，alpha不变；默认和所有返回默认的RGB差均为0。每次API应用只渲染1帧；暂停姿态、镜头、泛红配置、场景状态保持。
 - 覆盖API自定义状态、无效ID／参数、键盘、原色模式拒绝、角色独立记忆／重置、WebGL上下文丢失恢复、销毁以及390px／320px布局。截图为原生浏览器画面，无后期改色；移动宽度是Chrome模拟，不宣称实体设备测试。
-- [光照GPU回归96项](<../../web-demo/test-results/character-style-lighting-1793453736/lighting-verification.json>)通过；改前保存基线 `test-results/character-style-before-dpr2-1793452935` 中三位当前／town的正面、背面和正交 **18帧逐字节一致，最大RGB／alpha差0**。
-- [带场景UI6组](<../../web-demo/test-results/character-style-scene-1793453736/ui-verification.json>)、[原配色API／UI5组](<../../web-demo/test-results/character-style-palette-ui-1793453764/screenshot-ui-verification.json>)及[角色8场景／17项](<../../web-demo/test-results/character-style-characters-1793453736/characters-verification.json>)通过。
+- [光照GPU回归96项](<../../test-results/character-style-lighting-1793453736/lighting-verification.json>)通过；改前保存基线 `test-results/character-style-before-dpr2-1793452935` 中三位当前／town的正面、背面和正交 **18帧逐字节一致，最大RGB／alpha差0**。
+- [带场景UI6组](<../../test-results/character-style-scene-1793453736/ui-verification.json>)、[原配色API／UI5组](<../../test-results/character-style-palette-ui-1793453764/screenshot-ui-verification.json>)及[角色8场景／17项](<../../test-results/character-style-characters-1793453736/characters-verification.json>)通过。
 
-从 `web-demo` 复跑，4175应已运行，输出目录必须全新：
+原浏览器验收命令（`test:character-style`、`test:lighting-controls` 等）已从本独立仓移除。在项目根目录运行完整检查：
 
-```bash
-npm test
-npm run build
-npm run test:character-style -- --dpr 2 --out test-results/NEW_STYLE_DPR2
-npm run test:character-style -- --out test-results/NEW_STYLE_DPR1
-npm run test:lighting-controls -- --dpr 2 --baseline test-results/character-style-before-dpr2-1793452935 --out test-results/NEW_STYLE_LIGHTING
-npm run test:reference-ui -- --out test-results/NEW_STYLE_SCENE
-npm run test:cyrene-screenshot-ui -- --out test-results/NEW_STYLE_PALETTE_UI
+```powershell
+npm.cmd run check
 ```
 
-`test:lighting-ui` 兼容入口现在转发到新的角色风格验收，同时保留旧报告文件名。原材质／光照GPU脚本继续验证底层能力。历史资料中的旧勾选框／滑块截图不代表当前界面。
+历史资料中的旧勾选框／滑块截图不代表当前界面。
 
 未改3080聊天GUI，未接LLM/TTS。最初预设面板的源码、测试与文档已按用户要求本地提交；本次明暗修正已按用户要求纳入本地提交，未 push。原始资源、基线和验收产物只留本机，不入库；预先存在的 `outputs/` 未动。

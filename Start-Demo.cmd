@@ -23,9 +23,9 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-echo Local demo: http://127.0.0.1:4175/
+echo RP Cyrene Studio: http://127.0.0.1:4175/
 echo This does not change the existing DSH GUI on port 3080.
-echo Press Ctrl+C in this window to stop this demo server.
+echo Press Ctrl+C in this window to stop the Studio server.
 call npm.cmd run dev
 set "result=%errorlevel%"
 popd
