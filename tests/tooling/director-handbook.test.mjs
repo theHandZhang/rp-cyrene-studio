@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { handbookExamples, verifyPitfalls, verifyRecommendedFraming } from '../../scripts/lib/director-handbook.mjs';
 import { loadedRenderCatalog, normalizeRenderOptions, renderCatalog } from '../../src/app/render-contract.js';
 
-const skill = new URL('../../skills/render-character/SKILL.md', import.meta.url);
+const skill = new URL('../../skills/render-cyrene/SKILL.md', import.meta.url);
 
 test('published RP examples parse as real CLI commands and include a restrained shot and framed invitation', async () => {
   const examples = handbookExamples(await readFile(skill, 'utf8'));

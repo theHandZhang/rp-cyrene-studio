@@ -47,7 +47,7 @@ if (!ready) console.error(viewer.getViewState().error);
 | `sceneManifestUrl` | 旧链接仅保留取景兼容：显式空值使用半身，非空值与省略均使用特写，缩放均为 100% |
 | `projection=perspective` | 显式选择透视；省略或其他值均为正交 |
 
-M10.3 主页面是与 `render-character` Skill 参数 1:1 对齐的 3:4 静态效果预览台。[命令预览](src/ui/command-preview.js)从角色选择、表情层、姿态、特效、风格和镜头生成实时 CLI 命令，沿用截图契约校验。它使用目标值，省略默认项、锁头姿态下的头姿和占眼表情抑制的视线。点「复制命令」时重新读取当前镜头，在项目根目录粘贴并运行即可出图。未就绪、形态加载中或组合不合法时禁用复制。
+M10.3 主页面是与 `render-cyrene` Skill 参数 1:1 对齐的 3:4 静态效果预览台。[命令预览](src/ui/command-preview.js)从角色选择、表情层、姿态、特效、风格和镜头生成实时 CLI 命令，沿用截图契约校验。它使用目标值，省略默认项、锁头姿态下的头姿和占眼表情抑制的视线。点「复制命令」时重新读取当前镜头，在项目根目录粘贴并运行即可出图。未就绪、形态加载中或组合不合法时禁用复制。
 
 主页面默认状态见 [Web README](README.md#启动与默认状态)；运行资源地址统一维护在 [runtime-assets.js](src/resources/runtime-assets.js)。
 
@@ -76,7 +76,7 @@ UI 应从 `capabilities`、`expressionOptions / actionOptions` 与 `supportedExp
 | `setStaticPreview(boolean)` | 切换静态截图定格与实时播放（`manualAdvance` 截图页不可用）；开启时按与 Skill 截图一致的确定性时钟收敛并定格 |
 | `setPaused(boolean)` | 暂停或继续，仍可调整镜头 |
 
-完整绑定时，三位角色分别有 26 / 22 / 20 张基础脸与 18 / 9 / 10 个可截姿态。完整表见[角色速查表](skills/render-character/references/character-catalog.md)，运行时以 `list --character ID` 为准。
+完整绑定时，三位角色分别有 26 / 22 / 20 张基础脸与 18 / 9 / 10 个可截姿态。完整表见[角色速查表](skills/render-cyrene/references/character-catalog.md)，运行时以 `list --character ID` 为准。
 
 - **成年昔涟**。`stunned`（怔住）、`tender`（温柔半眯眼）和 `bite_lip`（轻咬下唇）均支持视线、单眼和柔和强度。`hold_tears` 自动含泪，可配 `cup_ear` 拢耳倾听。`wave / shy_hands / reach_out` 与 `heart_chest`（双手轻按心口）、`hug_self`（轻扶对侧上臂）均可叠加头姿，截图等待手势进入 `hold`。`cheek_rest / shush` 接触脸部，从进入到收手均锁头。
 - **伙伴**。`smug` 保留视线与单眼。小昔涟 `squeeze_eyes / cozy` 和迷迷 `laugh` 占用双眼，须用 `--intensity normal --gaze off` 并省略单眼叠加。伙伴的 `wink` 是基础脸，`wink_left / wink_right` 是单眼叠加。
@@ -355,4 +355,4 @@ const result = await renderCharacter(
 const markdown = `![昔涟的神情](<${result.markdownPath}>)`;
 ```
 
-DSH 可通过 `customSkillDirs` 接入导演手册。主文件包含选镜头、CLI 示例、错误恢复与图片展示规则；完整逐角色目录含基础脸、局部层、姿态定格与推荐构图。[导演手册](skills/render-character/SKILL.md) · [角色速查表](skills/render-character/references/character-catalog.md)
+DSH 可通过 `customSkillDirs` 接入导演手册。主文件包含选镜头、CLI 示例、错误恢复与图片展示规则；完整逐角色目录含基础脸、局部层、姿态定格与推荐构图。[导演手册](skills/render-cyrene/SKILL.md) · [角色速查表](skills/render-cyrene/references/character-catalog.md)

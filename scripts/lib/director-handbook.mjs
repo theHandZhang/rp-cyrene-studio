@@ -6,7 +6,7 @@ import { normalizeRenderOptions, renderCatalog, validateCatalogRender } from '..
 import { EYE_EFFECT_DEFAULTS } from '../../src/animation/eye-effect-layer.js';
 import { parseRenderCli } from './render-cli.mjs';
 
-const directory = new URL('../../skills/render-character/', import.meta.url);
+const directory = new URL('../../skills/render-cyrene/', import.meta.url);
 const inline = value => '`' + value + '`';
 const yesNo = value => value ? '是' : '否';
 function table(headers, rows) {

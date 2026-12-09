@@ -4,7 +4,7 @@
 
 查看 [集成契约](INTEGRATION.md) 了解查看器 API、预览参数与截图接口。
 
-[Web Demo](http://127.0.0.1:4175/) 是 `render-character` Skill 的单角色静态效果预览台。画面采用 3:4 竖幅，角色、表情、姿态、特效、风格和镜头与 Skill 参数 1:1 对齐。调整画面时可实时查看并复制 CLI 命令，在本地生成 PNG。
+[Web Demo](http://127.0.0.1:4175/) 是 `render-cyrene` Skill 的单角色静态效果预览台。画面采用 3:4 竖幅，角色、表情、姿态、特效、风格和镜头与 Skill 参数 1:1 对齐。调整画面时可实时查看并复制 CLI 命令，在本地生成 PNG。
 
 ## 启动与默认状态
 
@@ -39,7 +39,7 @@ Windows 也可直接双击 [Start-Demo.cmd](Start-Demo.cmd)（启动前自动校
 
 ### 角色、表情与姿态
 
-完整资源下，三位角色均有 5 档眉形、8 档嘴形（含 `mouth_grin` 开怀笑口与 `mouth_smirk` 单侧坏笑）、左右单眼、脸红、泪眼和暗眸。表中计数包含中性脸与待机。逐项 ID、定格秒数和镜头参数见[角色速查表](skills/render-character/references/character-catalog.md)。
+完整资源下，三位角色均有 5 档眉形、8 档嘴形（含 `mouth_grin` 开怀笑口与 `mouth_smirk` 单侧坏笑）、左右单眼、脸红、泪眼和暗眸。表中计数包含中性脸与待机。逐项 ID、定格秒数和镜头参数见[角色速查表](skills/render-cyrene/references/character-catalog.md)。
 
 | 角色 | 基础脸 / 姿态 | 新表情与特效 | 新姿态 |
 |---|---:|---|---|
@@ -99,7 +99,7 @@ npm.cmd run render:daemon              # 可选，前台启动调试，Ctrl+C �
 
 ### 按剧情选择镜头
 
-导演手册给出按剧情选表情、景别和手势的完整命令，角色速查表可查每个 ID 和姿态推荐构图。日常的短暂迟疑可以只用待机特写与柔和表情，招手或伸手相邀才需要把手纳入画面。[导演手册](skills/render-character/SKILL.md) · [角色速查表](skills/render-character/references/character-catalog.md)
+导演手册给出按剧情选表情、景别和手势的完整命令，角色速查表可查每个 ID 和姿态推荐构图。日常的短暂迟疑可以只用待机特写与柔和表情，招手或伸手相邀才需要把手纳入画面。[导演手册](skills/render-cyrene/SKILL.md) · [角色速查表](skills/render-cyrene/references/character-catalog.md)
 
 ---
 

@@ -1,5 +1,5 @@
 ---
-name: render-character
+name: render-cyrene
 description: 用本地 3D 角色运行时为昔涟、小昔涟或迷迷导演一张 RP 反应图，用于剧情配图、表情姿态展示及 DSH Web 正文插图。
 ---
 
