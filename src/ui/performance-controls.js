@@ -1,4 +1,5 @@
 import { toggleExpression } from '../animation/expression-selection.js';
+import { demoMode } from '../resources/build-profile.js';
 import { evaluateExpressionUiState, expressionOptionLabel } from './expression-ui-state.js';
 const blushPresets = { warm50: [0.5, 0.5], shy80: [0.8, 0.65], ears75: [0, 0.75], off: [0, 0] };
 const manual = (value) => ({ mode: 'manual', value });
@@ -52,6 +53,8 @@ function paintOverlay(prefix, name, slot, items, lock, ready) {
     if (note.textContent !== caption) note.textContent = caption;
     if (!ready || !item) button.title = '当前资源不可用';
     else if (item.lockReason) button.title = item.lockReason;
+    else if (demoMode) button.title = replacement
+      ? `替换当前${name}叠加「${replacement}」` : item.selected ? '再次点击取消叠加' : item.label;
     else if (replacement) button.title = `替换当前${name}叠加：${replacement}（--expression ${id}）`;
     else button.title = `--expression ${id}${item.selected ? ' · 再点取消' : ''}`;
   }
@@ -225,7 +228,7 @@ export function createPerformanceControls({ viewer, guard, log }) {
       const mode = b.dataset.expressionIntensity;
       const reason = mode === 'subtle' ? ui.subtleLockReason : '';
       b.disabled = !ready || !s.capabilities?.intensity || Boolean(reason);
-      b.title = reason || `--intensity ${mode}`;
+      b.title = reason || (demoMode ? b.textContent : `--intensity ${mode}`);
       pressed(b, mode === s.expressionIntensity);
     }
     const selected = s.expressionLayers?.ids ?? [s.expression];
@@ -247,7 +250,8 @@ export function createPerformanceControls({ viewer, guard, log }) {
       const id = b.dataset.expression;
       const item = ui.baseItems.find(row => row.id === id);
       const conflict = paintChoice(b, item, ready);
-      b.title = !ready || !item ? '当前资源不可用' : item.lockReason || `Skill: --expression ${id}`;
+      b.title = !ready || !item ? '当前资源不可用' : item.lockReason ||
+        (demoMode ? item.description || item.label : `Skill: --expression ${id}`);
       const note = b.querySelector('.expression-conflict-note');
       if (note) {
         note.hidden = !conflict;
@@ -282,22 +286,22 @@ export function createPerformanceControls({ viewer, guard, log }) {
       const row = actions.find((r) => r.id === b.dataset.posture);
       b.disabled = !ready || !row;
       pressed(b, s.posture === b.dataset.posture && !s.actionSample);
-      b.dataset.skill = b.disabled ? '' : 'Skill';
-      b.title = row ? `--posture ${row.id}` : '当前资源不可用';
+      if (!demoMode) b.dataset.skill = b.disabled ? '' : 'Skill';
+      b.title = row ? (demoMode ? row.label : `--posture ${row.id}`) : '当前资源不可用';
     }
     for (const b of postureSamples.children) {
       const row = actions.find(r => r.id === b.dataset.postureSample);
       b.disabled = !ready || !row;
       pressed(b, Boolean(s.actionSample && s.posture === b.dataset.postureSample));
-      b.dataset.skill = b.disabled ? '' : 'Skill';
-      b.title = row ? `--posture ${row.id} · 原动作 ${Number(row.sampleTime.toFixed(3))} s` : '当前资源不可用';
+      if (!demoMode) b.dataset.skill = b.disabled ? '' : 'Skill';
+      b.title = row ? `${demoMode ? row.label : `--posture ${row.id}`} · 原动作 ${Number(row.sampleTime.toFixed(3))} s` : '当前资源不可用';
     }
     $('reset-expression').disabled = !ready;
     $('posture-shortcut').hidden = !adult;
     const selectionStatus = s.paused && s.transitioning ? '已选择（继续播放后过渡）'
       : s.transitioning ? '正在过渡至当前组合' : s.paused ? '已暂停' : '已应用';
     text('expression-selection-status', ready ? selectionStatus : '等待角色资源。');
-    paintNote('expression-selection-cli', ready ? ui.selectionCli : '');
+    if (!demoMode) paintNote('expression-selection-cli', ready ? ui.selectionCli : '');
     text('exp-count-all', String(expressionGrid.children.length));
     const { tears: tearBadges, iris: irisBadges, darkEyes: darkBadges, sweat: sweatSource } = ui.eyeEffectBadges;
     paintBadge('tear-source-badge', ready ? tearBadges?.source : null);
@@ -362,12 +366,15 @@ export function createPerformanceControls({ viewer, guard, log }) {
         $('iris-strength-percent').value = pct(s.eyeEffects[mode].requested);
       }
       const hidden = visibility?.tone === 'warning' ? ' · 双眼闭合或被表情占用，暂时隐藏' : '';
-      text('iris-effect-status', active ? `${active.label} · --${active.id} ${active.requested}${hidden}` : '');
+      const strength = typeof active?.requested === 'number' ? pct(active.requested) : '跟随表情';
+      text('iris-effect-status', active
+        ? `${active.label} · ${demoMode ? strength : `--${active.id} ${active.requested}`}${hidden}` : '');
     }
     text('quick-expression-count', String(expressionGrid.children.length));
     text('quick-posture-count', ready ? String(postureGrid.children.length + postureSamples.children.length) : '—');
     text('posture-helper', postureSamples.children.length
-      ? '动作定格与 Skill 使用相同的代表帧，切换姿态保留当前表情。' : '身体姿态与表情独立。');
+      ? (demoMode ? '选择动作定格可查看代表帧，切换姿态保留当前表情。' : '动作定格与 Skill 使用相同的代表帧，切换姿态保留当前表情。')
+      : '身体姿态与表情独立。');
     text(
       'posture-note',
       adult ? 'P 切换祈愿 / 待机；动作不锁脸。' : '选择待机可恢复默认姿态。',
@@ -384,29 +391,31 @@ export function createPerformanceControls({ viewer, guard, log }) {
           : s.staticPreview === false
             ? '实时播放'
             : s.previewSettled
-              ? '已定格 · 对齐 Skill 截图'
+              ? (demoMode ? '已定格' : '已定格 · 对齐 Skill 截图')
               : '正在对齐截图帧',
     );
     text('stage-posture-pill', `动作 · ${actual}`);
     text('quick-summary-expression', ready ? shownExpression : '—');
     text('quick-summary-posture', action);
-    text('body-stage-time', ready ? `${s.stageTime.toFixed(2)} s` : '—');
-    text(
-      'body-transition-status',
-      !ready ? '等待资源' : s.paused ? '已暂停' : s.actionSample ? '已定格' : s.bodyTransitioning ? '阶段过渡中' : '保持姿态',
-    );
-    $('body-transition-status').dataset.transitioning = String(Boolean(s.bodyTransitioning));
+    if (!demoMode) {
+      text('body-stage-time', ready ? `${s.stageTime.toFixed(2)} s` : '—');
+      text(
+        'body-transition-status',
+        !ready ? '等待资源' : s.paused ? '已暂停' : s.actionSample ? '已定格' : s.bodyTransitioning ? '阶段过渡中' : '保持姿态',
+      );
+      $('body-transition-status').dataset.transitioning = String(Boolean(s.bodyTransitioning));
+      text('blush-weight', Number(s.faceBlushWeight ?? 0).toFixed(3));
+    }
     const blushText = ready ? `脸 ${pct(s.faceBlushWeight)}${adult ? ` · 耳 ${pct(s.earBlushWeight)}` : ''}` : '—';
     text('quick-summary-blush', blushText);
     text('stage-blush-pill', `泛红 · ${blushText}`);
     $('stage-blush-pill').dataset.active = String(Boolean(s.faceBlushWeight || s.earBlushWeight));
-    text('blush-weight', Number(s.faceBlushWeight ?? 0).toFixed(3));
     $('ear-blush-value').closest('.blush-channel').hidden = !adult;
     $('panel-blush').querySelector('.blush-presets-bar').hidden = !adult;
     text('blush-heading', adult ? '脸颊 / 耳朵泛红' : '脸颊泛红');
     text(
       'blush-availability',
-      !ready ? '等待角色资源' : s.capabilities.blush ? '手动泛红 · Skill 可用' : '当前材质不支持泛红',
+      !ready ? '等待角色资源' : s.capabilities.blush ? (demoMode ? '拖动滑块调节泛红程度' : '手动泛红 · Skill 可用') : '当前材质不支持泛红',
     );
     for (const [key, prefix] of [
       ['face', 'face-blush'],

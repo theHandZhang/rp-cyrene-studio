@@ -1,6 +1,7 @@
 import { AnimationClip, Euler, Quaternion } from 'three';
 import { COMPANION_EXPRESSION_PROFILES } from './companion-expressions.js';
 import { POSTURES_V2 } from '../resources/companion-posture-libraries.js';
+import { motionDigest } from '../resources/build-profile.js';
 
 const MOTION_HASHES = Object.freeze({
   'mini-cyrene': '3af74f462c8f4c03e5563dc147fc28284e695723cd2e49cae6a30752d9cd9f42',
@@ -19,17 +20,17 @@ const MEM_POSES = Object.freeze([
 
 export function verifiedMotions(manifest) {
   return COMPANION_EXPRESSION_PROFILES[manifest.id]?.modelSha256 === manifest.modelSha256
-    && MOTION_HASHES[manifest.id] === manifest.motionLibrary?.sha256;
+    && motionDigest(MOTION_HASHES[manifest.id]) === manifest.motionLibrary?.sha256;
 }
 
 export const hasVerifiedMemAkimbo = manifest => manifest.id === 'mem' && verifiedMotions(manifest)
-  && manifest.akimboMotionLibrary?.file === 'akimbo.json' && manifest.akimboMotionLibrary.sha256 === MEM_AKIMBO_SHA256;
+  && manifest.akimboMotionLibrary?.file === 'akimbo.json' && manifest.akimboMotionLibrary.sha256 === motionDigest(MEM_AKIMBO_SHA256);
 
 export function verifiedPosturesV2(manifest) {
   const entry = manifest.posturesV2MotionLibrary;
   const expected = POSTURES_V2[manifest.id];
   return Boolean(Object.hasOwn(POSTURES_V2, manifest.id) && entry && verifiedMotions(manifest) &&
-    entry.file === expected.file && entry.sha256 === expected.sha256);
+    entry.file === expected.file && entry.sha256 === motionDigest(expected.sha256));
 }
 
 // Validate the complete optional pack before any track reaches the mixer or the skirt solver.

@@ -3,7 +3,7 @@ import globals from 'globals';
 const browserProbes = ['scripts/lib/rp-director-images.mjs'];
 
 export default [{
-  ignores: ['node_modules/**', 'dist/**', 'public/**', 'test-results/**', 'outputs/**'],
+  ignores: ['node_modules/**', 'dist/**', 'dist-demo/**', 'public/**', 'test-results/**', 'outputs/**'],
 }, {
   files: ['src/**/*.js', 'scripts/**/*.mjs', 'tests/**/*.mjs', '*.config.js'],
   languageOptions: { ecmaVersion: 'latest', sourceType: 'module' },

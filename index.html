@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
+  <!--demo <meta name="robots" content="noindex, nofollow, noarchive" />-->
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0e0d16" />
   <meta name="description" content="昔涟、小昔涟与迷迷的独立实时3D展示：切换角色，各自保留表情、动作与镜头。" />
@@ -14,13 +15,17 @@
       <div class="brand">
         <span class="brand-mark" aria-hidden="true">✧</span>
         <div>
+          <!--private-->
           <p class="eyebrow">RENDER CHARACTER / SKILL</p>
           <h1>角色静态出图预览</h1>
+          <!--/private-->
+          <!--demo <p class="eyebrow">RP CYRENE STUDIO</p>
+          <h1>角色互动展示</h1>-->
         </div>
       </div>
       <div class="header-meta">
         <span id="character-shortcuts" class="badge badge-shortcut">快捷键 <kbd>1–7</kbd> <kbd>0</kbd> <kbd>P</kbd> <kbd>Space</kbd></span>
-        <span class="badge badge-local">LOCAL DEMO</span>
+        <span class="badge badge-local"><!--private-->LOCAL DEMO<!--/private--><!--demo 非官方演示--></span>
         <span id="asset-status" class="badge" data-testid="asset-status">正在加载</span>
       </div>
     </header>
@@ -46,10 +51,10 @@
           <div>
             <span class="live-dot" id="live-dot"></span>
             <strong id="stage-character-name">昔涟</strong>
-            <span class="stage-subtitle">Skill · 3:4 预览</span>
+            <span class="stage-subtitle"><!--private-->Skill · <!--/private-->3:4 预览</span>
           </div>
           <div class="stage-controls">
-            <button type="button" id="static-preview-toggle" class="pill-button stage-freeze-toggle" aria-pressed="true" title="当前开启：自动对齐并定格到 Skill 截图帧；点击切回实时播放" data-requires-ready disabled>截图定格 · 开</button>
+            <button type="button" id="static-preview-toggle" class="pill-button stage-freeze-toggle" aria-pressed="true" title="点击切回实时播放" data-requires-ready disabled>截图定格 · 开</button>
             <div class="view-switch" role="group" aria-label="当前角色镜头预设">
               <button type="button" data-view="closeup" aria-pressed="true" data-requires-ready disabled>特写</button>
               <button type="button" data-view="portrait" aria-pressed="false" data-requires-ready disabled>半身</button>
@@ -67,7 +72,7 @@
             <h2 id="loading-title">正在准备昔涟</h2>
             <p id="loading-message">加载模型、骨架与原始贴图…</p>
             <progress id="load-progress" max="1" aria-label="资源加载进度"></progress>
-            <small>所有资源从本机加载，不连接对话模型。</small>
+            <small><!--private-->所有资源从本机加载，不连接对话模型。<!--/private--><!--demo 首次加载需要下载模型和贴图，请稍候。--></small>
           </div>
           <div id="error-panel" class="error-panel" hidden role="alert">
             <span class="error-symbol">!</span>
@@ -86,15 +91,17 @@
               <strong id="current-expression">默认</strong>
               <span id="preview-status">等待资源就绪</span>
             </div>
+            <!--private-->
             <div class="fps-block">
               <strong id="fps">—</strong>
               <span>FPS</span>
             </div>
+            <!--/private-->
           </div>
         </div>
         <div class="camera-toolbar">
           <p id="camera-hint" class="camera-hint">
-            <strong>Skill 支持取景、投影、缩放、视角和受控平移（--pan-x / --pan-y 各 ±0.35）。</strong>
+            <!--private--><strong>Skill 支持取景、投影、缩放、视角和受控平移（--pan-x / --pan-y 各 ±0.35）。</strong><!--/private-->
             <span class="mouse-hint">左键拖动旋转 · 滚轮缩放 · 右键拖动平移</span>
             <span class="touch-hint">单指拖动旋转 · 双指捏合缩放 / 拖动平移</span>
           </p>
@@ -135,10 +142,11 @@
             <button type="button" class="quickbar-link" data-scroll-target="#panel-expressions">表情 <small id="quick-expression-count">22</small></button>
             <button type="button" class="quickbar-link" data-scroll-target="#panel-blush">泛红</button>
             <button type="button" class="quickbar-link" data-scroll-target="#panel-posture">身体姿态 <small id="quick-posture-count">—</small></button>
-            <button type="button" class="quickbar-link" data-scroll-target="#panel-cli">CLI 命令</button>
+            <!--private--><button type="button" class="quickbar-link" data-scroll-target="#panel-cli">CLI 命令</button><!--/private-->
           </div>
         </nav>
 
+        <!--private-->
         <section id="panel-cli" class="panel cli-panel" aria-labelledby="cli-heading">
           <div class="section-heading compact">
             <h2 id="cli-heading">Skill CLI 命令预览</h2>
@@ -155,13 +163,14 @@
           <code id="cli-command" tabindex="0" aria-labelledby="cli-heading"></code>
           <p class="micro-note" id="cli-feedback" role="status" aria-live="polite">等待角色资源就绪。</p>
         </section>
+        <!--/private-->
 
         <section id="panel-character-style" class="panel character-style-panel" aria-labelledby="style-title">
           <div class="section-heading">
             <div><p class="eyebrow">COLOR &amp; LIGHTING</p><h2 id="style-title">配色与光照</h2></div>
             <button type="button" id="style-reset" class="text-button" title="恢复秋日向光，不改变表情、动作或镜头" disabled>恢复默认</button>
           </div>
-          <p class="helper">Skill：七种预设均可用 <code>--style</code> 指定。</p>
+          <!--private--><p class="helper">Skill：七种预设均可用 <code>--style</code> 指定。</p><!--/private-->
           <div id="style-presets" class="style-presets" role="group" aria-label="配色与光照预设" aria-describedby="style-status"></div>
           <div class="style-current-row"><span>当前预设</span><strong id="style-current">等待就绪</strong></div>
           <p class="micro-note" id="style-status" role="status" aria-live="polite">等待当前角色资源就绪。</p>
@@ -177,7 +186,7 @@
               <h3 id="gaze-subheading">视线</h3>
               <span id="gaze-override-badge" class="state-badge" hidden></span>
             </div>
-            <p class="helper">下列视线可用 Skill 的 <code>--gaze</code> 指定。</p>
+            <!--private--><p class="helper">下列视线可用 Skill 的 <code>--gaze</code> 指定。</p><!--/private-->
             <div class="filter-bar gaze-directions" role="group" aria-label="视线方向">
               <button type="button" class="filter-chip" data-gaze="off" aria-pressed="true" disabled>原生视线</button>
               <button type="button" class="filter-chip" data-gaze="camera" aria-pressed="false" disabled>看向镜头</button>
@@ -193,7 +202,7 @@
               <h3 id="head-attitude-subheading">静态头部姿态</h3>
               <button type="button" class="text-button" data-head-attitude="off" aria-pressed="true" disabled>恢复正位</button>
             </div>
-            <p class="helper">可与表情及视线自由叠加，支持 <code>--head</code> 组合（三轴每轴至多一项，再次点击已选项可取消；左右以画面视角为准）。</p>
+            <p class="helper">可与表情及视线自由叠加，<!--private-->支持 <code>--head</code> 组合<!--/private--><!--demo 可组合三个方向的动作-->（三轴每轴至多一项，再次点击已选项可取消；左右以画面视角为准）。</p>
             <div class="head-attitude-axes">
               <div class="head-attitude-row" role="group" aria-label="歪头轴">
                 <span class="head-axis-label">歪头</span>
@@ -267,7 +276,7 @@
             </ul>
             <p class="expression-selection-note" id="expression-selection-note" role="status">
               <span id="expression-selection-status">等待当前角色资源。</span>
-              <code id="expression-selection-cli" hidden></code>
+              <!--private--><code id="expression-selection-cli" hidden></code><!--/private-->
             </p>
           </div>
 
@@ -432,7 +441,7 @@
             </div>
             <span class="badge subtle">独立通道</span>
           </div>
-          <p class="helper">三位均支持 Skill 的 --face-blush；--ear-blush 仅成年昔涟支持。为 0 时关闭，不随表情改变。</p>
+          <p class="helper"><!--private-->三位均支持 Skill 的 --face-blush；--ear-blush 仅成年昔涟支持。<!--/private--><!--demo 三位角色都可调节脸颊泛红，成年昔涟还可调节耳朵泛红。-->为 0 时关闭，不随表情改变。</p>
           <div class="blush-presets-bar" role="group" aria-label="泛红快捷组合">
             <button type="button" class="mini-chip" data-blush-preset="warm50" data-requires-ready disabled>微醺双红 50%</button>
             <button type="button" class="mini-chip" data-blush-preset="shy80" data-requires-ready disabled>害羞深红 80%</button>
@@ -444,7 +453,7 @@
             <div class="blush-channel">
               <div class="blush-channel-head">
                 <h3>脸颊</h3>
-                <span class="channel-tag">Skill · --face-blush</span>
+                <!--private--><span class="channel-tag">Skill · --face-blush</span><!--/private-->
               </div>
               <div class="intensity-row">
                 <label for="face-blush-value">泛红强度</label>
@@ -461,7 +470,7 @@
             <div class="blush-channel">
               <div class="blush-channel-head">
                 <h3>耳朵</h3>
-                <span class="channel-tag">Skill · --ear-blush</span>
+                <!--private--><span class="channel-tag">Skill · --ear-blush</span><!--/private-->
               </div>
               <div class="intensity-row">
                 <label for="ear-blush-value">泛红强度</label>
@@ -515,10 +524,12 @@
             <span>请求目标 <strong id="current-posture">自然待机</strong></span>
             <span>当前阶段 <strong id="body-stage">等待资源</strong></span>
           </div>
+          <!--private-->
           <div class="posture-telemetry">
             <span>阶段时间 <b id="body-stage-time">—</b></span>
             <span id="body-transition-status">等待资源就绪</span>
           </div>
+          <!--/private-->
           <p class="micro-note" id="posture-note">P 切换祈愿 / 待机。切换身体姿态不改变表情。</p>
         </section>
 
@@ -532,7 +543,7 @@
             <h2>预览与画质</h2>
             <button type="button" id="pause-button" class="pill-button" data-requires-ready disabled aria-pressed="false">暂停 <kbd>Space</kbd></button>
           </div>
-          <p class="micro-note" id="playback-mode-note">上方「截图定格」开启时自动对齐 Skill 导出帧；关闭后可实时播放并随时按 Space 暂停。</p>
+          <p class="micro-note" id="playback-mode-note"><!--private-->上方「截图定格」开启时自动对齐 Skill 导出帧；关闭后可实时播放并随时按 Space 暂停。<!--/private--><!--demo 关闭画面上方的「截图定格」即可播放动作和眨眼。按空格键暂停或继续。--></p>
           <div class="setting-row">
             <label for="quality">渲染预算</label>
             <select id="quality" data-requires-ready disabled>
@@ -540,12 +551,14 @@
               <option value="economy">节能 · 目标 30 FPS</option>
             </select>
           </div>
+          <!--private-->
           <div class="telemetry">
             <div><span>身体时间</span><b id="body-time">—</b></div>
             <div id="blush-telemetry"><span>腮红权重</span><b id="blush-weight">—</b></div>
             <div><span>Draw calls</span><b id="draw-calls">—</b></div>
             <div><span>Triangles</span><b id="triangles">—</b></div>
           </div>
+          <!--/private-->
         </section>
 
       </aside>
@@ -553,7 +566,8 @@
 
     <footer class="page-footer">
       <p>模型编辑：流云景 · 版权：miHoYo。附件禁止二次配布与商用。</p>
-      <p>本机使用 · 不上传聊天或模型 · 公开部署前请确认游戏资产的使用与分发许可</p>
+      <!--private--><p>本机使用 · 不上传聊天或模型 · 公开部署前请确认游戏资产的使用与分发许可</p><!--/private-->
+      <!--demo <p>非官方 · 非商业互动演示</p>-->
     </footer>
   </div>
   <script type="module" src="/src/app/main.js"></script>
