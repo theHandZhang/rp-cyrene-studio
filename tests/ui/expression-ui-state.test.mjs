@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ADULT_OVERLAYS, FACE_REGION_OPTIONS, resolveExpression } from '../../src/animation/expression-selection.js';
+import { ADULT_FACE_REGION_OPTIONS, ADULT_OVERLAYS, FACE_REGION_OPTIONS, resolveExpression } from '../../src/animation/expression-selection.js';
 import { evaluateExpressionUiState, expressionCardMetadata } from '../../src/ui/expression-ui-state.js';
 
 const faces = {
@@ -19,7 +19,8 @@ function viewState(characterId, expression = 'neutral', patch = {}) {
   const adult = characterId === 'cyrene';
   const effects = adult ? ['hold_tears'] : characterId === 'mem' ? ['teary', 'starry'] : ['teary'];
   const expressionOptions = ['neutral', 'shy', 'aggrieved', ...closedFaces[characterId], ...effects].map(face);
-  expressionOptions.push(...(adult ? ADULT_OVERLAYS : ADULT_OVERLAYS.filter(row => row.layer !== 'ears' && !row.dynamic)));
+  if (adult) expressionOptions.push(...ADULT_OVERLAYS);
+  else expressionOptions.push(...ADULT_OVERLAYS.filter(row => row.layer === 'eye' && !row.dynamic), ...FACE_REGION_OPTIONS);
   return {
     characterId, expression, expressionOptions, expressionLayers: resolveExpression(expression, expressionOptions),
     ...(adult ? { earTwitch: { available: true, active: false } } : {}),
@@ -107,9 +108,10 @@ test('brows and mouths stay selectable under eye locks and only replace their ow
   for (const character of Object.keys(closedFaces)) {
     const state = viewState(character, 'closed_smile,mouth_tight,brow_raised');
     const ui = evaluateExpressionUiState(state);
+    const options = character === 'cyrene' ? ADULT_FACE_REGION_OPTIONS : FACE_REGION_OPTIONS;
     for (const layer of ['brow', 'mouth']) {
       const items = ui[layer + 'Items'];
-      assert.deepEqual(items.map(row => row.id), FACE_REGION_OPTIONS.filter(row => row.layer === layer).map(row => row.id));
+      assert.deepEqual(items.map(row => row.id), options.filter(row => row.layer === layer).map(row => row.id));
       assert.equal(items.find(row => row.selected).id, ui.slots[layer].id);
       assert.ok(items.every(row => !row.lockReason && row.replaces === (row.selected ? null : ui.slots[layer].label)));
       const missing = evaluateExpressionUiState({ ...state, expressionOptions: state.expressionOptions.filter(row => row.layer !== layer) });

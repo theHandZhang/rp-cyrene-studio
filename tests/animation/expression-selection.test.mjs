@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   ADULT_OVERLAYS,
+  ADULT_FACE_REGION_OPTIONS,
   FACE_REGION_OPTIONS,
   resolveExpression,
   toggleExpression,
@@ -12,6 +13,11 @@ import { EXPRESSION_IDS, winkWeightAt } from '../../src/animation/expression-con
 import { sampleEarTwitch } from '../../src/animation/ear-twitch.js';
 import { parsePerformanceEvent } from '../../src/animation/performance-event.js';
 const options = [...EXPRESSION_IDS.map((id) => ({ id })), ...ADULT_OVERLAYS];
+
+test('Cyrene appends two local controls without reordering the shared catalog', () => {
+  assert.deepEqual(ADULT_FACE_REGION_OPTIONS.map(row => row.id),
+    [...FACE_REGION_OPTIONS.map(row => row.id), 'brow_knitted', 'mouth_clenched']);
+});
 
 test('loaded expression catalog composes anatomical layers independently of order', () => {
   for (const input of ['shy,ear_down,wink_right', 'wink_right,shy,ear_down', 'ear_down,wink_right,shy']) {
@@ -70,7 +76,7 @@ test('the five slots are order independent and a local-only RP request uses neut
   const local = 'mouth_tight,brow_worried';
   assert.equal(resolveExpression(local, options).base, 'neutral');
   assert.deepEqual(parsePerformanceEvent({ expression: local }), { expression: local });
-  for (const a of FACE_REGION_OPTIONS) for (const b of FACE_REGION_OPTIONS.filter(row => row.layer === a.layer)) {
+  for (const a of ADULT_FACE_REGION_OPTIONS) for (const b of ADULT_FACE_REGION_OPTIONS.filter(row => row.layer === a.layer)) {
     assert.throws(() => parsePerformanceEvent({ expression: [a.id, b.id].join(','), posture: 'pray' }),
       { code: 'INCOMPATIBLE_OPTIONS' });
   }

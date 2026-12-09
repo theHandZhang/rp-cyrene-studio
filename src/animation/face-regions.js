@@ -1,4 +1,4 @@
-import { FACE_REGION_OPTIONS } from './expression-selection.js';
+import { ADULT_FACE_REGION_OPTIONS } from './expression-selection.js';
 import { blendTowardPose, blendTRS } from './face-pose-tuning.js';
 import { createHeldPoseBlend } from './held-pose-blend.js';
 import { HOLD_TEARS_TUNING } from './hold-tears-expression.js';
@@ -9,19 +9,58 @@ const LIBRARY = '32bfa5be682b02f01cb1c6f828e160e45080698709372670cf008644c2cc86b
 const tongue = ['tongue_01', 'tongue_02', 'tongue_03', 'tongue_04'];
 export const MOUTH_BONES = Object.freeze([...SULKY_MOUTH_BONES, ...tongue]);
 const regions = { brow: SULKY_BROW_BONES, mouth: MOUTH_BONES };
-const opensMouth = id => ['mouth_o', 'mouth_open', 'mouth_grin'].includes(id);
+const opensMouth = id => ['mouth_o', 'mouth_open', 'mouth_grin', 'mouth_clenched'].includes(id);
 // Targets are authored once in parent-local space. The retired whole-face
 // open_smile clip supplies only the lips, teeth, jaw and tongue for speech.
 const recipes = {
   brow_soft: ['gentle', .85], brow_worried: ['aggrieved', HOLD_TEARS_TUNING.brow.weight], brow_furrowed: ['angry', .85],
-  brow_raised: ['surprise', .85], brow_cocked: ['doubt', 1],
+  brow_raised: ['surprise', .85], brow_cocked: ['doubt', 1], brow_knitted: ['neutral', 1],
   mouth_smile: ['happy', 1], mouth_open: ['open_smile', .78], mouth_o: ['surprise', 1],
   mouth_tight: ['serious', 1], mouth_pout: ['pout', .86], mouth_frown: ['trouble', .95],
-  mouth_grin: ['open_smile', .94], mouth_smirk: ['serious', .38],
+  mouth_grin: ['open_smile', .94], mouth_smirk: ['serious', .38], mouth_clenched: ['angry', 1],
 };
 const sources = new Set(['neutral', ...Object.values(recipes).map(([id]) => id)]);
 export const verifiedFaceLibrary = (model, library) => model === MODEL && library === LIBRARY;
 export const regionSourceClip = (id, name) => sources.has(id) && name === 'face_' + id;
+
+// Move the skin and visible brow strip together in joint_face space. The
+// centre follows the inner ends but stays on the symmetry plane.
+function knitBrow(name, { position, quaternion }) {
+  const middle = name.includes('_Mid_'), outer = name.includes('_Out_');
+  position.y -= middle ? .0116 : outer ? .0103 : .0088;
+  position.z -= middle ? .0018 : outer ? .00185 : .0016;
+  if (name === 'brow_M') return;
+  const degrees = middle ? 3 : outer ? -8 : -18;
+  const halfAngle = (name.endsWith('_L') ? 1 : -1) * degrees * Math.PI / 360;
+  quaternion.premultiply(quaternion.clone().set(0, 0, Math.sin(halfAngle), Math.cos(halfAngle)));
+}
+
+// Start from the angry lip seam. Keep the centre sealed, opening two
+// narrow wedges towards the corners. Lower teeth stay behind the lower lip.
+function clenchMouth(name, position) {
+  const side = name.endsWith('_L') ? 1 : -1;
+  const edge = name.startsWith('lipUpper') ? 1 : -1;
+  if (name === 'UpTeeth') {
+    position.y -= .0011;
+    position.z -= .00015;
+  } else if (name === 'DownTeeth') {
+    position.y -= .00325;
+    position.z -= .00075;
+  } else if (name.startsWith('lipConner')) {
+    position.x += side * .0024;
+    position.y -= .00115;
+    position.z -= .0004;
+  } else if (name.startsWith('lip')) {
+    if (name.includes('_01_')) {
+      position.x += side * .002016;
+      position.y += .00045 + edge * .001175;
+      position.z -= .00025;
+    } else if (name.includes('_00_')) {
+      position.x += side * .001056;
+      position.y += .0005 + edge * .0002;
+    } else position.y -= .00014;
+  }
+}
 
 function regionRig(root, faceNames, eyeNames) {
   const nodes = new Map(), bound = new Set();
@@ -45,7 +84,7 @@ export function createFaceRegions({ root, modelSha256, librarySha256, faceNames,
   const complete = (id, names) => names.every(name => rig.has(name) && poses[id]?.has(name)
     && ['position', 'quaternion', 'scale'].every(p => sourceTracks[id]?.has(name + '.' + p)));
   const options = [], targets = new Map();
-  for (const option of FACE_REGION_OPTIONS) {
+  for (const option of ADULT_FACE_REGION_OPTIONS) {
     const { id, layer } = option, [source, strength] = recipes[id], names = regions[layer];
     if (!complete('neutral', names) || !complete(source, names)) continue;
     if (id === 'mouth_grin' && !complete('happy', names)) continue;
@@ -55,6 +94,8 @@ export function createFaceRegions({ root, modelSha256, librarySha256, faceNames,
     targets.set(id, names.map(name => {
       const from = id === 'mouth_grin' ? poses.happy : poses.neutral;
       const target = blendTRS(from.get(name), poses[source].get(name), strength);
+      if (id === 'brow_knitted') knitBrow(name, target);
+      if (id === 'mouth_clenched') clenchMouth(name, target.position);
       if (id === 'mouth_grin') {
         // Open the smile laterally as well as vertically. Move both edges at
         // the corners; the lower dental arch and tongue follow the extra drop.

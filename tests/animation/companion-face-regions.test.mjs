@@ -92,6 +92,10 @@ for (const id of Object.keys(motion)) {
   test(id + ' replaces entire mouth/brow groups while native eyes, blink, wink and panel 4 keep their weights', () => {
     const { face, state } = fixture(id), control = fixture(id);
     assert.deepEqual(state().expressions.filter(row => ['brow', 'mouth'].includes(row.layer)), FACE_REGION_OPTIONS);
+    for (const adultOnly of ['brow_knitted', 'mouth_clenched']) {
+      assert.equal(state().expressions.some(row => row.id === adultOnly), false);
+      assert.equal(face.setExpression('happy,' + adultOnly), false);
+    }
     assert.ok(control.face.setExpression('happy,wink_left'));
     assert.ok(face.setExpression('happy,wink_left,brow_raised,mouth_open'));
     let peak = 0;

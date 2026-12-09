@@ -39,7 +39,7 @@ Windows 也可直接双击 [Start-Demo.cmd](Start-Demo.cmd)（启动前自动校
 
 ### 角色、表情与姿态
 
-完整资源下，三位角色均有 5 档眉形、8 档嘴形（含 `mouth_grin` 开怀笑口与 `mouth_smirk` 单侧坏笑）、左右单眼、脸红、泪眼和暗眸。表中计数包含中性脸与待机。逐项 ID、定格秒数和镜头参数见[角色速查表](skills/render-cyrene/references/character-catalog.md)。
+完整资源下，昔涟有 6 档眉形、9 档嘴形，小昔涟和迷迷各有 5 档眉形、8 档嘴形。三位角色均支持开怀笑口、单侧坏笑、左右单眼、脸红、泪眼和暗眸。昔涟还可单独叠加微蹙眉 `brow_knitted` 和咬牙 `mouth_clenched`。表中计数包含中性脸与待机。逐项 ID、定格秒数和镜头参数见[角色速查表](skills/render-cyrene/references/character-catalog.md)。
 
 | 角色 | 基础脸 / 姿态 | 新表情与特效 | 新姿态 |
 |---|---:|---|---|

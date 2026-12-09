@@ -90,6 +90,8 @@ UI 应从 `capabilities`、`expressionOptions / actionOptions` 与 `supportedExp
 | `mouth` | `mouth_smile` 浅笑、`mouth_open` 轻开口、`mouth_o` 小圆口、`mouth_tight` 抿唇、`mouth_pout` 轻撅嘴、`mouth_frown` 轻撇嘴、`mouth_grin` 开怀笑口、`mouth_smirk` 单侧坏笑 |
 | `brow` | `brow_soft` 柔和、`brow_worried` 忧心、`brow_furrowed` 轻皱、`brow_raised` 轻扬、`brow_cocked` 单挑眉 |
 
+仅昔涟 `cyrene` 另有眉部 `brow_knitted`（微蹙眉）和嘴部 `mouth_clenched`（咬牙）。两者可单独使用，也可用 `disdain,brow_knitted,mouth_clenched` 同时叠加。只选 `disdain` 时保留原生眉形和嘴形。
+
 `happy,brow_worried` 保留笑眼与笑嘴，`serious,mouth_smile` 保留认真的眉眼。各角色可用 ID 和层名见加载后的 `expressionOptions`，当前组合见 `expressionLayers.{base,brow,eye,mouth,ears}`。Web 组合栏支持同层替换和单独取消。Viewer 与 CLI 接受整组 ID，重复指定同层时，Viewer 返回 `false`，CLI 报 `INCOMPATIBLE_OPTIONS`。
 
 成年昔涟的嘴形联动唇、齿、颌与舌，叠加在 `sulky` 时原偏嘴唇线随嘴形淡出，叠加开口嘴形时 `pout` 的双颊放松。小昔涟的 `puff_cheek` 随嘴形覆写放松。迷迷的 `brow_cocked` 使用角色右侧的原生抬眉位移。局部配方经模型、动画库与对应骨骼或形变几何校验后才进入目录。

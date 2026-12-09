@@ -168,6 +168,23 @@ test('director metadata reflects loaded slots, bindings, eye ownership and scale
   assert.equal(reduced.capabilities.darkEyes, false);
 });
 
+test('Cyrene can combine the two local disdain controls only when each is advertised', () => {
+  const loaded = state();
+  loaded.expressionOptions.push({ id: 'disdain', label: '嫌弃' }, ...ADULT_OVERLAYS);
+  const expression = 'disdain,brow_knitted,mouth_clenched,wink_left';
+  const request = normalizeRenderOptions(parseRenderCli(['render', '--expression', expression, '--gaze', 'camera', '--intensity', 'subtle']).options);
+  validateLoadedRender(request, loaded);
+  const catalog = loadedRenderCatalog(loaded);
+  for (const [id, label, layer] of [['brow_knitted', '微蹙眉', 'brow'], ['mouth_clenched', '咬牙', 'mouth']]) {
+    const row = catalog.expressions.find(option => option.id === id);
+    assert.deepEqual([row.label, row.layer, row.category], [label, layer, layer]);
+    assert.notEqual(row.description, label);
+    const expressionOptions = loaded.expressionOptions.filter(option => option.id !== id);
+    assert.throws(() => validateLoadedRender(request, { ...loaded, expressionOptions }), { code: 'UNSUPPORTED_EXPRESSION',
+      details: { option: '--expression', allowedValues: expressionOptions.map(option => option.id), suggestion: '--expression neutral' } });
+  }
+});
+
 test('shot guides follow loaded form, attention and iris capabilities without changing capture defaults', () => {
   const loaded = state();
   const guides = () => loadedRenderCatalog(loaded).shotGuides;
