@@ -64,7 +64,7 @@ try {
   const retired = '#panel-dynamics, #tear-motion-controls, #auto-blink, #panel-events, #event-json, #tear-stelle, #tear-stelle-stop, #tear-drop, #tear-stream, #wink-button, #ear-twitch-button, [data-skill="仅网页"], [data-head-gesture], [data-gesture], [data-attention-action]';
   assert.equal(await page.locator(retired).count(), 0);
   assert.equal(await check({}), 'node scripts/render-character.mjs render');
-  assert.match(await page.locator('#cli-feedback').innerText(), /rp-character-studio 项目根目录/u);
+  assert.match(await page.locator('#cli-feedback').innerText(), /rp-cyrene-studio 项目根目录/u);
   const start = await state();
   assert.equal(start.staticPreview, true);
   await page.waitForTimeout(400);
@@ -140,7 +140,7 @@ try {
   } }));
   await click('#copy-command');
   assert.equal(await page.evaluate(() => window.__copied), copied);
-  assert.match(await page.locator('#cli-feedback').innerText(), /已复制.*rp-character-studio 项目根目录/u);
+  assert.match(await page.locator('#cli-feedback').innerText(), /已复制.*rp-cyrene-studio 项目根目录/u);
   await page.evaluate(() => { navigator.clipboard.writeText = async () => { throw new Error('denied'); }; });
   await click('#copy-command');
   assert.equal(await page.evaluate(() => getSelection().toString()), copied);

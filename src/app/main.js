@@ -101,7 +101,7 @@ function paintState(force = false, snapshot = null) {
     adult = id === 'cyrene';
   window.__CYRENE_DEMO__.ready = ready;
   document.body.dataset.character = id;
-  document.title = `${name} · RP Expression Lab`;
+  document.title = `${name} · RP Cyrene Studio`;
   $('character-workspace').setAttribute('aria-labelledby', `tab-${id}`);
   $('character-workspace').setAttribute('aria-busy', String(s.characterStatus === 'loading'));
   for (const tab of tabs) {

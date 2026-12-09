@@ -1,4 +1,4 @@
-# RP Character Studio
+# RP Cyrene Studio
 
 > **私有仓库，禁止公开或二次配布。** 本仓含受限 3D 资产，仅限个人私有部署。
 
@@ -19,7 +19,7 @@ npm.cmd run dev
 
 仅运行预览台与截图 CLI 时，可用 `npm.cmd ci --omit=dev --ignore-scripts` 安装运行依赖。静态检查、格式检查和单元测试需要完整安装。若未自动找到浏览器，可参照 [.local-config.example.json](.local-config.example.json) 在根目录创建 `.local-config.json`，将 `browser` 设为浏览器可执行文件的绝对路径。
 
-在 DSH 的 `customSkillDirs` 中添加本仓 `skills/` 目录的绝对路径，例如 `D:\workspace\rp-assets\rp-character-studio\skills`。请保留技能目录和脚本的相对位置。
+在 DSH 的 `customSkillDirs` 中添加本仓 `skills/` 目录的绝对路径，例如 `D:\workspace\rp-assets\rp-cyrene-studio\skills`。请保留技能目录和脚本的相对位置。
 
 Windows 也可直接双击 [Start-Demo.cmd](Start-Demo.cmd)（启动前自动校验默认角色资源）。已有 4175 服务时直接刷新即可，不要重复启动。
 
@@ -64,7 +64,7 @@ Windows 也可直接双击 [Start-Demo.cmd](Start-Demo.cmd)（启动前自动校
 无需先启动 4175。首次出图或查询单个角色时，CLI 会按需启动本机渲染服务。后续调用复用无头 Chromium 和已加载的模型、贴图与着色器，每张图重新设置角色状态与镜头。顶层 `list` 无需浏览器。
 
 ```powershell
-# 在 rp-character-studio 项目根目录执行（或用脚本绝对路径调用）
+# 在 rp-cyrene-studio 项目根目录执行（或用脚本绝对路径调用）
 node scripts/render-character.mjs list
 node scripts/render-character.mjs list --character cyrene
 node scripts/render-character.mjs render --character cyrene --expression gentle --width 3072 --height 4096

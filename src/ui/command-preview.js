@@ -3,7 +3,7 @@ import {
   RENDER_DEFAULTS, loadedRenderCatalog, normalizeRenderOptions, validateCatalogRender,
 } from '../app/render-contract.js';
 
-const RUN_HINT = '请在 rp-character-studio 项目根目录运行。';
+const RUN_HINT = '请在 rp-cyrene-studio 项目根目录运行。';
 
 // Use requested values, not interpolated weights. Omit remembered head/gaze
 // settings while the selected posture/face suppresses them in the Skill.
