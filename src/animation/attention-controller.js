@@ -5,6 +5,7 @@ import { createHeldPoseBlend } from './held-pose-blend.js';
 export const ATTENTION_RIGS = Object.freeze({
   cyrene: Object.freeze({
     sha256: '87735e1c2456b6b76e9bd790cb8583d8b476843b6d37a4b3346eb82435f1423c',
+    cameraLimitsDeg: Object.freeze({ yaw: 14, up: 12, down: 18 }),
     head: 'Head_M',
     parent: 'Neck_M',
     eyes: ['eye_L', 'eye_R'],
@@ -12,6 +13,7 @@ export const ATTENTION_RIGS = Object.freeze({
   }),
   'mini-cyrene': Object.freeze({
     sha256: '68af9fcb059bb26f06080de15765eb1a2a6812b6c62d74daab03f50819547fb1',
+    cameraLimitsDeg: Object.freeze({ yaw: 13, up: 10, down: 16 }),
     head: '頭',
     parent: '首',
     eyes: ['左目', '右目'],
@@ -19,6 +21,7 @@ export const ATTENTION_RIGS = Object.freeze({
   }),
   mem: Object.freeze({
     sha256: '65506b23f2463456084f0fc1ef802f90cd3b9fe09f499345ab7377984916f012',
+    cameraLimitsDeg: Object.freeze({ yaw: 12, up: 9, down: 14 }),
     head: '頭',
     parent: '首',
     eyes: ['左目', '右目'],
@@ -325,11 +328,17 @@ export function createAttentionController({ root, id, modelSha256 } = {}) {
           eyeDirection.normalize().applyQuaternion(inverseFrame.copy(frame).invert());
           // Never turn the eyes backwards when the camera orbits behind the head.
           if (eyeDirection.z > 0.15) {
-            targetYaw = clamp(Math.atan2(eyeDirection.x, eyeDirection.z), -10 * RAD, 10 * RAD);
+            // Low cameras need more downward travel. The upper lid hides the iris sooner when looking up.
+            const limits = rig.cameraLimitsDeg;
+            targetYaw = clamp(
+              Math.atan2(eyeDirection.x, eyeDirection.z),
+              -limits.yaw * RAD,
+              limits.yaw * RAD,
+            );
             targetPitch = clamp(
               -Math.atan2(eyeDirection.y, Math.hypot(eyeDirection.x, eyeDirection.z)),
-              -6 * RAD,
-              6 * RAD,
+              -limits.up * RAD,
+              limits.down * RAD,
             );
           }
         }

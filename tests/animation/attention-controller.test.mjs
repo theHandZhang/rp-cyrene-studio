@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Bone, Group, Skeleton, SkinnedMesh, BufferGeometry, MeshBasicMaterial, Quaternion, Vector3, OrthographicCamera } from 'three';
+import { Bone, Group, Skeleton, SkinnedMesh, BufferGeometry, MeshBasicMaterial, Quaternion, Vector3, OrthographicCamera, PerspectiveCamera } from 'three';
 import {
   ATTENTION_RIGS,
   GAZE_MODES,
@@ -138,16 +138,51 @@ test('followers read a copy of the pre-overlay frame and only the gated head del
   assert.deepEqual(f.head.quaternion.toArray(), native.toArray());
   f.dispose();
 });
-test('camera tracking is limited and does not aim backward; closed eyes retain native pose', () => {
-  const f = fixture(); f.controller.setGaze('camera'); f.camera.position.set(10, 3, 1); f.camera.lookAt(0, 0, 0);
+test('both eyes meet a low camera after the head tilts, lifts and turns', () => {
+  const f = fixture();
+  const forward = f.eyes.map(eye => new Vector3(0, 0, 1).applyQuaternion(eye.getWorldQuaternion(new Quaternion()).invert()));
+  f.controller.setHeadAttitude('tilt_right,chin_up,turn_right');
+  f.controller.setGaze('camera');
+  for (const camera of [f.camera, new PerspectiveCamera()]) {
+    const target = new Vector3(0, -Math.tan(10 * Math.PI / 180), 1).normalize();
+    if (camera.isOrthographicCamera) camera.lookAt(camera.position.clone().sub(target));
+    else camera.position.copy(target).multiplyScalar(3);
+    for (let i = 0; i < 40; i++) f.controller.update(.1, camera);
+    for (const [i, eye] of f.eyes.entries()) {
+      const direction = forward[i].clone().applyQuaternion(eye.getWorldQuaternion(new Quaternion()));
+      assert.ok(direction.angleTo(target) < 1e-6);
+    }
+  }
+  f.dispose();
+});
+
+for (const [id, horizontal, up, down] of [['cyrene', 14, 12, 18], ['mini-cyrene', 13, 10, 16], ['mem', 12, 9, 14]]) {
+  test(`${id}: camera tracking limits both axes in head space and leaves the head alone`, () => {
+    const f = fixture(id);
+    f.controller.setGaze('camera');
+    for (const sign of [-1, 1]) {
+      f.camera.position.set(sign, sign, 1);
+      f.camera.lookAt(0, 0, 0);
+      for (let i = 0; i < 40; i++) f.controller.update(.1, f.camera);
+      const { gazeYaw, gazePitch } = f.controller.getState();
+      assert.ok(Math.abs(gazeYaw * 180 / Math.PI - sign * horizontal) < 1e-6);
+      assert.ok(Math.abs(gazePitch * 180 / Math.PI - (sign > 0 ? -up : down)) < 1e-6);
+      assert.deepEqual(f.head.quaternion.toArray(), [0, 0, 0, 1]);
+    }
+    f.dispose();
+  });
+}
+
+test('camera tracking does not aim backward; closed eyes retain native pose', () => {
+  const f = fixture(); f.controller.setGaze('camera'); f.camera.position.set(1, 1, 1); f.camera.lookAt(0, 0, 0);
   for (let i = 0; i < 30; i++) f.controller.update(.1, f.camera);
-  assert.ok(Math.abs(f.controller.getState().gazeYaw) <= 10 * Math.PI / 180);
   f.controller.restore(); const native = f.eyes.map(b => b.quaternion.toArray());
   f.controller.update(0, f.camera, { headAllowed: true, reason: null, eyeWeight: 0 });
   assert.deepEqual(f.eyes.map(b => b.quaternion.toArray()), native);
   f.camera.position.set(0, 0, -2); f.camera.lookAt(0, 0, 0);
   for (let i = 0; i < 40; i++) f.controller.update(.1, f.camera);
-  assert.equal(f.controller.getState().gazeYaw, 0); f.dispose();
+  assert.equal(f.controller.getState().gazeYaw, 0);
+  assert.equal(f.controller.getState().gazePitch, 0); f.dispose();
 });
 test('hand/face contact, requested prayer, release and outgoing action transitions constrain head without rewriting gaze', () => {
   for (const posture of ['pray', 'think', 'worry', 'cover_mouth', 'cup_ear']) assert.equal(attentionPolicy('cyrene', { posture }).headAllowed, false);
