@@ -18,7 +18,8 @@ const viewer = createCharacterViewer({
   canvas: document.querySelector('canvas'),
   manifestUrl: RUNTIME_ASSETS.adult,
   hairOutlineUrl: RUNTIME_ASSETS.hair,
-  staticPreview: true,
+  staticPreview: false,
+  previewCamera: true,
   initialProjection: startup.projection,
   initialView: startup.view,
   initialZoom: startup.zoom,
@@ -34,7 +35,7 @@ if (!ready) console.error(viewer.getViewState().error);
 - `resetCharacter()` 返回 Promise，只重载当前角色；`dispose()` 释放全部资源并发出最终状态快照。
 - 未就绪、已销毁、上下文丢失或不支持的请求通常返回 `false`。每个角色初始使用标准表情强度。暂停、隐藏、切出或上下文丢失期间不推进也不补跑动画。
 - 必需模型／动画加载失败视为错误；可选描边与伙伴渲染侧包有 5 秒超时并随 actor 取消，失败仅降级对应增强。
-- 单独调用工厂时，`staticPreview` 默认关闭，默认透视、缩放 0.85。复用主页面时开启 `staticPreview` 并传入 `resolveDemoStartup()` 的镜头参数。可通过 `viewer.setStaticPreview(boolean)` 在「截图定格（按与 `render.js` 相同的 60 Hz 确定性流程收敛到导出帧，并关闭自动眨眼）」与「实时播放（恢复连续动画与眨眼）」之间切换；当前模式与定格状态见 `getViewState().staticPreview` 和 `previewSettled`。
+- 单独调用工厂时，`staticPreview` 与 `previewCamera` 默认关闭，默认透视、缩放 0.85。复用主页面时默认关闭 `staticPreview`、开启 `previewCamera` 并传入 `resolveDemoStartup()` 的镜头参数（`previewCamera` 省略时默认跟随 `Boolean(staticPreview)`）。可通过 `viewer.setStaticPreview(boolean)` 在「实时播放（连续动画与眨眼）」与「截图定格（按与 `render.js` 相同的 60 Hz 确定性流程收敛到导出帧，并关闭自动眨眼）」之间切换；当前模式与定格状态见 `getViewState().staticPreview` 和 `previewSettled`。
 
 ## 页面入口参数
 
@@ -189,7 +190,7 @@ viewer.setExpression('shy,wink_left,ear_up');
 <a id="character-screenshot"></a>
 ## 单张截图 CLI 与 Node API
 
-`render.html`（[render.js](src/app/render.js)）是无控件 Canvas 宿主页，外部优先通过 CLI 或 Node API 调用。主页面使用 `staticPreview: true` 和预览相机，按角色保留交互设置。截图页固定使用 `manualAdvance: true`、`staticPreview: false`、`limitPanToActor: false`，由截图契约限制平移范围。
+`render.html`（[render.js](src/app/render.js)）是无控件 Canvas 宿主页，外部优先通过 CLI 或 Node API 调用。主页面默认使用 `staticPreview: false` 与 `previewCamera: true`（预览相机），按角色保留交互设置。截图页固定使用 `manualAdvance: true`、`staticPreview: false`、`limitPanToActor: false`，由截图契约限制平移范围。
 
 每张图先同步视口、解除暂停并选择角色，再用 `resetForCapture()` 清除时钟、姿态、表情、眼效、泛红、视线和旧镜头。校验请求后依次应用形态、风格、镜头和姿态，秘技全身镜头会根据目标姿态重新取景。页面按 1/60 秒推进逻辑，收敛后至少实际绘制 3 帧，伙伴还要连续 3 次满足相邻帧形变差小于 `1e-5`。虚拟时间达到 10 秒仍未收敛时返回 `RENDER_FAILED`。`applied.frameCount` 只计本张图收敛及冻结时的实际绘制帧数，`applied.settledAfterSeconds` 记录动画时间，实际耗时需在调用方计时。
 

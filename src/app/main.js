@@ -158,7 +158,7 @@ function paintState(force = false, snapshot = null) {
   $('zoom-out').disabled = !ready || zoom <= (s.camera?.minZoom ?? 0.5) + 1e-6;
   for (const b of all('[data-view]')) b.setAttribute('aria-pressed', String(b.dataset.view === s.view));
   $('projection-toggle').setAttribute('aria-pressed', String(s.camera?.projection === 'perspective'));
-  const freezeOn = s.staticPreview !== false;
+  const freezeOn = Boolean(s.staticPreview);
   $('static-preview-toggle').setAttribute('aria-pressed', String(freezeOn));
   text('static-preview-toggle', freezeOn ? '截图定格 · 开' : '截图定格 · 关');
   $('static-preview-toggle').title = freezeOn
@@ -310,7 +310,8 @@ try {
     canvas,
     manifestUrl: new URL(RUNTIME_ASSETS.adult, location.href).href,
     hairOutlineUrl: new URL(RUNTIME_ASSETS.hair, location.href).href,
-    staticPreview: true,
+    staticPreview: false,
+    previewCamera: true,
     initialProjection: startup.projection,
     initialView: startup.view,
     initialZoom: startup.zoom,

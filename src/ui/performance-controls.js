@@ -381,7 +381,7 @@ export function createPerformanceControls({ viewer, guard, log }) {
         ? '等待资源就绪'
         : s.paused
           ? '已暂停'
-          : s.staticPreview === false
+          : !s.staticPreview
             ? '实时播放'
             : s.previewSettled
               ? '已定格 · 对齐 Skill 截图'

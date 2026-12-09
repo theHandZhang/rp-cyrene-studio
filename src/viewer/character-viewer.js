@@ -15,6 +15,7 @@ import { applyCharacterStyle, characterStyleState } from '../rendering/character
  */
 export function createCharacterViewer({ canvas, manifestUrl, hairOutlineUrl = null,
   initialProjection = 'perspective', initialView = 'closeup', initialZoom = .85, limitPanToActor = true, manualAdvance = false, staticPreview = false,
+  previewCamera = Boolean(staticPreview),
   onProgress = () => {}, onStatus = () => {} } = {}) {
   if (!canvas?.getContext) throw new TypeError('createCharacterViewer requires a canvas element.');
   const baseUrl = canvas.ownerDocument?.baseURI ?? globalThis.document?.baseURI ?? 'http://localhost/';
@@ -44,7 +45,7 @@ export function createCharacterViewer({ canvas, manifestUrl, hairOutlineUrl = nu
   const frameClock = createFrameClock();
   let width = 1, height = 1, raf = 0, frameCount = 0, fps = 0, fpsStart = null, fpsFrames = 0, lastStatusTime = -Infinity, cameraActiveUntil = 0;
   let handledShaderErrors = 0;
-  const cameraRig = createCharacterCamera({ canvas, previewCamera: initialStaticPreview, initialProjection, initialView, initialZoom, limitPanToActor,
+  const cameraRig = createCharacterCamera({ canvas, previewCamera: Boolean(previewCamera), initialProjection, initialView, initialZoom, limitPanToActor,
     onChange: () => {
       cameraActiveUntil = performance.now() + 250;
       const actor = session?.activeActor;
