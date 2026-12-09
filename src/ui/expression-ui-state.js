@@ -1,6 +1,5 @@
 import { allowsSubtle, closedFace } from '../animation/expression-selection.js';
 import { cyreneEyeOpenness } from '../animation/eye-effect-layer.js';
-import { demoMode } from '../resources/build-profile.js';
 
 const CATEGORIES = {
   neutral: 'rest', smile: 'joy', happy: 'joy', closed_smile: 'rest',
@@ -255,7 +254,7 @@ export function evaluateExpressionUiState(state) {
   }));
   return {
     slots,
-    selectionCli: demoMode ? '' : [`--expression ${state.expression ?? 'neutral'}`, subtle && '--intensity subtle',
+    selectionCli: [`--expression ${state.expression ?? 'neutral'}`, subtle && '--intensity subtle',
       typeof state.eyeEffects?.tears?.requested === 'number' && `--tears ${Number(slots.tears.enabled)}`,
       typeof stars?.requested === 'number' && `--stars ${stars.requested}`,
       typeof hearts?.requested === 'number' && `--hearts ${hearts.requested}`,

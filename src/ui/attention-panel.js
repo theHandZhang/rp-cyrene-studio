@@ -1,5 +1,4 @@
 import { HEAD_ATTITUDE_OPTIONS, toggleHeadAttitude } from '../animation/attention-controller.js';
-import { demoMode } from '../resources/build-profile.js';
 import { describeGazeSuppression } from './expression-ui-state.js';
 
 const ATTITUDE_LABELS = Object.freeze(
@@ -113,9 +112,7 @@ export function createAttentionPanel({
           : state.paused && attention.headAttitudeTransitioning
             ? '已暂停，头部姿态过渡将在继续播放后恢复。'
             : headAttitude !== 'off'
-              ? demoMode
-                ? `当前姿态为${formatAttitudeLabels(headAttitude)}${state.paused ? '（已暂停）' : ''}。`
-                : `当前姿态：${formatAttitudeLabels(headAttitude)}（--head ${headAttitude}${state.paused ? ' · 已暂停' : ''}）。`
+              ? `当前姿态：${formatAttitudeLabels(headAttitude)}（--head ${headAttitude}${state.paused ? ' · 已暂停' : ''}）。`
               : state.paused
                 ? '当前为自然正位（已暂停）。'
                 : '当前为自然正位；三轴可自由叠加。',

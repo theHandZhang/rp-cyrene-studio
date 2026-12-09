@@ -6,7 +6,6 @@ import { resolveDemoStartup } from './demo-startup.js';
 import { createCharacterPanel } from '../ui/character-panel.js';
 import { createCharacterStylePanel } from '../ui/character-style-panel.js';
 import { RUNTIME_ASSETS } from '../resources/runtime-assets.js';
-import { demoMode } from '../resources/build-profile.js';
 import { createAttentionPanel } from '../ui/attention-panel.js';
 import { createPerformanceControls } from '../ui/performance-controls.js';
 
@@ -20,6 +19,7 @@ const canvas = $('avatar-canvas'),
   readyControls = all('[data-requires-ready]');
 const startup = resolveDemoStartup(location.search),
   startupCharacter = initialCharacter(location.search);
+const errors = [];
 let viewer = null,
   disposed = false,
   latestStatus = {},
@@ -52,7 +52,7 @@ const hooks = { getViewer: () => viewer, onEvent: logEvent, onChange: () => pain
 const characterPanel = createCharacterPanel(hooks),
   stylePanel = createCharacterStylePanel(hooks),
   attentionPanel = createAttentionPanel(hooks);
-const preview = demoMode ? null : createCommandPreview(requireViewer);
+const preview = createCommandPreview(requireViewer);
 const controls = createPerformanceControls({ viewer: requireViewer, guard, log: logEvent });
 
 let progressOwner = null;
@@ -99,7 +99,7 @@ function paintState(force = false, snapshot = null) {
   const id = s.characterId ?? startupCharacter,
     name = characterLabel(id),
     adult = id === 'cyrene';
-  if (bridge) bridge.ready = ready;
+  window.__CYRENE_DEMO__.ready = ready;
   document.body.dataset.character = id;
   document.title = `${name} · RP Cyrene Studio`;
   $('character-workspace').setAttribute('aria-labelledby', `tab-${id}`);
@@ -137,7 +137,7 @@ function paintState(force = false, snapshot = null) {
   controls.paint(s, ready);
   stylePanel.paint(s, ready);
   attentionPanel.paint(s, ready);
-  preview?.paint(s, ready);
+  preview.paint(s, ready);
   $('quality').value = s.quality ?? 'high';
   const failed = s.characterStatus === 'error' || Boolean(s.error) || s.contextLost;
   $('loading-panel').hidden = ready || failed;
@@ -161,11 +161,9 @@ function paintState(force = false, snapshot = null) {
   const freezeOn = s.staticPreview !== false;
   $('static-preview-toggle').setAttribute('aria-pressed', String(freezeOn));
   text('static-preview-toggle', freezeOn ? '截图定格 · 开' : '截图定格 · 关');
-  $('static-preview-toggle').title = demoMode
-    ? (freezeOn ? '点击播放动作与眨眼' : '点击将动作定格在代表帧')
-    : freezeOn
-      ? '当前开启：自动对齐并定格到 Skill 截图帧；点击切回实时播放'
-      : '当前关闭：实时播放动作与眨眼；点击对齐并定格到 Skill 截图帧';
+  $('static-preview-toggle').title = freezeOn
+    ? '当前开启：自动对齐并定格到 Skill 截图帧；点击切回实时播放'
+    : '当前关闭：实时播放动作与眨眼；点击对齐并定格到 Skill 截图帧';
   $('live-dot').dataset.state = ready ? (s.paused ? 'paused' : 'live') : 'loading';
   $('pause-button').setAttribute('aria-pressed', String(Boolean(s.paused)));
   $('pause-button').firstChild.textContent = s.paused ? '继续 ' : '暂停 ';
@@ -182,17 +180,15 @@ function paintState(force = false, snapshot = null) {
         ? (s.contextLost ? '等待图形上下文恢复' : needsPageReload ? '请刷新页面重试' : '可切换其他角色或重试')
         : '独立加载当前角色',
   );
-  if (!demoMode) {
-    text('fps', ready && s.fps > 0 ? String(Math.round(s.fps)) : '—');
-    text('body-time', ready ? `${s.bodyTime.toFixed(2)} s` : '—');
-    text('draw-calls', ready ? s.drawCalls.toLocaleString() : '—');
-    text('triangles', ready ? s.triangles.toLocaleString() : '—');
-  }
+  text('fps', ready && s.fps > 0 ? String(Math.round(s.fps)) : '—');
+  text('body-time', ready ? `${s.bodyTime.toFixed(2)} s` : '—');
+  text('draw-calls', ready ? s.drawCalls.toLocaleString() : '—');
+  text('triangles', ready ? s.triangles.toLocaleString() : '—');
 }
-const bridge = demoMode ? null : (window.__CYRENE_DEMO__ = {
+const bridge = (window.__CYRENE_DEMO__ = {
   ready: false,
   viewer: null,
-  errors: [],
+  errors,
   getState: () => viewer?.getDebugState() ?? latestStatus,
   getViewState: () => viewer?.getViewState() ?? latestStatus,
   selectCharacter,
@@ -239,7 +235,7 @@ const toggleStaticPreview = () => {
   const next = !state.staticPreview;
   if (state.paused) active.setPaused(false);
   if (!active.setStaticPreview(next)) throw new Error('当前无法切换定格模式。');
-  logEvent(next ? (demoMode ? '已开启截图定格' : '已开启截图定格 · 画面对齐 Skill 导出帧') : '已关闭截图定格 · 恢复实时播放与眨眼');
+  logEvent(next ? '已开启截图定格 · 画面对齐 Skill 导出帧' : '已关闭截图定格 · 恢复实时播放与眨眼');
   return true;
 };
 for (const [id, fn] of Object.entries({
@@ -310,8 +306,6 @@ const keyHandler = guard((e) => {
 });
 document.addEventListener('keydown', keyHandler);
 try {
-  if (demoMode && (!window.isSecureContext || !window.crypto?.subtle))
-    throw new Error('浏览器无法安全校验角色资源。请使用 HTTPS 打开此页面，本机预览可使用 localhost 或 127.0.0.1。');
   viewer = createCharacterViewer({
     canvas,
     manifestUrl: new URL(RUNTIME_ASSETS.adult, location.href).href,
@@ -329,11 +323,11 @@ try {
       if (viewer) paintState(changed, s);
     },
   });
-  if (bridge) bridge.viewer = viewer;
+  bridge.viewer = viewer;
   await selectCharacter(startupCharacter);
 } catch (error) {
   const message = error.message || String(error);
-  bridge?.errors.push(error.stack || message);
+  errors.push(error.stack || message);
   latestStatus = { ...latestStatus, characterId: latestStatus.characterId ?? startupCharacter,
     ready: false, characterStatus: 'error', error: message };
   paintState(true, latestStatus);
@@ -347,6 +341,6 @@ if (import.meta.hot)
     attentionPanel.dispose();
     stylePanel.dispose();
     viewer?.dispose();
-    if (bridge) bridge.ready = false;
+    bridge.ready = false;
     for (const b of readyControls) b.disabled = true;
   });

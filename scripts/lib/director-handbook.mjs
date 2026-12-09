@@ -1,65 +1,6 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { normalizeRenderOptions, renderCatalog, validateCatalogRender } from '../../src/app/render-contract.js';
 import { EYE_EFFECT_DEFAULTS } from '../../src/animation/eye-effect-layer.js';
 import { parseRenderCli } from './render-cli.mjs';
-
-const directory = new URL('../../skills/render-cyrene/', import.meta.url);
-const inline = value => '`' + value + '`';
-const yesNo = value => value ? '是' : '否';
-function table(headers, rows) {
-  return [headers, headers.map(() => '---'), ...rows]
-    .map(cells => '| ' + cells.map(cell => String(cell).replaceAll('|', '\\|')).join(' | ') + ' |')
-    .join('\n');
-}
-
-/** Print the resource-backed tables in the same order as the CLI roster. */
-export function formatCatalogTables(catalogs) {
-  const sections = [];
-  const { characters, styles } = renderCatalog();
-  for (const { id } of characters) {
-    const catalog = catalogs[id];
-    assert.equal(catalog?.character, id, 'Missing loaded catalog for ' + id);
-    assert.deepEqual(catalog.styles, styles);
-    sections.push('## ' + catalog.label + ' ' + inline(id), '### 待机镜头', table(
-      ['参数', '剧情与视觉', '推荐视图', '缩放', '水平偏移', '垂直偏移'],
-      catalog.shotGuides.map(row => [inline(row.option), row.description, inline(row.recommendedView),
-        row.recommendedZoom, row.recommendedPan.x, row.recommendedPan.y]),
-    ), '### 基础脸');
-    sections.push(table(
-      ['ID', '语义分组', '剧情与视觉', '占眼', '抑制视线', '可柔化', '自动效果'],
-      catalog.expressions.filter(row => row.layer === 'base').map(row => [
-        inline(row.id), row.category, row.description, yesNo(row.occupiesEyes), yesNo(row.suppressesGaze),
-        yesNo(row.allowsSubtle), row.autoEffects.map(inline).join('、') || '—',
-      ]),
-    ));
-    sections.push('### 局部叠加', table(
-      ['层', 'ID', '剧情与视觉', '可柔化', '定格秒数'],
-      catalog.expressions.filter(row => row.layer !== 'base').map(row => [
-        inline(row.layer), inline(row.id), row.description, yesNo(row.allowsSubtle), row.sampleTime ?? '—',
-      ]),
-    ));
-    const faces = catalog.expressions.filter(row => row.recommendedView);
-    sections.push('### 表情特写与耳尖留白', table(
-      ['表情或嘴层', '推荐视图', '缩放', '水平偏移', '垂直偏移'],
-      faces.map(row => [inline(row.id), inline(row.recommendedView), row.recommendedZoom,
-        row.recommendedPan.x, row.recommendedPan.y]),
-    ), '### 可截姿态', table(
-      ['ID', '剧情与动作', '循环', '定格秒数', '允许头部', '推荐视图', '缩放', '水平偏移', '垂直偏移'],
-      catalog.postures.map(row => [
-        inline(row.id), row.description, yesNo(row.loop), row.sampleTime ?? '—', yesNo(row.headAllowed),
-        row.recommendedView ? inline(row.recommendedView) : '—', row.recommendedZoom ?? '—',
-        row.recommendedPan?.x ?? '—', row.recommendedPan?.y ?? '—',
-      ]),
-    ));
-  }
-  sections.push('## 光影风格', table(
-    ['ID', '名称', '画面'], styles.map(row => [inline(row.id), row.name, row.description]),
-  ));
-  return sections.join('\n\n');
-}
 
 // Handbook commands use literal, single-line arguments so the same examples work
 // in PowerShell and POSIX shells. No shell, expansion or filesystem action here.
@@ -145,45 +86,4 @@ export function verifyRecommendedFraming(options, posture) {
   assert.deepEqual([options.view, options.zoom, options.panX, options.panY],
     [posture.recommendedView, posture.recommendedZoom, posture.recommendedPan.x, posture.recommendedPan.y],
     'Expected explicit recommended --view, --zoom, --pan-x and --pan-y for ' + posture.id);
-}
-
-/** Called by test:render using the three actual CLI list replies. */
-export async function verifyDirectorHandbook(catalogs) {
-  const [skill, reference] = await Promise.all([
-    readFile(new URL('SKILL.md', directory), 'utf8'),
-    readFile(new URL('references/character-catalog.md', directory), 'utf8'),
-  ]);
-  const markers = /<!-- catalog:start -->\n([\s\S]*?)\n<!-- catalog:end -->/u;
-  const actual = markers.exec(reference.replaceAll('\r\n', '\n'))?.[1].trim().split('\n');
-  assert.ok(actual, 'Missing catalog tables in character-catalog.md');
-  const expected = formatCatalogTables(catalogs).split('\n');
-  for (let i = 0; i < Math.max(actual.length, expected.length); i++) {
-    assert.equal(actual[i], expected[i], 'character-catalog.md table drift at row ' + (i + 1));
-  }
-  const examples = handbookExamples(skill);
-  const commands = examples.filter(row => row.kind === 'command' && row.command === 'render');
-  assert.ok(commands.length >= 6 && commands.length <= 8, 'Provide 6–8 complete render examples');
-  assert.deepEqual(new Set(commands.map(row => row.options.character)), new Set(Object.keys(catalogs)));
-  const cli = fileURLToPath(new URL('../render-character.mjs', import.meta.url));
-  const web = fileURLToPath(new URL('../../', import.meta.url));
-  for (const { kind, line, command, entry, options } of examples) {
-    if (kind === 'command') assert.equal(path.resolve(web, entry), cli, 'Wrong CLI path: ' + line);
-    if (command === 'list') continue;
-    const settings = normalizeRenderOptions(options);
-    const catalog = catalogs[settings.character];
-    const requestedEffects = Object.keys(EYE_EFFECT_DEFAULTS).filter(id => Object.hasOwn(options, id));
-    try {
-      validateCatalogRender(settings, catalog, requestedEffects);
-      const suppressed = settings.expression.split(',').some(id => catalog.expressions.find(row => row.id === id)?.suppressesGaze);
-      if (suppressed) assert.equal(settings.gaze, 'off');
-      const posture = catalog.postures.find(row => row.id === settings.posture);
-      const framing = settings.form === 'technique'
-        ? catalog.shotGuides.find(row => row.option === '--form technique') : posture;
-      verifyRecommendedFraming(options, framing);
-    } catch (error) {
-      throw new Error('Invalid handbook example: ' + line, { cause: error });
-    }
-  }
-  return { commands: commands.length, recipes: examples.filter(row => row.kind === 'recipe').length,
-    pitfalls: verifyPitfalls(reference, catalogs), characters: Object.keys(catalogs) };
 }

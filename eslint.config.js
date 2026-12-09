@@ -1,9 +1,7 @@
 import globals from 'globals';
 
-const browserProbes = ['scripts/lib/rp-director-images.mjs'];
-
 export default [{
-  ignores: ['node_modules/**', 'dist/**', 'dist-demo/**', 'public/**', 'test-results/**', 'outputs/**'],
+  ignores: ['node_modules/**', 'dist/**', 'public/**', 'test-results/**', 'outputs/**'],
 }, {
   files: ['src/**/*.js', 'scripts/**/*.mjs', 'tests/**/*.mjs', '*.config.js'],
   languageOptions: { ecmaVersion: 'latest', sourceType: 'module' },
@@ -21,16 +19,11 @@ export default [{
     'no-constant-condition': 'error', 'no-self-assign': 'error', 'no-self-compare': 'error',
   },
 }, {
-  files: ['src/**/*.js', ...browserProbes],
+  files: ['src/**/*.js'],
   languageOptions: { globals: globals.browser },
 }, {
   files: ['scripts/**/*.mjs', 'tests/**/*.mjs', '*.config.js'],
-  ignores: browserProbes,
   languageOptions: { globals: globals.nodeBuiltin },
-}, {
-  // Playwright drivers contain callbacks evaluated in the page.
-  files: ['scripts/verify/**/*.mjs', 'scripts/lib/character-renderer.mjs'],
-  languageOptions: { globals: globals.browser },
 }, {
   files: ['tests/**/*.mjs'],
   // Security fixtures deliberately use side-effect-only getters to prove they are never read.

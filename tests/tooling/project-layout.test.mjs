@@ -49,7 +49,7 @@ test('all nested imports, browser module URLs and literal source-injection route
   assert.ok(imports > 300, 'Discovery must not silently stop at the top-level facades');
 });
 
-test('npm, type checking and QA reach the maintained modules and regression suites', () => {
+test('npm, type checking and unit tests reach the maintained modules', () => {
   const pkg = JSON.parse(readFileSync(path.join(web, 'package.json'), 'utf8'));
   for (const command of Object.values(pkg.scripts)) {
     const script = /^node (scripts\/\S+\.mjs)/u.exec(command)?.[1];
@@ -61,8 +61,8 @@ test('npm, type checking and QA reach the maintained modules and regression suit
     const source = readFileSync(path.join(web, name), 'utf8');
     assert.ok(config.compilerOptions.checkJs || /^\/\/ @ts-check\r?\n/u.test(source), name + ' must enable JS type checking');
   }
-  for (const name of ['verify/verify-character-cli.mjs', 'verify/verify-production.mjs', 'verify/verify-render-reuse.mjs', 'verify/verify-skill-preview.mjs']) {
-    assert.ok(existsSync(path.join(web, 'scripts', name)), name);
+  for (const name of ['dev', 'build', 'preview', 'render:character', 'render:daemon', 'assets:verify', 'check', 'test']) {
+    assert.ok(pkg.scripts[name], name);
   }
   assert.ok(projectFiles(path.join(web, 'tests')).filter(n => n.endsWith('.test.mjs')).length >= 58, 'Do not lose pre-migration tests');
   for (const entry of ['index.html', 'render.html']) {

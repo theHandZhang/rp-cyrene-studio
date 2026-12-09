@@ -18,7 +18,6 @@ import { COMPANION_CATALOG, validateCompanionManifest } from './companion-catalo
 import { createCompanionAnimator, bindCompanionMotions } from '../animation/companion-animation.js';
 import { hasVerifiedMemAkimbo, validatePosturesV2, verifiedPosturesV2 } from '../animation/companion-postures.js';
 import { withResourceTimeout } from '../resources/resource-timeout.js';
-import { optionalResourceTimeoutMs as timeoutMs } from '../resources/build-profile.js';
 import { createMiniSkirtClearance } from '../animation/mini-skirt-clearance.js';
 import { loadCompanionRenderSource } from '../resources/companion-render-source.js';
 import { installCompanionMaterials } from '../rendering/companion-materials.js';
@@ -117,7 +116,7 @@ async function loadSmallActor(id, { signal, baseUrl, renderer, renderCapabilitie
       try {
         if (!verifiedPosturesV2(manifest)) throw new Error('伙伴姿态库文件名或 SHA256 不匹配');
         const { file, sha256 } = manifest.posturesV2MotionLibrary;
-        const data = await withResourceTimeout(s => fetchBytes(new URL(file, address), s, sha256), { signal, timeoutMs });
+        const data = await withResourceTimeout(s => fetchBytes(new URL(file, address), s, sha256), { signal });
         assertLive(signal);
         const library = JSON.parse(new TextDecoder().decode(data));
         validatePosturesV2(manifest, library);
@@ -128,7 +127,7 @@ async function loadSmallActor(id, { signal, baseUrl, renderer, renderCapabilitie
         posturesV2Error = String(error.message);
       }
     }
-    const renderSource = await loadCompanionRenderSource({ id, modelSha256: manifest.modelSha256, gltf, baseUrl, signal, timeoutMs });
+    const renderSource = await loadCompanionRenderSource({ id, modelSha256: manifest.modelSha256, gltf, baseUrl, signal });
     assertLive(signal);
     const darkEyes = darkEyesAdapter((left, right) => materials.setDarkEyesWeights(left, right),
       () => Boolean(materials?.darkEyesAvailable));
@@ -274,11 +273,11 @@ async function loadAdultActor({ signal, baseUrl, renderer, manifestUrl, hairOutl
     const blush = new BlushController();
     animation.applyFace(controller.getState());
     placement = placeActor(source, 'cyrene');
-    form = createCyreneForm({ root: source, modelSha256: actualModelSha256, baseUrl, fetchBytes, beforeMaterials, normalTop: placement.bounds.max.y, timeoutMs });
+    form = createCyreneForm({ root: source, modelSha256: actualModelSha256, baseUrl, fetchBytes, beforeMaterials, normalTop: placement.bounds.max.y });
     attention = createAttentionController({ root: source, id: 'cyrene', modelSha256: actualModelSha256 });
     hairFollow = createHairAttitudeFollow({ root: source, id: 'cyrene', modelSha256: actualModelSha256 });
     const hairOutlineSource = await loadHairOutlineSource({ root: source, sidecarUrl: hairOutlineUrl, modelSha256: actualModelSha256,
-      parserAssociations: gltf.parser.associations, modelJson: gltf.parser.json, signal, timeoutMs });
+      parserAssociations: gltf.parser.associations, modelJson: gltf.parser.json, signal });
     assertLive(signal); await beforeMaterials(signal); assertLive(signal);
     materials = await installAvatarMaterials({ root: source, manifest, baseUrl: assetBase, renderer, hairOutlineSource, onProgress, onRenderPass: form.setRenderPass, onFallback: form.useFallback,
       modelIdentity: { modelSha256: actualModelSha256, parserAssociations: gltf.parser.associations, modelJson: gltf.parser.json } });

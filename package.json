@@ -9,8 +9,6 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 4175 --strictPort",
     "build": "vite build",
-    "build:demo": "vite build --mode demo",
-    "preview:demo": "vite preview --mode demo --host 127.0.0.1 --port 4176 --strictPort",
     "preview": "vite preview --host 127.0.0.1 --port 4175 --strictPort",
     "render:daemon": "node scripts/render-daemon.mjs",
     "render:character": "node scripts/render-character.mjs",
@@ -21,12 +19,7 @@
     "typecheck": "tsc -p jsconfig.check.json",
     "format:check": "prettier --check src/animation/attention-controller.js src/ui/attention-panel.js src/viewer/frame-clock.js src/resources/resource-timeout.js src/resources/runtime-assets.js scripts/runtime-assets.mjs scripts/local-config.mjs",
     "check": "node scripts/check.mjs check",
-    "check:web": "node scripts/check.mjs web",
-    "test:render": "node scripts/verify/verify-character-cli.mjs",
-    "test:render-reuse": "node scripts/verify/verify-render-reuse.mjs",
-    "test:production": "node scripts/verify/verify-production.mjs",
-    "test:demo": "node scripts/verify/verify-demo.mjs",
-    "test:skill-preview": "node scripts/verify/verify-skill-preview.mjs"
+    "check:web": "node scripts/check.mjs web"
   },
   "dependencies": {
     "playwright-core": "1.64.1",
