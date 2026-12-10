@@ -142,7 +142,10 @@
         <section id="panel-cli" class="panel cli-panel" aria-labelledby="cli-heading">
           <div class="section-heading compact">
             <h2 id="cli-heading">Skill CLI 命令预览</h2>
-            <button type="button" id="copy-command" class="primary-button" disabled>复制命令</button>
+            <div class="cli-actions">
+              <button type="button" id="copy-command" class="text-button" disabled>复制命令</button>
+              <button type="button" id="generate-image" class="primary-button" aria-controls="cli-result" disabled>生成图片</button>
+            </div>
           </div>
           <div class="setting-row">
             <label for="cli-output-scale">PNG 输出尺寸</label>
@@ -153,6 +156,19 @@
             </select>
           </div>
           <code id="cli-command" tabindex="0" aria-labelledby="cli-heading"></code>
+          <div id="cli-result" class="cli-result" role="group" aria-labelledby="cli-result-title" hidden>
+            <img id="cli-thumbnail" width="66" height="88" alt="最近生成的角色图片" />
+            <div class="cli-result-info">
+              <strong id="cli-result-title">最近生成结果</strong>
+              <span id="cli-image-meta"></span>
+            </div>
+            <button type="button" id="dismiss-image" class="text-button">收起</button>
+            <div class="cli-actions">
+              <a id="download-image" class="text-button" download>下载</a>
+              <button type="button" id="copy-image" class="text-button">复制图片</button>
+              <a id="open-image" class="text-button" target="_blank" rel="noopener noreferrer">新标签打开</a>
+            </div>
+          </div>
           <p class="micro-note" id="cli-feedback" role="status" aria-live="polite">等待角色资源就绪。</p>
         </section>
 

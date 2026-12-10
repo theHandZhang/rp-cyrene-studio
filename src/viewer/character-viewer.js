@@ -7,6 +7,7 @@ import { createAvatarRenderPipeline } from '../rendering/avatar-render-pipeline.
 import { renderPixelRatio } from '../rendering/render-policy.js';
 import { createFrameClock } from './frame-clock.js';
 import { createCaptureClock } from './capture-clock.js';
+import { capturePreviewFrame, encodePng } from './preview-png.js';
 import { applyCharacterStyle, characterStyleState } from '../rendering/character-style.js';
 
 /** Synchronous manager; selecting an actor is the only actor-loading entry point.
@@ -45,6 +46,7 @@ export function createCharacterViewer({ canvas, manifestUrl, hairOutlineUrl = nu
   const frameClock = createFrameClock();
   let width = 1, height = 1, raf = 0, frameCount = 0, fps = 0, fpsStart = null, fpsFrames = 0, lastStatusTime = -Infinity, cameraActiveUntil = 0;
   let handledShaderErrors = 0;
+  let exportRevision = 0;
   const cameraRig = createCharacterCamera({ canvas, previewCamera: Boolean(previewCamera), initialProjection, initialView, initialZoom, limitPanToActor,
     onChange: () => {
       cameraActiveUntil = performance.now() + 250;
@@ -138,7 +140,7 @@ export function createCharacterViewer({ canvas, manifestUrl, hairOutlineUrl = nu
     catch (error) { session?.failActive(error); clearStage(); }
     notify();
   }
-  function resize() {
+  function resize({ afterExport = false } = {}) {
     if (disposed) return;
     const rect = canvas.getBoundingClientRect();
     const w = Math.max(1, Math.round(rect.width || canvas.clientWidth || 640));
@@ -149,7 +151,10 @@ export function createCharacterViewer({ canvas, manifestUrl, hairOutlineUrl = nu
       && canvas.width === Math.floor(w * ratio) && canvas.height === Math.floor(h * ratio)) return;
     width = w; height = h; pixelRatio = ratio;
     if (!contextLost) {
-      renderer?.setPixelRatio(pixelRatio); renderer?.setSize(width, height, false);
+      // setPixelRatio resizes the previous buffer first. Applying the screen DPR
+      // to a 4K export even briefly could exceed the hardware limit.
+      if (afterExport) renderer.setDrawingBufferSize(width, height, pixelRatio);
+      else { renderer?.setPixelRatio(pixelRatio); renderer?.setSize(width, height, false); }
       pipeline?.resize(canvas.width, canvas.height, pixelRatio, quality);
     }
     cameraRig.resize(width, height); cameraRig.setEnabled(ready());
@@ -184,6 +189,7 @@ export function createCharacterViewer({ canvas, manifestUrl, hairOutlineUrl = nu
         onProgress: progress => { if (!disposed && !signal.aborted && session.selectedId === id) onProgress({ ...progress, characterId: id }); } });
     },
     onDeactivate(actor, id) {
+      exportRevision++;
       const saved = cameraRig.deactivate();
       if (saved) cameraCache.set(id, saved);
       actor.root.removeFromParent(); resetTiming(); fps = 0; clearStage();
@@ -220,7 +226,7 @@ export function createCharacterViewer({ canvas, manifestUrl, hairOutlineUrl = nu
     } catch (error) { session.failActive(error); clearStage(); resetTiming(); }
   }
   const onVisibility = () => { resetTiming(); if (documentObject.hidden) fps = 0; notify(); };
-  const onLost = event => { event.preventDefault(); contextLost = true; cameraRig.setEnabled(false); resetTiming(); fps = 0; notify(); };
+  const onLost = event => { event.preventDefault(); contextLost = true; exportRevision++; cameraRig.setEnabled(false); resetTiming(); fps = 0; notify(); };
   const onRestored = () => { if (disposed) return; contextLost = false; for (const resume of [...contextWaiters]) resume(); resetTiming(); resize(); refresh(); };
   documentObject?.addEventListener('visibilitychange', onVisibility);
   windowObject?.addEventListener('resize', resize);
@@ -256,6 +262,21 @@ export function createCharacterViewer({ canvas, manifestUrl, hairOutlineUrl = nu
   }
   return {
     get ready() { return ready(); },
+    async exportPng({ width, height }) {
+      const snapshot = getViewState();
+      if (manualAdvance || !snapshot.ready || snapshot.cyreneFormLoading || snapshot.shaderErrors.length)
+        throw new Error('角色画面暂不可导出。');
+      if (![1024, 2048, 4096].includes(height) || width !== height * 3 / 4)
+        throw new RangeError('不支持的 PNG 输出尺寸。');
+      const revision = ++exportRevision;
+      const frame = capturePreviewFrame({
+        actor: active(), renderer, pipeline, cameraRig, scene, snapshot, shaderErrors, resize,
+        redraw() { resetTiming(); renderFrame(); },
+      }, { width, height });
+      const blob = await encodePng(frame);
+      if (!ready() || revision !== exportRevision) throw new DOMException('画面已切换。', 'AbortError');
+      return blob;
+    },
     advanceFrame: createCaptureClock({ manualAdvance, staticPreview: initialStaticPreview, ready, suspended, renderFrame }),
     getDebugState, getViewState,
     getDiagnostics: getDebugState,

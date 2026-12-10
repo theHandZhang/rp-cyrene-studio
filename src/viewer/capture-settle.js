@@ -12,8 +12,9 @@ export const CAPTURE_RENDER_TAIL_FRAMES = 3;
  * as render.js so the frozen static preview matches Skill screenshot exports.
  * Preserves materials, camera, and remembered suppressed head/gaze selections.
  */
-export function settleActorToCaptureFrame({ actor, camera, updateWorld = () => {} }) {
-  const saved = actor.getViewState();
+export function settleActorToCaptureFrame({ actor, camera, updateWorld = () => {}, exportState = null }) {
+  // An export can request the CLI sample of a currently playing one-shot.
+  const saved = exportState ?? actor.getViewState();
   const isCyrene = actor.id === 'cyrene';
   const posture = saved.posture ?? 'idle';
   const actionSample = Boolean(saved.actionSample);
@@ -97,6 +98,7 @@ export function settleActorToCaptureFrame({ actor, camera, updateWorld = () => {
     return true;
   }
 
+  let settled = false;
   for (let tick = 1; tick <= CAPTURE_MAX_TICKS; tick++) {
     actor.advance(CAPTURE_STEP_SECONDS, camera, { solveGarment: false });
     updateWorld();
@@ -127,9 +129,14 @@ export function settleActorToCaptureFrame({ actor, camera, updateWorld = () => {
       if (stableMorphs < CAPTURE_RENDER_TAIL_FRAMES) continue;
     }
 
-    if (tailFrames >= CAPTURE_RENDER_TAIL_FRAMES && poseReady(state, tick)) break;
+    if (tailFrames >= CAPTURE_RENDER_TAIL_FRAMES && poseReady(state, tick)) {
+      settled = true;
+      break;
+    }
   }
 
+  if (exportState && (!settled || state.activePosture !== posture || (actionSample && !state.actionSample)))
+    throw new Error('角色尚未稳定到截图帧。');
   actor.solveGarment?.();
   updateWorld();
   return state;

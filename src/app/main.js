@@ -52,7 +52,8 @@ const hooks = { getViewer: () => viewer, onEvent: logEvent, onChange: () => pain
 const characterPanel = createCharacterPanel(hooks),
   stylePanel = createCharacterStylePanel(hooks),
   attentionPanel = createAttentionPanel(hooks);
-const preview = createCommandPreview(requireViewer);
+const preview = createCommandPreview(hooks.getViewer);
+window.addEventListener('pagehide', preview.clearResult);
 const controls = createPerformanceControls({ viewer: requireViewer, guard, log: logEvent });
 
 let progressOwner = null;
@@ -338,6 +339,8 @@ if (import.meta.hot)
   import.meta.hot.dispose(() => {
     disposed = true;
     document.removeEventListener('keydown', keyHandler);
+    window.removeEventListener('pagehide', preview.clearResult);
+    preview.dispose();
     characterPanel.dispose();
     attentionPanel.dispose();
     stylePanel.dispose();
