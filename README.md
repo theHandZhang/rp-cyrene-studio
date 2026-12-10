@@ -43,13 +43,13 @@ Windows 也可直接双击 [Start-Demo.cmd](Start-Demo.cmd)（启动前自动校
 
 | 角色 | 基础脸 / 姿态 | 新表情与特效 | 新姿态 |
 |---|---:|---|---|
-| 昔涟 | 26 / 18 | `stunned` 怔住、`tender` 温柔半眯眼、`bite_lip` 轻咬下唇、`--bright-eyes 1` 亮眸微光 | `heart_chest` 双手轻按心口、`hug_self` 轻扶对侧上臂 |
+| 昔涟 | 26 / 19 | `stunned` 怔住、`tender` 温柔半眯眼、`bite_lip` 轻咬下唇、`--bright-eyes 1` 亮眸微光 | `heart_chest` 双手轻按心口、`hug_self` 轻扶对侧上臂、`skirt_lift` 轻提裙摆 |
 | 小昔涟 | 23 / 9 | `disdain` 嫌弃、`squeeze_eyes` 紧闭挤眼、`cozy` 惬意眯眼、`smug` 小坏笑 | `akimbo` 叉腰、`think` 思考、`worry` 担心、`chest` 胸前表态、`hold_arm` 抱臂 |
 | 迷迷 | 20 / 10 | `laugh` 开怀大笑、`smug` 狡黠笑 | `sad` 低落、`consult` 凑近商量、`take_notes` 向前伸手（无纸笔道具） |
 
 - **形态与配色**。成年昔涟默认普通形态。选择「秘技形态」后，神环、发光头纱、亮片和腰后长飘带同步定格在 1.45 秒。选择「全身」可看完整拖尾。首页和 CLI 的 `--form technique` 均使用[方案 B 原飘带](docs/topics/CYRENE-VEIL-SEQUINS.md#秘技腰后长纱)。三位均可切换 7 种配色与光照预设。「恢复当前角色默认」只重置当前角色。
 - **分层表情**。在「当前组合」选择标准或柔和强度。各层至多一项，再点选中的局部卡片可取消。昔涟与迷迷可选上扬、低垂或一扬一垂的耳姿。`squeeze_eyes / cozy / laugh` 必须用标准强度、原生视线，不能叠单眼。`smug` 保留视线与单眼。
-- **视线与头部姿态**。`--gaze` 支持 `off / camera / left / right / up / down`。`--head` 可按画面方向组合歪头、俯仰与偏头，每轴至多一项。例如 `--head chin_down --gaze up` 表现低头抬眼。成年昔涟两种新手势均可配头姿。小昔涟仅 `idle / back_hands / talk_low`，迷迷仅 `idle / akimbo / lean_in / happy_lean / recoil` 可配头姿。两位伙伴的八种新姿态均锁头。
+- **视线与头部姿态**。`--gaze` 支持 `off / camera / left / right / up / down`。`--head` 可按画面方向组合歪头、俯仰与偏头，每轴至多一项。例如 `--head chin_down --gaze up` 表现低头抬眼。成年昔涟轻按心口、轻扶对侧上臂和轻提裙摆时均可调整头姿。小昔涟仅 `idle / back_hands / talk_low`，迷迷仅 `idle / akimbo / lean_in / happy_lean / recoil` 可配头姿。两位伙伴的八种新姿态均锁头。
 - **特效与泛红**。脸红可手动调至 0–100%，耳红仅限成年昔涟。暗眸与亮眸互斥。眼眶泪水默认随表情，可独立开关。昔涟 `hold_tears` 自动含泪，另可选单滴或双颊泪流定格。伙伴支持星星眼、爱心眼（二选一）与汗滴，迷迷 `shy` 默认带汗滴。
 
 ### 镜头与快捷键
@@ -71,6 +71,7 @@ node scripts/render-character.mjs render --character cyrene --expression gentle 
 node scripts/render-character.mjs render --character cyrene --form technique --expression gentle --gaze camera --view portrait --zoom 0.79 --pan-x 0.08 --pan-y -0.07 --width 4032 --height 3136
 node scripts/render-character.mjs render --character cyrene --posture heart_chest --expression tender --bright-eyes 1 --gaze camera --view portrait --zoom 0.733 --pan-x 0.029 --pan-y -0.038 --width 3072 --height 4096
 node scripts/render-character.mjs render --character cyrene --posture hug_self --expression aggrieved --gaze down --view portrait --zoom 0.64 --pan-x -0.075 --pan-y -0.088 --width 3072 --height 4096
+node scripts/render-character.mjs render --character cyrene --expression "disdain,brow_knitted" --posture skirt_lift --head "tilt_right,chin_up" --gaze camera --view portrait --zoom 0.74 --pan-x -0.017 --pan-y -0.13 --width 3072 --height 4096
 node scripts/render-character.mjs render --character mini-cyrene --posture akimbo --expression "squeeze_eyes,mouth_grin" --view portrait --zoom 0.762 --pan-x 0.009 --pan-y -0.111 --width 3072 --height 4096
 node scripts/render-character.mjs render --character mem --posture consult --expression laugh --view full --zoom 1.074 --pan-x 0.021 --pan-y 0.105 --width 3200 --height 4000
 node scripts/render-character.mjs --help

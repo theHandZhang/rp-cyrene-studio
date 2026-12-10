@@ -12,6 +12,7 @@ import { recipe as cheekRest } from '../../src/animation/hand-poses/cheek_rest.j
 import { recipe as shush } from '../../src/animation/hand-poses/shush.js';
 import { recipe as heartChest } from '../../src/animation/hand-poses/heart_chest.js';
 import { recipe as hugSelf } from '../../src/animation/hand-poses/hug_self.js';
+import { recipe as skirtLift, skirtLiftFrame } from '../../src/animation/hand-poses/skirt_lift.js';
 import { createStudyClips } from '../fixtures/m5b1-study-clips.js';
 import { createStudyClips as createContactStudyClips } from '../fixtures/m5b3-study-clips.js';
 
@@ -27,6 +28,7 @@ const recipeHashes = {
   shush: 'da99eb439879968c8921bd974bd3e7df809f73bf51a094f5a2af1538600f4a4f',
   heart_chest: 'ca5157e15741001be4c608e4e47f3eec81d7afc3e1dc40bac3f2695d2cf4369b',
   hug_self: 'fa54f3aa33e44f2fa3e9216358c0ec19183dddf99096ed1061bbcad49a429b9a',
+  skirt_lift: '294c789e58f5aa085df1c2bf367eafd64ad5967271a785942229d5396a6fba99',
 };
 const recipes = [wave, shyHands, reachOut, cheekRest, shush, heartChest, hugSelf];
 const skirt = [
@@ -36,7 +38,7 @@ const skirt = [
 ];
 // A small rig with the accepted hierarchy and signed arm lengths. Even the
 // wrists move on idle, so a baked frame-zero handoff would fail the edge check.
-function fixture() {
+function fixture({ completeDress = false } = {}) {
   const root = new Group(), bones = {};
   function add(name, parent, x = 0) {
     const bone = new Bone();
@@ -64,6 +66,23 @@ function fixture() {
       }
     }
   }
+  if (completeDress) {
+    for (const [panel, count] of Object.entries({ F: 2, FL: 4, L: 5, R: 5, B: 5, BL: 9, BR: 9 })) {
+      let parent = 'Skirt_JNT';
+      for (let i = 0; i < count; i++) {
+        const name = `Skirt${panel}_0${i}_JNT`;
+        if (!bones[name]) add(name, parent);
+        parent = name;
+      }
+    }
+    add('SkirtFR_b_00_JNT', 'SkirtFR_a_00_JNT');
+    add('Ribbon_JNT', 'Skirt_JNT');
+    for (const side of ['L', 'R']) {
+      add(`RibbonShort${side}_a_00_JNT`, 'Ribbon_JNT');
+      add(`ChestRibbonF${side}_01_JNT`, 'Shoulder_' + side);
+      add(`ShoulderAssF${side}_00_JNT`, 'Shoulder_' + side);
+    }
+  }
   const mesh = new SkinnedMesh();
   mesh.bind(new Skeleton(Object.values(bones))); root.add(mesh);
   const start = [0, 0, 0, 1], peak = [0, Math.sin(.35), 0, Math.cos(.35)];
@@ -75,6 +94,70 @@ function fixture() {
     idleRows: tracks.map(track => ({ node: bones[track.name.split('.')[0]], property: 'quaternion', interpolant: track.createInterpolant() })) };
   return { rig, bones, mesh, manifest, clips, animator: () => createBodyAnimator(root, clips, manifest, identity) };
 }
+
+test('skirt_lift shares one 24 Hz clock for all 97 reviewed arm samples and holds f052 continuously', async () => {
+  const file = new URL('../../src/animation/hand-poses/skirt_lift.js', import.meta.url);
+  assert.equal(createHash('sha256').update(await readFile(file)).digest('hex'), recipeHashes.skirt_lift);
+  const clips = createHandGestureClips(fixture({ completeDress: true }).rig).skirt_lift;
+  const names = [...Object.keys(shyHands.bones), 'ChestRibbonFL_01_JNT', 'ShoulderAssFL_00_JNT',
+    'ChestRibbonFR_01_JNT', 'ShoulderAssFR_00_JNT'];
+  assert.deepEqual(Object.keys(skirtLift.bones).sort(), names.sort());
+  assert.deepEqual([clips.enter.duration, clips.hold.duration, clips.exit.duration], [52 / 24, 1, 44 / 24]);
+  for (const [stage, first, count] of [['enter', 0, 53], ['hold', 52, 1], ['exit', 52, 45]]) {
+    const clip = clips[stage];
+    assert.equal(clip.name, 'web_skirt_lift_' + stage);
+    assert.deepEqual(clip.tracks.map(t => t.name).sort(), names.map(name => name + '.quaternion'));
+    for (const track of clip.tracks) {
+      assert.deepEqual(track.times, Float32Array.from({ length: count }, (_, i) => i / 24));
+      const samples = skirtLift.bones[track.name.split('.')[0]];
+      assert.equal(samples.length, 4 * 97);
+      assert.deepEqual(track.values, Float32Array.from(samples.slice(4 * first, 4 * (first + count))));
+      for (let i = 0; i < count; i++) {
+        assert.ok(Math.abs(new Quaternion().fromArray(track.values, i * 4).length() - 1) < 1e-6);
+        assert.ok(Math.abs(skirtLiftFrame(stage, track.times[i]) - (first + i)) < 1e-5);
+      }
+    }
+  }
+  assert.equal(skirtLiftFrame('enter', 1.0625), 25.5);
+  assert.equal(skirtLiftFrame('enter', 10), 52);
+  assert.equal(skirtLiftFrame('hold', 123.45), 52);
+  assert.equal(skirtLiftFrame('exit', .0625), 53.5);
+  assert.equal(skirtLiftFrame('exit', 2), 96);
+});
+
+test('skirt_lift elbows keep their hinge and distribute axial twist through both helper bones', () => {
+  const degrees = 180 / Math.PI;
+  const twist = q => 2 * Math.atan2(q.x * Math.sign(q.w), Math.abs(q.w)) * degrees;
+  for (const side of ['L', 'R']) for (let i = 0; i <= 96; i++) {
+    const rotation = bone => new Quaternion().fromArray(skirtLift.bones[bone + '_' + side], 4 * i).normalize();
+    const elbow = rotation('Elbow');
+    const label = side + ' frame ' + i;
+    assert.ok(Math.abs(new Euler().setFromQuaternion(elbow, 'ZYX').y * degrees) < 1, label + ' hinge');
+    assert.ok(Math.abs(twist(elbow)) < 10, label + ' roll');
+    for (const [helper, joint] of [['ShoulderPart1', 'Elbow'], ['ElbowPart1', 'Wrist']]) {
+      const q = rotation(helper);
+      assert.ok(Math.hypot(q.y, q.z) < 1e-5, label + ' ' + helper);
+      assert.ok(Math.abs(twist(q) - twist(rotation(joint)) / 2) < .0001, label + ' ' + joint);
+    }
+  }
+});
+
+test('skirt_lift fails closed per recipe on a broken panel, trim or shoulder helper binding', () => {
+  const expected = recipes.map(r => r.id);
+  for (const name of ['SkirtF_01_JNT', 'SkirtFL_03_JNT', 'SkirtFR_b_00_JNT', 'SkirtL_04_JNT',
+    'SkirtBL_08_JNT', 'RibbonShortR_a_00_JNT', 'ChestRibbonFL_01_JNT', 'ShoulderAssFR_00_JNT']) {
+    for (const failure of ['parent', 'idle', 'skin']) {
+      const { rig, bones, mesh } = fixture({ completeDress: true });
+      if (failure === 'parent') bones.Chest_M.add(bones[name]);
+      if (failure === 'idle') rig.idleRows = rig.idleRows.filter(row => row.node !== bones[name]);
+      if (failure === 'skin') mesh.skeleton.bones = mesh.skeleton.bones.filter(b => b !== bones[name]);
+      assert.deepEqual(Object.keys(createHandGestureClips(rig)), expected, name + ' ' + failure);
+    }
+  }
+  const { rig, bones } = fixture({ completeDress: true });
+  bones.Chest_M.add(bones.SkirtFR_00_JNT);
+  assert.deepEqual(Object.keys(createHandGestureClips(rig)), expected.filter(id => id !== 'hug_self'));
+});
 
 test('production recipes and every quaternion keyframe match the approved gesture studies', async () => {
   const { rig } = fixture();
@@ -250,7 +333,7 @@ test('hand gestures guard the verified hash pair, unique bound hierarchy, finite
   const animator = f.animator();
   assert.deepEqual(animator.supportedPostures, ['idle', 'pray', 'wave', 'reach_out', 'cheek_rest', 'shush']);
   assert.equal(animator.setPosture('shy_hands'), false);
-  for (const recipe of recipes) {
+  for (const recipe of [...recipes, skirtLift]) {
     const spoof = fixture();
     spoof.manifest.animations.postures[recipe.id] = spoof.manifest.animations.postures.pray;
     assert.throws(spoof.animator, /Reserved Web posture mapping/);

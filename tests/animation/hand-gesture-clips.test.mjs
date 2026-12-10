@@ -3,15 +3,16 @@ import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { Quaternion, Texture } from 'three';
+import { Quaternion, Texture, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { bindAnimationLibrary } from '../../src/animation/animation-library.js';
 import { createBodyAnimator } from '../../src/animation/body-animation.js';
 import { createHandGestureClips } from '../../src/animation/hand-gesture-poses.js';
+import { recipe as skirtLift } from '../../src/animation/hand-poses/skirt_lift.js';
 import { RUNTIME_ASSETS } from '../../src/runtime-assets.js';
 
 // Ordered track names and raw Float32 key times/values from 05adbb3 (first five)
-// and the approved M10-B1 v08 clip-regression.json. No review directory required.
+// and the approved M10-B1 v08 and S2 cloth-v4 clips. No review directory required.
 const expected = {
   wave: {
     enter: 'a44c8bcdfc56080a4491adea1d2ad0202c7f7045cafdee3c091a20fac441a7e6',
@@ -47,6 +48,11 @@ const expected = {
     enter: 'bc608db624afdd5c3ed29aec4bf493931c37f1c4786d7a832c674d0168281af9',
     hold: 'b037ad24a1989f617d50a94f29b1dfb00fc9ebdeb0233eb8fab994a64ec87553',
     exit: 'bec18ddf4fabc09fd744f6b99ae74ec9928769eb2fdd4207f2d6b1e8be90c94f',
+  },
+  skirt_lift: {
+    enter: 'a037c9ad371210412e39f6182c146e1cb5c63cec4fa886f916bc5348db0d932f',
+    hold: '0c92b7454ef0d911b69042b05962886fc57d7af1c4dd0cebebf37aa94023e721',
+    exit: '163871b06b4adc32ca81194729eeb7b43a378ea127de935d050e67635e647a5a',
   },
 };
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -108,5 +114,43 @@ test('actual adult GLBs preserve native idle and all reviewed hand gesture keyfr
     checkIdle(skirt, gestures.heart_chest.enter.duration);
     assert.ok(animator.setPosture('idle'));
     checkIdle(body, gestures.heart_chest.exit.duration + .4);
+
+    // Compare both hands to the approved parent-local samples at idle(0).
+    // Moving Root_M must carry the cloth and both pads through the same arc.
+    const pelvis = root.getObjectByName('Root_M');
+    const contacts = ['L', 'R'].flatMap(side => ['Wrist', 'ThumbFinger3', 'IndexFinger3'].map(
+      name => root.getObjectByName(name + '_' + side)));
+    const contactPositions = () => contacts.map(bone => pelvis.worldToLocal(bone.getWorldPosition(new Vector3())));
+    const grip = Array.from({ length: 52 }, (_, i) => i + 26);
+    animator.resetForCapture();
+    const reference = new Map(grip.map(frame => {
+      for (const [name, samples] of Object.entries(skirtLift.bones)) {
+        root.getObjectByName(name).quaternion.fromArray(samples, frame * 4).normalize();
+      }
+      return [frame, contactPositions()];
+    }));
+    for (const phase of [.25, .50, .75]) {
+      animator.resetForCapture();
+      animator.update(idle.duration * phase);
+      assert.ok(animator.setPosture('skirt_lift'));
+      const verify = frame => {
+        contactPositions().forEach((p, i) => {
+          assert.ok(p.distanceTo(reference.get(frame)[i]) < .00001, `${contacts[i].name} f${frame}, idle ${phase}`);
+        });
+      };
+      let previous = 0;
+      for (const frame of grip) {
+        animator.update((frame - previous) / 24);
+        verify(frame);
+        if (frame === 52) {
+          animator.update(idle.duration * 1.25);
+          assert.equal(animator.getState().bodyStage, 'hold');
+          verify(frame);
+          assert.ok(animator.setPosture('idle'));
+        }
+        previous = frame;
+      }
+      checkIdle(body, (96 - previous) / 24 + .3);
+    }
     assert.equal(digest(idle), '271d67e52d376070eb9f4aca5d882ab842de600b9b3f353af80f0ee79848a8b6');
   });

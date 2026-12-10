@@ -248,7 +248,7 @@ for (const [id, allowed, blocked] of [
 }
 test('daily hand gestures leave all three head axes and open-eye gaze available through enter, hold and exit', () => {
   const f = fixture('cyrene');
-  for (const posture of ['wave', 'shy_hands', 'reach_out', 'heart_chest', 'hug_self']) {
+  for (const posture of ['wave', 'shy_hands', 'reach_out', 'heart_chest', 'hug_self', 'skirt_lift']) {
     for (const bodyStage of ['enter', 'hold', 'exit']) {
       const policy = attentionPolicy('cyrene', {
         posture: bodyStage === 'exit' ? 'idle' : posture, activePosture: posture,

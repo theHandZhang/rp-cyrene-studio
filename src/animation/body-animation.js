@@ -3,6 +3,7 @@ import { PostureController, POSTURE_IDS, HAND_GESTURE_IDS } from './posture-cont
 import { createCuppedEarClips } from './cupped-ear-pose.js';
 import { verifiedAdultAnimationLibrary } from './animation-library.js';
 import { createHandGestureClips } from './hand-gesture-poses.js';
+import { skirtLiftFrame } from './hand-poses/skirt_lift.js';
 
 const TALK_SAMPLE_SECONDS = 2.05;
 const copyTRS = (node) => ({ position: node.position.clone(), quaternion: node.quaternion.clone(), scale: node.scale.clone() });
@@ -86,6 +87,19 @@ export function createBodyAnimator(root, clips, manifest, { modelSha256, library
     : Object.fromEntries(['enter', 'hold', 'exit'].map((stage) => [`${stage}Duration`, stages[`${id}:${stage}`].clip.duration]))]));
   const controller = new PostureController({ postures: definitions, blendDuration: manifest.postureTransitionDuration ?? .20 });
   const nodes = [...bodyNodes.values()];
+  // The baked garment is in Root_M space. Keep its attachment chains and
+  // the arm bases in their calibrated local frame during contact. Root_M,
+  // legs, breathing, head and other unkeyed motion keep their live clocks.
+  const attachments = mappings.skirt_lift ? stages.idle.rows.filter(({ node }) =>
+    /^(Spine[12]_M|Chest_M|Skirt.*_JNT|Ribbon_JNT|RibbonShort[LR]_a_00_JNT)$/.test(node.name)
+  ).map(({ node, property, interpolant }) => {
+    const reference = node[property].clone().fromArray(interpolant.evaluate(0));
+    if (property === 'quaternion') reference.normalize();
+    return { node, property, reference };
+  }) : [];
+  const attachmentKeys = new Set(attachments.map(({ node, property }) => node.uuid + ':' + property));
+  const rightShoulder = mappings.skirt_lift && root.getObjectByName('Shoulder_R');
+  const outward = new THREE.Quaternion(), axis = new THREE.Vector3(), parentRotation = new THREE.Quaternion();
   let observedTransition = controller.getState().transitionId, blendFrom = null, applied = false;
   const targetRotation = new THREE.Quaternion();
   function sample(key, time, loop, influence = 1) {
@@ -103,10 +117,24 @@ export function createBodyAnimator(root, clips, manifest, { modelSha256, library
   }
   function update(dt) {
     const state = controller.update(dt);
-    if (state.transitionId !== observedTransition) { blendFrom = nodes.map(copyTRS); observedTransition = state.transitionId; }
+    if (state.transitionId !== observedTransition) {
+      // Both sides of the authored hold share f052. A second crossfade here
+      // would delay the wrists while the cloth is already on its way down.
+      const joined = state.activePosture === 'skirt_lift' && state.previousPosture === 'skirt_lift';
+      blendFrom = joined ? null : nodes.map(copyTRS);
+      observedTransition = state.transitionId;
+    }
     sample('idle', state.idleTime, true);
     if (state.bodyStage !== 'idle') {
       const key = activeStageKey(state);
+      if (state.activePosture === 'skirt_lift') {
+        const frame = skirtLiftFrame(state.bodyStage, state.stageTime);
+        const weight = smoothstep(Math.max(0, Math.min(1, frame / 14, (96 - frame) / 6)));
+        for (const { node, property, reference } of attachments) {
+          if (property === 'quaternion') node.quaternion.slerp(reference, weight);
+          else node[property].lerp(reference, weight);
+        }
+      }
       let influence = 1;
       if (HAND_GESTURE_IDS.includes(state.activePosture) && (state.bodyStage === 'enter' || state.bodyStage === 'exit')) {
         // The reviewed arm paths meet the moving idle (including skirt and
@@ -116,6 +144,14 @@ export function createBodyAnimator(root, clips, manifest, { modelSha256, library
         influence = smoothstep(THREE.MathUtils.clamp(edge, 0, 1));
       }
       sample(key, state.stageTime, state.bodyStage === 'hold' && !state.actionSample, influence);
+      if (state.activePosture === 'skirt_lift' && influence > 0 && influence < 1) {
+        // Sweep around the protruding right flounce while leaving/returning
+        // to idle. This arc is zero throughout the authored grip.
+        rightShoulder.parent.getWorldQuaternion(parentRotation);
+        axis.set(0, 0, 1).applyQuaternion(parentRotation.invert());
+        const arc = 4 * influence * (1 - influence);
+        rightShoulder.quaternion.premultiply(outward.setFromAxisAngle(axis, -THREE.MathUtils.degToRad(6) * arc));
+      }
     }
     if (blendFrom && state.blendProgress < 1) {
       const amount = smoothstep(Math.max(0, Math.min(1, state.blendProgress)));
@@ -155,11 +191,12 @@ export function createBodyAnimator(root, clips, manifest, { modelSha256, library
     for (let i = 0; i < values.length; i++) error = Math.max(error, Math.abs(actual[['x', 'y', 'z', 'w'][i]] - values[i] / norm));
     return error;
   }
-  function idleFallback(data, idleTime) {
+  function idleFallback(data, idleTime, lifting) {
     const idle = stages.idle, time = ((idleTime % idle.clip.duration) + idle.clip.duration) % idle.clip.duration;
     let count = 0, maxError = 0;
     for (const row of idle.rows) {
-      if (data.keys.has(row.node.uuid + ':' + row.property)) continue;
+      const key = row.node.uuid + ':' + row.property;
+      if (data.keys.has(key) || (lifting && attachmentKeys.has(key))) continue;
       count++;
       maxError = Math.max(maxError, localChannelError(row, time));
     }
@@ -178,7 +215,7 @@ export function createBodyAnimator(root, clips, manifest, { modelSha256, library
     getState({ diagnostics: includeDiagnostics = true } = {}) {
       const state = controller.getState(), data = stages[activeStageKey(state)];
       const time = state.bodyStage === 'idle' ? state.idleTime % data.clip.duration : state.stageTime;
-      const errors = includeDiagnostics ? { ...idleFallback(data, state.idleTime), bodySourcePoseMaxError: Math.max(...data.rows.map(row => localChannelError(row, time))) } : {};
+      const errors = includeDiagnostics ? { ...idleFallback(data, state.idleTime, state.activePosture === 'skirt_lift'), bodySourcePoseMaxError: Math.max(...data.rows.map(row => localChannelError(row, time))) } : {};
       return { ...state, ...errors, postureSupported: true, supportedPostures: [...supportedPostures],
         bodyOneShot: state.bodyStage === 'once', bodyTime: state.idleTime, bodyElapsed: state.idleTime,
         bodyClipTime: time, bodyPhase: time / data.clip.duration,

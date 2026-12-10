@@ -20,7 +20,7 @@ description: 用本地 3D 角色运行时为昔涟、小昔涟或迷迷导演一
 | 耳红、脸颊泪痕、亮眸 | 支持 | — | — |
 | 星眼、爱心眼、汗滴 | — | 支持 | 支持 |
 | 常用神情 | 怔住 `stunned`、温柔半眯眼 `tender`、轻咬下唇 `bite_lip` | 紧闭挤眼 `squeeze_eyes`、惬意眯眼 `cozy`、小坏笑 `smug` | 开怀大笑 `laugh`、得意 `proud`、狡黠笑 `smug` |
-| 可调头部的姿态 | `idle`、`akimbo`、`talk`、`hold_arm`、`spread`、`chest`、`wave`、`shy_hands`、`reach_out`、`heart_chest`、`hug_self` | `idle`、`back_hands`、`talk_low` | `idle`、`akimbo`、`lean_in`、`happy_lean`、`recoil` |
+| 可调头部的姿态 | `idle`、`akimbo`、`talk`、`hold_arm`、`spread`、`chest`、`wave`、`shy_hands`、`reach_out`、`heart_chest`、`hug_self`、`skirt_lift` | `idle`、`back_hands`、`talk_low` | `idle`、`akimbo`、`lean_in`、`happy_lean`、`recoil` |
 
 其余姿态保持 `--head off`。同名姿态也要按角色查 `headAllowed`，例如迷迷叉腰能抬下巴，小昔涟叉腰要靠眼神表达态度。
 
@@ -82,6 +82,7 @@ node scripts/render-character.mjs list --character cyrene
 | 托腮听故事 | `cyrene` | `--expression gentle --posture cheek_rest --gaze camera --view portrait --zoom 0.695 --pan-x 0 --pan-y -0.092 --width 3072 --height 4096` |
 | 听到承诺，按住心口 | `cyrene` | `--expression tender --posture heart_chest --bright-eyes 1 --gaze camera --view portrait --zoom 0.733 --pan-x 0.029 --pan-y -0.038 --width 3072 --height 4096` |
 | 受了委屈，垂眼轻扶上臂 | `cyrene` | `--expression aggrieved --posture hug_self --gaze down --view portrait --zoom 0.64 --pan-x -0.075 --pan-y -0.088 --width 3072 --height 4096` |
+| 轻提裙摆，嫌弃地看向镜头 | `cyrene` | `--expression "disdain,brow_knitted" --posture skirt_lift --head "tilt_right,chin_up" --gaze camera --view portrait --zoom 0.74 --pan-x -0.017 --pan-y -0.13 --width 3072 --height 4096` |
 | 小昔涟叉腰挤眼笑 | `mini-cyrene` | `--expression "squeeze_eyes,mouth_grin" --posture akimbo --view portrait --zoom 0.762 --pan-x 0.009 --pan-y -0.111 --width 3072 --height 4096` |
 | 迷迷循声竖耳 | `mem` | `--expression doubt,ear_asymmetric --posture observe --view full --zoom 1 --pan-x 0 --pan-y 0.12 --width 3072 --height 4096` |
 | 迷迷凑过来笑出声 | `mem` | `--expression laugh --posture consult --view full --zoom 1.074 --pan-x 0.021 --pan-y 0.105 --width 3200 --height 4000` |

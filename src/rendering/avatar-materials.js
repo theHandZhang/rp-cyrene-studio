@@ -946,7 +946,6 @@ export async function installAvatarMaterials({ root, manifest, baseUrl, renderer
     setDarkEyesWeights(left, right) { darkEyesWeight.set(left, right); },
     setBrightEyesWeights(left, right) { brightEyesWeight.set(left, right); },
     setRenderPass(pass) {
-      onRenderPass(pass, enabledFeatures.emission);
       renderPass = pass;
       const emission = pass === 'emission', auxiliary = emission || pass === 'diffusion';
       for (const material of customMaterials) {
@@ -960,6 +959,7 @@ export async function installAvatarMaterials({ root, manifest, baseUrl, renderer
       for (const mesh of sidewallRepairs) mesh.visible = !auxiliary && !fallbackReason && enabledFeatures.outlines && enabledFeatures.occlusionOutlines
         && enabledFeatures.sidewallRepair && mesh.material.userData.occlusionOutlineStyle.widthCssPixels > 0;
       for (const mesh of hairDetails) mesh.visible = !auxiliary && !fallbackReason && enabledFeatures.outlines && enabledFeatures.hairDetails && hairDetailTuning.widthCssPixels > 0;
+      onRenderPass(pass, enabledFeatures.emission);
     },
     updateCamera(camera) {
       lipInk?.update(lipInkWeight, lipInkDeltaY); // the actor's latest world matrices are now available

@@ -328,7 +328,7 @@ test('constructor rejects missing or invalid real clip durations and invalid ble
 
 test('switching between verified hand postures finishes each entry and exit on its own clock', () => {
   const legacy = create();
-  const ids = ['wave', 'shy_hands', 'reach_out', 'cheek_rest', 'shush', 'heart_chest', 'hug_self'];
+  const ids = ['wave', 'shy_hands', 'reach_out', 'cheek_rest', 'shush', 'heart_chest', 'hug_self', 'skirt_lift'];
   for (const id of ids) assert.equal(legacy.setPosture(id), false);
 
   const controller = new PostureController({ postures: Object.fromEntries(ids.map(id => [id, durations])) });

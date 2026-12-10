@@ -13,7 +13,7 @@ const pairs = [
   ['not_impressed', 'disdain', 'hold_arm'],
 ];
 const oldExpressions = ['neutral', 'happy', 'proud', 'shy', 'angry', 'gentle', 'surprise', 'trouble', 'sad', 'closed_smile', 'doubt', 'pout', 'calm_closed', 'aggrieved', 'awkward', 'serious', 'playful', 'sleepy'];
-const oldDefaults = { idle: 'neutral', think: 'doubt', akimbo: 'pout', talk: 'gentle', hold_arm: 'serious', spread: 'awkward', chest: 'gentle', worry: 'aggrieved', cover_mouth: 'playful', pray: 'pray_closed', cup_ear: 'neutral', wave: 'neutral', shy_hands: 'neutral', reach_out: 'neutral', cheek_rest: 'neutral', shush: 'neutral', heart_chest: 'neutral', hug_self: 'neutral' };
+const oldDefaults = { idle: 'neutral', think: 'doubt', akimbo: 'pout', talk: 'gentle', hold_arm: 'serious', spread: 'awkward', chest: 'gentle', worry: 'aggrieved', cover_mouth: 'playful', pray: 'pray_closed', cup_ear: 'neutral', wave: 'neutral', shy_hands: 'neutral', reach_out: 'neutral', cheek_rest: 'neutral', shush: 'neutral', heart_chest: 'neutral', hug_self: 'neutral', skirt_lift: 'neutral' };
 const body = (id = 'idle', destination = id, stage = id === 'idle' ? 'idle' : 'hold') => ({ posture: destination, activePosture: id, bodyStage: stage });
 const near = (a, b, epsilon = 1e-10) => assert.ok(Number.isFinite(a) && Math.abs(a - b) < epsilon, `${a} != ${b}`);
 const normalized = weights => { near(Object.values(weights).reduce((sum, n) => sum + n, 0), 1); assert.ok(Object.values(weights).every(n => Number.isFinite(n) && n >= 0 && n <= 1)); };

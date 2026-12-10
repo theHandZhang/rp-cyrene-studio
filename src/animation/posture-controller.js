@@ -1,5 +1,5 @@
 /** Browser-free body state machine. Native durations, explicit animation time. */
-export const HAND_GESTURE_IDS = Object.freeze(['wave', 'shy_hands', 'reach_out', 'cheek_rest', 'shush', 'heart_chest', 'hug_self']);
+export const HAND_GESTURE_IDS = Object.freeze(['wave', 'shy_hands', 'reach_out', 'cheek_rest', 'shush', 'heart_chest', 'hug_self', 'skirt_lift']);
 export const POSTURE_IDS = Object.freeze(['idle', 'pray', 'think', 'akimbo', 'talk', 'hold_arm', 'spread', 'chest', 'worry', 'cover_mouth', 'cup_ear', ...HAND_GESTURE_IDS]);
 export const BODY_STAGES = Object.freeze(['idle', 'enter', 'hold', 'exit', 'once']);
 

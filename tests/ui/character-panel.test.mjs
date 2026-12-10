@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { HAND_GESTURE_IDS } from '../../src/animation/posture-controller.js';
 import { createCharacterPanel } from '../../src/ui/character-panel.js';
 import { COMPANION_EXPRESSION_PROFILES } from '../../src/animation/companion-expressions.js';
 
@@ -248,7 +250,14 @@ test('the inspector groups sampled postures and labels static poses and eye over
 });
 
 test('adult gesture cards follow each loaded binding and stay separate from one-shot samples', () => {
-  const ids = ['wave', 'shy_hands', 'reach_out', 'cheek_rest', 'shush', 'heart_chest', 'hug_self'];
+  const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+  const buttons = html.match(/<button\b[^>]*\bdata-verified-posture\b[^>]*>/gu);
+  const ids = buttons.map(tag => tag.match(/\bdata-posture="([^"]+)"/u)[1]);
+  assert.deepEqual(ids, HAND_GESTURE_IDS);
+  for (const tag of buttons) {
+    assert.match(tag, /\bhidden\b/u);
+    assert.match(tag, /\bdisabled\b/u);
+  }
   const x = setup(ids);
   const gestures = ids.map(id => ({ id, loop: true }));
   const cards = () => x.elements['posture-grid'].children;

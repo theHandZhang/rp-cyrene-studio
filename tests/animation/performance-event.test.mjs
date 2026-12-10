@@ -47,7 +47,7 @@ test('posture-only, gesture-only Wink, and combined events are accepted', () => 
 });
 
 test('daily postures require a verified runtime binding before applying any part of an RP event', () => {
-  for (const posture of ['wave', 'shy_hands', 'reach_out', 'cheek_rest', 'shush', 'heart_chest', 'hug_self']) {
+  for (const posture of ['wave', 'shy_hands', 'reach_out', 'cheek_rest', 'shush', 'heart_chest', 'hug_self', 'skirt_lift']) {
     const { calls, handlers } = recorder();
     const caps = { posture: 'idle', supportedPostures: ['idle'], supportedExpressions: ['happy', 'brow_worried'] };
     handlers.validateEvent = event => validatePerformanceRequest(event, caps);

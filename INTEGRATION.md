@@ -77,9 +77,9 @@ UI 应从 `capabilities`、`expressionOptions / actionOptions` 与 `supportedExp
 | `setStaticPreview(boolean)` | 切换静态截图定格与实时播放（`manualAdvance` 截图页不可用）；开启时按与 Skill 截图一致的确定性时钟收敛并定格 |
 | `setPaused(boolean)` | 暂停或继续，仍可调整镜头 |
 
-完整绑定时，三位角色分别有 26 / 23 / 20 张基础脸与 18 / 9 / 10 个可截姿态。完整表见[角色速查表](skills/render-cyrene/references/character-catalog.md)，运行时以 `list --character ID` 为准。
+完整绑定时，三位角色分别有 26 / 23 / 20 张基础脸与 19 / 9 / 10 个可截姿态。完整表见[角色速查表](skills/render-cyrene/references/character-catalog.md)，运行时以 `list --character ID` 为准。
 
-- **成年昔涟**。`stunned`（怔住）、`tender`（温柔半眯眼）和 `bite_lip`（轻咬下唇）均支持视线、单眼和柔和强度。`hold_tears` 自动含泪，可配 `cup_ear` 拢耳倾听。`wave / shy_hands / reach_out` 与 `heart_chest`（双手轻按心口）、`hug_self`（轻扶对侧上臂）均可叠加头姿，截图等待手势进入 `hold`。`cheek_rest / shush` 接触脸部，从进入到收手均锁头。
+- **成年昔涟**。`stunned`（怔住）、`tender`（温柔半眯眼）和 `bite_lip`（轻咬下唇）均支持视线、单眼和柔和强度。`hold_tears` 自动含泪，可配 `cup_ear` 拢耳倾听。`wave / shy_hands / reach_out` 与 `heart_chest`（双手轻按心口）、`hug_self`（轻扶对侧上臂）、`skirt_lift`（轻提裙摆）均可叠加头姿，截图等待手势进入 `hold`。`cheek_rest / shush` 接触脸部，从进入到收手均锁头。
 - **伙伴**。`smug` 保留视线与单眼。小昔涟的 `disdain` 半眯眼、闭唇下撇，可柔化，支持视线、眨眼和单眼叠加。小昔涟 `squeeze_eyes / cozy` 和迷迷 `laugh` 占用双眼，须用 `--intensity normal --gaze off` 并省略单眼叠加。伙伴的 `wink` 是基础脸，`wink_left / wink_right` 是单眼叠加。
 - **定格**。`actionOptions` 中带 `sampleTime` 的动作使用 `setPostureSample(id)`。例如成年昔涟 `talk` 定格在 2.05 秒，小昔涟 `back_hands` 定格在 3.45 秒。读取 `actionSample / actionSampleTime / bodyStage` 检查是否就位。网页的「动作定格」卡和 CLI `--posture` 使用同一帧。
 - **伙伴可选动作库**。清单的 `posturesV2MotionLibrary` 指向独立的 `postures-v2.json`。模型与动作库 SHA-256 校验通过后，小昔涟增加 `akimbo / think / worry / chest / hold_arm`，迷迷增加 `sad / consult / take_notes`。这八个姿态均锁头，[构图见下表](#recommended-framing)。旧清单仍可使用。运行时遇到缺文件、超时或校验失败时隐藏对应整组新增姿态，诊断信息见 `posturesV2Error`。已登记的侧包必须通过构建时校验。
@@ -125,7 +125,7 @@ viewer.resetAttention();    // 清除头姿与视线，保留身体、脸和镜�
 
 | 角色 | 可叠加 `--head` 的姿态 |
 |---|---|
-| 昔涟 | `idle / akimbo / talk / hold_arm / spread / chest / wave / shy_hands / reach_out / heart_chest / hug_self` |
+| 昔涟 | `idle / akimbo / talk / hold_arm / spread / chest / wave / shy_hands / reach_out / heart_chest / hug_self / skirt_lift` |
 | 小昔涟 | `idle / back_hands / talk_low` |
 | 迷迷 | `idle / akimbo / lean_in / happy_lean / recoil` |
 
@@ -245,6 +245,7 @@ node scripts/render-character.mjs render --character mini-cyrene --expression "d
 |---|---|---|---|---:|---:|---:|
 | 昔涟 | `heart_chest` | 双手轻按心口 | `portrait` | 0.733 | 0.029 | -0.038 |
 | 昔涟 | `hug_self` | 轻扶对侧上臂 | `portrait` | 0.64 | -0.075 | -0.088 |
+| 昔涟 | `skirt_lift` | 双手轻提裙摆 | `portrait` | 0.74 | -0.017 | -0.13 |
 | 小昔涟 | `akimbo` | 单手叉腰 | `portrait` | 0.762 | 0.009 | -0.111 |
 | 小昔涟 | `think` | 一手近嘴思考 | `portrait` | 0.79 | -0.035 | -0.124 |
 | 小昔涟 | `worry` | 双手握在胸前 | `portrait` | 0.79 | -0.082 | -0.1 |
@@ -289,7 +290,7 @@ node scripts/render-character.mjs render --character mini-cyrene --expression "d
 - 身体定格时间见 `applied.postureSampleTime`。画幅偏移就位后，`applied.panX` 与 `applied.panY` 回报实际偏移。双轴均为零时跳过平移调用。截图还会等待脸颊定格就位，以及左右眼各自的睁眼、闭眼权重收敛。`applied.tearTrail` 与 `applied.eyeEffects.tears` 回报冻结时的实际状态。
 - 截图还会核对暗眸与亮眸两侧权重，以及伙伴汗滴的通道权重与原生形变权重。`applied.eyeEffects` 只列已绑定的特效。例如传 `--sweat 0.2` 时，伙伴回报 `"sweat":{"requested":0.2,"weight":1}`。
 - 昔涟的 `wink` 使用 0.235s 代表帧，`ear_up / ear_twitch` 使用 0.15s 代表帧。`ear_down` 和 `ear_asymmetric` 使用独立静态耳姿。每次调用生成单角色静态图。
-- 必要可见部件触发基础色降级时，以 `RENDER_FALLBACK` 拒绝出图并报告部件信息。所有失败都写入 stderr，退出码非零。原有读取方继续取 `error.code` 和 `error.message`。可修正的参数错误另附 `error.details`，其中 `option` 标识出错参数，`suggestion` 给出修正用法，有候选时 `allowedValues` 给出可选值。例如闭眼基础脸配 `subtle` 时，候选为 `["normal"]`，建议为 `--intensity normal`。遇到 `omit --form` 或 `omit --bright-eyes` 时，按 `removeOptions` 移除参数及其值，不能保留参数并改填默认值。伙伴误用 `heart_chest / hug_self` 则按 `UNSUPPORTED_POSTURE` 的建议换为 `--posture idle`。只有成功响应才包含可展示的图片路径。
+- 必要可见部件触发基础色降级时，以 `RENDER_FALLBACK` 拒绝出图并报告部件信息。所有失败都写入 stderr，退出码非零。原有读取方继续取 `error.code` 和 `error.message`。可修正的参数错误另附 `error.details`，其中 `option` 标识出错参数，`suggestion` 给出修正用法，有候选时 `allowedValues` 给出可选值。例如闭眼基础脸配 `subtle` 时，候选为 `["normal"]`，建议为 `--intensity normal`。遇到 `omit --form` 或 `omit --bright-eyes` 时，按 `removeOptions` 移除参数及其值，不能保留参数并改填默认值。伙伴误用 `heart_chest / hug_self / skirt_lift` 则按 `UNSUPPORTED_POSTURE` 的建议换为 `--posture idle`。只有成功响应才包含可展示的图片路径。
 
 成功 stdout 示例：
 

@@ -600,6 +600,7 @@ test('loaded framing suggestions are per actor and posture and leave the camera 
     ['cyrene', 'cup_ear', 'portrait', .8, -.025, 0], ['cyrene', 'talk', 'portrait', .72, -.12, -.07],
     ['cyrene', 'wave', 'portrait', .76, .035, -.04], ['cyrene', 'shy_hands', 'portrait', .79, -.04, -.04],
     ['cyrene', 'heart_chest', 'portrait', .733, .029, -.038], ['cyrene', 'hug_self', 'portrait', .64, -.075, -.088],
+    ['cyrene', 'skirt_lift', 'portrait', .74, -.017, -.13],
     ['cyrene', 'reach_out', 'portrait', .74, .14, -.045],
     ['cyrene', 'cheek_rest', 'portrait', .695, 0, -.092], ['cyrene', 'shush', 'portrait', .685, 0, -.095],
   ]) {
@@ -617,13 +618,16 @@ test('loaded framing suggestions are per actor and posture and leave the camera 
   }
 });
 
-test('heart_chest and hug_self settle as adult holds with independent head and gaze controls', () => {
-  for (const [posture, head] of [['heart_chest', 'chin_down,tilt_left'], ['hug_self', 'chin_down,turn_right']]) {
+test('adult holds settle with independent head and gaze controls', () => {
+  for (const [posture, head, description] of [
+    ['heart_chest', 'chin_down,tilt_left', /心口/u], ['hug_self', 'chin_down,turn_right', /上臂/u],
+    ['skirt_lift', 'tilt_right,chin_up', /裙摆/u],
+  ]) {
     const loaded = state();
     loaded.actionOptions.push({ id: posture, loop: true });
     const row = loadedRenderCatalog(loaded).postures.find(item => item.id === posture);
     assert.deepEqual([row.loop, row.headAllowed, row.sampleTime], [true, true, undefined]);
-    assert.match(row.description, posture === 'heart_chest' ? /心口/u : /上臂/u);
+    assert.match(row.description, description);
     assert.doesNotMatch(row.description, /--head off/u);
     const options = normalizeRenderOptions(parseRenderCli(['render', '--posture', posture, '--head', head, '--gaze', 'camera']).options);
     validateLoadedRender(options, loaded);
@@ -638,13 +642,26 @@ test('heart_chest and hug_self settle as adult holds with independent head and g
   }
 });
 
-test('both companions reject adult heart_chest and hug_self and can apply the suggested idle recovery', () => {
+test('adult skirt_lift accepts the disdain portrait with a camera gaze in both forms', () => {
+  const loaded = state();
+  loaded.actionOptions.push({ id: 'skirt_lift', loop: true });
+  loaded.expressionOptions.push({ id: 'disdain', label: '嫌弃' }, ...ADULT_OVERLAYS);
+  loaded.capabilities.cyreneForm = true;
+  for (const form of ['normal', 'technique']) {
+    const options = normalizeRenderOptions(parseRenderCli(['render', '--posture', 'skirt_lift',
+      '--expression', 'disdain,brow_knitted,mouth_clenched', '--head', 'tilt_right,chin_up',
+      '--gaze', 'camera', '--form', form]).options);
+    validateLoadedRender(options, loaded);
+  }
+});
+
+test('both companions reject adult-only holds and can apply the suggested idle recovery', () => {
   for (const [character, sample] of [['mini-cyrene', 'think'], ['mem', 'sad']]) {
     const loaded = { ...state(), characterId: character, actionOptions: [
       { id: 'idle', loop: true }, { id: sample, loop: false, sampleTime: 2 }, { id: 'unsampled', loop: false },
     ] };
     const check = flags => validateLoadedRender(normalizeRenderOptions(parseRenderCli(['render', '--character', character, ...flags]).options), loaded);
-    for (const posture of ['heart_chest', 'hug_self']) {
+    for (const posture of ['heart_chest', 'hug_self', 'skirt_lift']) {
       assert.throws(() => check(['--posture', posture]), error => {
         const packet = cliErrorPacket(error);
         assert.equal(packet.error.code, 'UNSUPPORTED_POSTURE');

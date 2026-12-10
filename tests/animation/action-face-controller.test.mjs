@@ -23,9 +23,10 @@ function valid(state) {
 
 test('all ordinary action policies start free; prayer is fixed but accepts stored daily faces', () => {
   const a = create();
-  const expected = { idle: 'neutral', think: 'doubt', akimbo: 'pout', talk: 'gentle', hold_arm: 'serious', spread: 'awkward', chest: 'gentle', worry: 'aggrieved', cover_mouth: 'playful', cup_ear: 'neutral', wave: 'neutral', shy_hands: 'neutral', reach_out: 'neutral', cheek_rest: 'neutral', shush: 'neutral', heart_chest: 'neutral', hug_self: 'neutral' };
+  const expected = { idle: 'neutral', think: 'doubt', akimbo: 'pout', talk: 'gentle', hold_arm: 'serious', spread: 'awkward', chest: 'gentle', worry: 'aggrieved', cover_mouth: 'playful', cup_ear: 'neutral', wave: 'neutral', shy_hands: 'neutral', reach_out: 'neutral', cheek_rest: 'neutral', shush: 'neutral', heart_chest: 'neutral', hug_self: 'neutral', skirt_lift: 'neutral' };
   assert.equal(ACTION_FACE_TRANSITION_DURATION, .2);
   assert.deepEqual(Object.keys(a.getPolicies()), POSTURE_IDS);
+  assert.ok(a.getPolicy('skirt_lift').recommendedExpressions.includes('disdain'));
   for (const posture of POSTURE_IDS) {
     const p = a.getPolicy(posture);
     if (posture !== 'pray') {

@@ -13,6 +13,7 @@ const SUGGESTIONS = Object.freeze({
   chest: ['gentle', 'serious', 'proud', 'happy', 'expectant'],
   worry: ['aggrieved', 'trouble', 'sad', 'awkward'],
   cover_mouth: ['playful', 'shy', 'surprise', 'awkward', 'closed_smile'],
+  skirt_lift: ['neutral', 'disdain'],
 });
 const FIELDS = Object.freeze(['defaultExpression', 'recommendedExpressions', 'allowedExpressions']);
 export const ACTION_FACE_TRANSITION_DURATION = .20;

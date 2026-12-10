@@ -11,6 +11,7 @@ import { createEarTwitch } from '../animation/ear-twitch.js';
 import { createAttentionController, attentionPolicy } from '../animation/attention-controller.js';
 import { createHairAttitudeFollow } from '../animation/hair-attitude-follow.js';
 import { installAvatarMaterials } from '../rendering/avatar-materials.js';
+import { bindSkirtLiftSurface } from '../rendering/skirt-lift-surface.js';
 import { createTearMeniscus } from '../rendering/tear-meniscus.js';
 import { loadHairOutlineSource, sha256Bytes } from '../resources/hair-outline-source.js';
 import { bindAnimationLibrary } from '../animation/animation-library.js';
@@ -30,7 +31,7 @@ const ADULT_RENDER_KEYS = Object.freeze(['hairBlend', 'outlines', 'emission', 'h
 const SMALL_CAPABILITIES = Object.freeze({ actionFace: false, tearTrail: false });
 const EXPRESSION_LABELS = Object.freeze({ neutral: '默认', happy: '开心笑', proud: '得意笑', shy: '害羞', angry: '生气', gentle: '温柔笑', surprise: '惊讶', trouble: '困扰', sad: '难过', closed_smile: '闭眼微笑', doubt: '疑惑', pout: '嘟嘴', calm_closed: '平静闭眼', aggrieved: '委屈', awkward: '尴尬', serious: '认真', playful: '俏皮笑', sleepy: '无语', expectant: '期待', resigned: '无奈', disdain: '嫌弃', sulky: '闹别扭', hold_tears: '忍住眼泪', stunned: '怔住', tender: '温柔半眯眼', bite_lip: '轻咬下唇' });
 const POSTURE_LABELS = Object.freeze({ idle: '自然待机', pray: '祈愿', think: '思考', akimbo: '左手插腰', talk: '交谈', hold_arm: '抱臂', spread: '张手', chest: '胸前表态', worry: '担心', cover_mouth: '掩嘴', cup_ear: '拢耳倾听', wave: '轻挥手', shy_hands: '身前轻握', reach_out: '伸手邀请', cheek_rest: '单手轻托腮', shush: '食指轻嘘',
-  heart_chest: '双手轻按心口', hug_self: '轻扶对侧手臂',
+  heart_chest: '双手轻按心口', hug_self: '轻扶对侧手臂', skirt_lift: '轻提裙摆',
 });
 const assertLive = signal => { if (signal?.aborted) throw new DOMException('Actor load cancelled', 'AbortError'); };
 async function fetchBytes(url, signal, expectedHash = null) {
@@ -226,11 +227,11 @@ async function loadSmallActor(id, { signal, baseUrl, renderer, renderCapabilitie
 }
 
 async function loadAdultActor({ signal, baseUrl, renderer, manifestUrl, hairOutlineUrl, beforeMaterials = async () => {}, onProgress }) {
-  let form = null, hairFollow = null;
+  let form = null, hairFollow = null, skirtLift = null, skirtLiftError = null;
   let resources = null, libraryResources = null, materials = null, placement = null, earTwitch = null, attention = null, tears = null, eyeEffects = null, disposed = false;
   function dispose() {
     if (disposed) return;
-    disposed = true; hairFollow?.dispose(); form?.dispose(); eyeEffects?.dispose(); attention?.dispose(); earTwitch?.dispose(); tears?.dispose(); placement?.root.removeFromParent(); materials?.dispose(); resources?.dispose(); libraryResources?.dispose();
+    disposed = true; skirtLift?.dispose(); hairFollow?.dispose(); form?.dispose(); eyeEffects?.dispose(); attention?.dispose(); earTwitch?.dispose(); tears?.dispose(); placement?.root.removeFromParent(); materials?.dispose(); resources?.dispose(); libraryResources?.dispose();
   }
   try {
     const address = new URL(manifestUrl, baseUrl), assetBase = new URL('./', address);
@@ -267,7 +268,6 @@ async function loadAdultActor({ signal, baseUrl, renderer, manifestUrl, hairOutl
       blinkDuration: manifest.blinkDuration ?? manifest.blink?.duration ?? (Array.isArray(nativeTimes) && nativeTimes.length > 1 ? nativeTimes.at(-1) - nativeTimes[0] : undefined) });
     if (!manifest.eyeBoneNames?.length) controller.setAutoBlink(false);
     const body = createBodyAnimator(source, clips, manifest, verifiedRig);
-    const { supportedPostures } = body;
     earTwitch = createEarTwitch({ root: source, modelSha256: actualModelSha256, faceBoneNames: manifest.faceBoneNames });
     const eyeBlend = createHeldPoseBlend({ left: 0, right: 0, wink: 0 }, .20);
     const blush = new BlushController();
@@ -279,9 +279,24 @@ async function loadAdultActor({ signal, baseUrl, renderer, manifestUrl, hairOutl
     const hairOutlineSource = await loadHairOutlineSource({ root: source, sidecarUrl: hairOutlineUrl, modelSha256: actualModelSha256,
       parserAssociations: gltf.parser.associations, modelJson: gltf.parser.json, signal });
     assertLive(signal); await beforeMaterials(signal); assertLive(signal);
-    materials = await installAvatarMaterials({ root: source, manifest, baseUrl: assetBase, renderer, hairOutlineSource, onProgress, onRenderPass: form.setRenderPass, onFallback: form.useFallback,
+    materials = await installAvatarMaterials({ root: source, manifest, baseUrl: assetBase, renderer, hairOutlineSource, onProgress,
+      onRenderPass(pass, emission) { form.setRenderPass(pass, emission); skirtLift?.syncLayers(); }, onFallback: form.useFallback,
       modelIdentity: { modelSha256: actualModelSha256, parserAssociations: gltf.parser.associations, modelJson: gltf.parser.json } });
     assertLive(signal);
+    if (body.supportedPostures.includes('skirt_lift')) {
+      try {
+        const dress = source.getObjectByName('Body_1');
+        const { loadSkirtLiftData } = await import('../animation/skirt-lift-data/index.js');
+        const motion = await loadSkirtLiftData(dress.geometry.index.array, signal);
+        assertLive(signal);
+        skirtLift = bindSkirtLiftSurface(placement.root, dress, motion);
+      } catch (error) {
+        assertLive(signal);
+        // An unavailable cloth clip must never leave an arms-only gesture.
+        skirtLiftError = String(error.message ?? error);
+      }
+    }
+    const supportedPostures = body.supportedPostures.filter(id => id !== 'skirt_lift' || skirtLift);
     tears = createTearMeniscus({ root: source, ...verifiedRig });
     eyeEffects = createEyeEffectLayer({
       ...(tears.available ? { tears: {
@@ -346,6 +361,7 @@ async function loadAdultActor({ signal, baseUrl, renderer, manifestUrl, hairOutl
         attention.reset();
         earTwitch.resetForCapture();
         body.resetForCapture();
+        skirtLift?.reset();
         controller.resetForCapture();
         selection = resolveExpression('neutral', expressionOptions);
         expressionIntensity = 'normal';
@@ -360,6 +376,7 @@ async function loadAdultActor({ signal, baseUrl, renderer, manifestUrl, hairOutl
         const step = controller.paused ? 0 : dt;
         restoreHair(); attention.restore(); earTwitch.restore();
         const bodyState = body.update(step);
+        skirtLift?.update(bodyState);
         blush.update(step); eyeBlend.update(step); faceRegions.update(step);
         const state = compose(controller.update(step));
         animation.applyFace(state);
@@ -381,6 +398,7 @@ async function loadAdultActor({ signal, baseUrl, renderer, manifestUrl, hairOutl
             hairFollow: { ...hairFollow.getState(), veil: form.veilFollow?.getState() ?? null },
             faceMotionSample: animation.getFaceMotionSample(), faceReferenceErrors: animation.getFaceReferenceErrors(), faceTargetErrors: animation.getFaceTargetErrors(),
             ...animation.diagnostics, ...body.diagnostics, ...libraryDiagnostics, tearMeniscus: tears.available ? tears.getState() : null,
+            ...(skirtLiftError ? { skirtLiftError } : {}),
             sourceNotes: manifest.provenance ?? {}, fallbacks: manifest.fallbacks ?? {}, modelSha256: actualModelSha256 } : {}),
           postureFacePolicy: null, blinkDuration: controller.blinkDuration,
           blinkSchedulePolicy: 'Native lid profile; independent active-character clock; no inactive catchup',

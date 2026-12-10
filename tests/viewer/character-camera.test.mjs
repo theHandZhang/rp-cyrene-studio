@@ -228,11 +228,11 @@ test('the waist pivot preserves manual framing through equip, actor switches and
       model.framingHeadroom = .11475; rig.refreshFraming();
       const equipped = rig.debug();
       for (const key of ['zoom', 'azimuth', 'elevation', 'panX', 'panY']) close(equipped.camera[key], normal.camera[key]);
-      for (const posture of ['heart_chest', 'hug_self', 'think', 'reach_out', 'talk', 'idle']) {
+      for (const posture of ['heart_chest', 'hug_self', 'skirt_lift', 'think', 'reach_out', 'talk', 'idle']) {
         model.posture = posture; rig.refreshFraming();
         const next = rig.debug();
         for (const key of ['zoom', 'azimuth', 'elevation', 'panX', 'panY']) close(next.camera[key], normal.camera[key]);
-        if (['heart_chest', 'hug_self', 'idle'].includes(posture)) compare(next, equipped);
+        if (['heart_chest', 'hug_self', 'skirt_lift', 'idle'].includes(posture)) compare(next, equipped);
         else assert.ok(next.camera.viewHeight > equipped.camera.viewHeight);
       }
       const saved = rig.deactivate();

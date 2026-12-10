@@ -244,6 +244,8 @@ function recommendedFraming(character, posture) {
     return { recommendedView: 'portrait', recommendedZoom: .733, recommendedPan: { x: .029, y: -.038 } };
   if (character === 'cyrene' && posture === 'hug_self')
     return { recommendedView: 'portrait', recommendedZoom: .64, recommendedPan: { x: -.075, y: -.088 } };
+  if (character === 'cyrene' && posture === 'skirt_lift')
+    return { recommendedView: 'portrait', recommendedZoom: .74, recommendedPan: { x: -.017, y: -.13 } };
 }
 
 /** @param {CatalogState} state */
